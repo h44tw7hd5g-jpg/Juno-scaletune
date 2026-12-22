@@ -35,7 +35,7 @@ header p{margin:0;color:#b9bec4}
 </style>
 <header><div class="w">
 <h1>سكيل تيون <span id="mname"><span class="ln">JUNO-DS</span></span></h1>
-<p>مقامات جاهزة، بريستاتك، وريبون للسحب مثل الكمنجة.</p>
+<p>مقامات وسلالم، كوردات وكتابة أغاني، وتدريب للأذن والقراءة.</p>
 <div id="conn">
 <button id="connect">اتصل بالكيبورد</button>
 <select id="out" aria-label="منفذ MIDI"><option>— ما فيه اتصال —</option></select>
@@ -43,6 +43,8 @@ header p{margin:0;color:#b9bec4}
 <span id="status"></span>
 </div>
 </div></header>
+<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button></nav>
+
 
 <style>
 main{padding:18px 16px 40px}
@@ -64,7 +66,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--acc2)}
 #pname{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;flex:1 1 180px;font-size:16px}
 #savep{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 </style>
-<main>
+<main id="pg-tune">
 <section class="card">
 <h2>بريستاتي</h2>
 <div id="mine"></div>
@@ -122,13 +124,19 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .notes span.m{border-color:var(--acc);color:var(--acc)}
 .src{font-size:13px;color:var(--mute);margin-top:10px}
 #demo{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.bulb{min-height:36px;padding:0 10px;font-size:18px;vertical-align:middle;margin-inline-start:6px}
+.infobox{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid #e8b400;border-radius:10px;padding:10px 12px;margin:4px 0 10px}
 #apply{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
 </style>
 <section class="card">
 <h2>بريستات جاهزة: المقامات</h2>
 <div class="tabs" id="tabs">
 <button data-t="tr">تركي (نظام AEU)</button>
-<button data-t="ar">عربي ومصري (ربع تون)</button>
+<button data-t="ar">عربي (ربع تون)</button>
+<button data-t="sa">سعودي وحجازي</button>
+<button data-t="eg">مصري</button>
+<button data-t="we">غربي وأمريكي ولاتيني</button>
+<button data-t="wo">عالمي (صيني، ياباني، هندي…)</button>
 </div>
 <div class="row" id="qrow">
 <span>مقدار الربع العربي:</span>
@@ -217,6 +225,235 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div id="log"></div>
 </section>
 </main>
+<style>
+#pages{position:sticky;top:0;z-index:20;display:flex;gap:6px;background:#16181b;padding:8px 12px;border-top:1px solid #2c3138;overflow-x:auto}
+#pages button{background:#24282d;border-color:#3a4047;color:#f4f1ea;font-weight:700;flex:1 0 auto}
+#pages button.act{background:var(--acc);border-color:var(--acc);color:#fff}
+.sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sub button.act{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.sym{direction:ltr;unicode-bidi:isolate;font-weight:800;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
+.poly{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle}
+.poly i{font-style:normal}.poly i:first-child{border-bottom:2px solid currentColor;padding-bottom:1px;margin-bottom:1px}
+input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+/* chart */
+.chart{display:grid;grid-template-columns:repeat(4,1fr);gap:0;direction:ltr;border:2px solid var(--ink);border-radius:6px;background:var(--panel);margin:8px 0}
+@media (max-width:620px){.chart{grid-template-columns:repeat(2,1fr)}}
+.bar{position:relative;border-inline-end:2px solid var(--ink);border-bottom:1px solid var(--line);min-height:92px;padding:18px 4px 4px;cursor:pointer}
+.bar.sel{background:color-mix(in srgb,var(--acc2) 18%,transparent)}
+.bar.play{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.bar .bn{position:absolute;top:2px;left:4px;font-size:11px;color:var(--mute)}
+.bar .nt{position:absolute;top:1px;left:22px;right:4px;font-size:12px;color:var(--acc);font-weight:700;direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ss{display:flex;gap:3px;height:62px}
+.slot{flex:1;min-height:0;height:100%;border:1px dashed var(--line);background:transparent;border-radius:6px;padding:0 2px;font-size:clamp(14px,2.6vw,20px);overflow:hidden}
+.slot.full{border-style:solid;border-color:transparent}
+.slot.tgt{outline:3px solid var(--acc);outline-offset:-3px}
+.slot .sim{font-size:28px;color:var(--mute)}
+#tools{position:sticky;bottom:0;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 -6px 20px #0003}
+#tools .row{margin:4px 0;gap:6px}
+#tools button{min-height:40px;padding:0 10px}
+/* builder sheet */
+#sheet{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#sheet .in{background:var(--panel);width:100%;max-width:1000px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+#sheet .top{position:sticky;top:-12px;background:var(--panel);z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#bsym{font-size:clamp(26px,8vw,40px);flex:1 1 100%;overflow-wrap:anywhere;line-height:1.15}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 10px;direction:ltr;unicode-bidi:isolate}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button.no{opacity:.35;text-decoration:line-through}
+#sheet h4{margin:12px 0 6px;font-size:15px;color:var(--mute)}
+.why{background:color-mix(in srgb,var(--acc) 12%,transparent);border-inline-start:4px solid var(--acc);border-radius:8px;padding:8px 10px;margin:8px 0}
+.ok{background:color-mix(in srgb,var(--acc2) 14%,transparent);border-inline-start:4px solid var(--acc2);border-radius:8px;padding:8px 10px;margin:8px 0}
+.tones{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.ckb{position:relative;height:90px;direction:ltr;margin:8px 0}
+.ckb span{position:absolute;top:0;border:1px solid #9a9488;border-radius:0 0 5px 5px}
+.ckb .w{background:#fff;height:100%;width:calc(100%/21 - 1px)}
+.ckb .b{background:#16181b;height:58%;width:calc(100%/21*.6);z-index:2}
+.ckb .on.w{background:var(--acc2)}.ckb .on.b{background:var(--acc2);border-color:var(--acc2)}
+.ckb .bs.w{background:#e8b400}.ckb .bs.b{background:#e8b400}
+/* dict */
+.dg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.dent{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:start;min-height:0;display:block;width:100%}
+.dent .sym{font-size:24px}
+.dent .f{direction:ltr;unicode-bidi:isolate;color:var(--mute);font-size:13px}
+.dent p{margin:4px 0 0;font-size:14px}
+/* circle */
+#cof svg{width:100%;max-width:460px;display:block;margin:0 auto}
+#cof .seg{cursor:pointer}
+.prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px}
+.prog .sym{font-size:18px}
+/* runs */
+.run{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--soft)}
+.rn{display:flex;flex-wrap:wrap;gap:4px;direction:ltr;margin:8px 0}
+.rn span{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:4px 2px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-weight:700}
+.rn span b{font-size:20px;color:var(--acc)}
+.rn span.now{background:var(--acc2);color:#fff}.rn span.now b{color:#fff}
+.rkb{position:relative;height:110px;direction:ltr}
+.rkb span{position:absolute;top:0;border:1px solid #9a9488;border-radius:0 0 5px 5px;display:flex;align-items:flex-end;justify-content:center;font-weight:800;padding-bottom:4px;font-size:13px}
+.rkb .w{background:#fff;height:100%;width:calc(100%/22 - 1px);color:#16181b}
+.rkb .b{background:#16181b;height:60%;width:calc(100%/22*.6);z-index:2;color:#fff}
+.rkb .u.w{background:#bfe9e0}.rkb .u.b{background:#0f6b5c}
+.rkb .now{background:var(--acc)!important;color:#fff}
+/* training */
+.big{font-size:20px;font-weight:700}
+.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:10px 0}
+.ans button{min-height:52px;font-weight:700}
+.ans button.right{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.ans button.wrong{background:var(--acc);border-color:var(--acc);color:#fff}
+.score{font-size:15px;color:var(--mute)}
+#staff svg{direction:ltr;width:100%;max-width:420px;display:block;margin:0 auto;background:#fffdf7;border-radius:12px;border:1px solid var(--line)}
+@media print{header,#pages,#tools,.noprint,#pg-tune,#pg-tr{display:none!important}.card{border:0}.chart{border-color:#000}}
+</style>
+
+<main id="pg-ch" hidden>
+<div class="sub noprint" id="csub">
+<button data-c="song">كتابة كوردات الأغاني</button>
+<button data-c="dict">قاموس الكوردات</button>
+<button data-c="prog">كورد بروجريشن</button>
+<button data-c="cof">دائرة الخمسات</button>
+</div>
+
+<div id="c-song">
+<section class="card noprint">
+<div class="row">
+<select id="songs" aria-label="الأغنية"></select>
+<button id="snew">+ أغنية جديدة</button>
+<button id="sdel">حذف الأغنية</button>
+</div>
+<div class="row">
+<input class="tx" id="stitle" placeholder="اسم الأغنية" style="flex:1 1 200px">
+<label>المقام/المفتاح <select id="skey"></select></label>
+<label>السرعة <input class="tx" id="sbpm" type="number" min="30" max="300" style="width:90px" dir="ltr"></label>
+<label>الميزان <select id="sts"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>12/8</option><option>5/4</option><option>7/8</option></select></label>
+</div>
+<div class="row">
+<button id="splay" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">▶ شغّل الأغنية</button>
+<button id="sstop">■ وقف</button>
+<select id="ssrc" aria-label="الصوت"><option value="web">الصوت من الجهاز</option><option value="kb">الصوت من الكيبورد</option></select>
+<button id="tdn">نزّل نص تون</button><button id="tup">ارفع نص تون</button>
+<button id="undo">↶ تراجع</button>
+<button id="scopy">انسخ الكوردات كنص</button>
+<button id="sprint">طباعة / PDF</button>
+</div>
+<p class="small" style="margin:0">اضغط على خانة عشان تحط كورد. اضغط على رقم المازورة أو على فراغها عشان تحددها (تقدر تحدد أكثر من وحدة) وتنسخ أو تكرر أو تحط ملاحظة.</p>
+</section>
+<h2 id="ptitle" style="direction:rtl"></h2>
+<div class="chart" id="chart"></div>
+<div class="row noprint">
+<button id="add1">+ مازورة</button><button id="add4">+ 4 موازير</button><button id="add8">+ 8 موازير</button>
+</div>
+<div id="tools" class="noprint" hidden>
+<div class="row"><b id="selc"></b>
+<button id="tcopy">نسخ</button>
+<button id="tpa">لصق بعدها</button>
+<button id="tpr">لصق مكانها</button>
+<label>كرر <select id="trep"><option>1</option><option>2</option><option>3</option><option>4</option><option>7</option></select> مرة</label><button id="tdup">كرّر بعدها</button>
+</div>
+<div class="row">
+<span>خانات:</span><button data-split="1">1</button><button data-split="2">2</button><button data-split="3">3</button><button data-split="4">4</button>
+<button id="tsim" title="نفس المازورة اللي قبل">٪ نفسها</button>
+<button id="tclr">فضّيها</button>
+<button id="tins">+ مازورة قبلها</button>
+<button id="tdel">احذف</button>
+<button id="tall">حدد الكل</button>
+<button id="tnone">إلغاء</button>
+</div>
+<div class="row">
+<input class="tx" id="tnote" placeholder="ملاحظة فوق المازورة (مثلاً: كوبليه، مذهب، بريك، ×2)" style="flex:1 1 220px">
+<button id="tnset">حط الملاحظة</button>
+</div>
+</div>
+</div>
+
+<div id="c-dict" hidden>
+<section class="card">
+<h2>قاموس الكوردات</h2>
+<div class="row"><span>على أي نوتة:</span><div class="chips" id="droot"></div></div>
+<p class="small">اضغط على أي كورد يعزفه لك ويوريك نوتاته على البيانو تحت. "حطه في الأغنية" يضيفه في آخر الأغنية المفتوحة.</p>
+<div id="dview" class="card" style="background:var(--soft);position:sticky;top:60px;z-index:5"></div>
+<div id="dlist"></div>
+<div class="src">المراجع: أسماء الرموز حسب <b>Standardized Chord Symbol Notation</b> (Carl Brandt و Clinton Roemer)، وهو المرجع المعتمد لتوحيد كتابة الرموز. التوترات والاستخدام وقواعد اللي يركب واللي ما يركب حسب <b>Mark Levine – The Jazz Theory Book</b> و <b>The Jazz Piano Book</b>، وهي أشهر مرجع لكوردات الكيبورد في الجاز والبوب.</div>
+</section>
+</div>
+
+<div id="c-prog" hidden>
+<section class="card">
+<h2>مكتبة الكورد بروجريشن</h2>
+<div class="row"><span>المفتاح:</span><select id="pkey"></select>
+<span>المستوى:</span><div class="sub" id="plv" style="margin:0"><button data-pl="9">الكل</button><button data-pl="0">سهل</button><button data-pl="1">متوسط</button><button data-pl="2">صعب</button></div></div>
+<div class="row"><span>السرعة</span><input class="tx" id="pbpm" type="number" value="84" min="40" max="240" style="width:90px" dir="ltr">
+<select id="psrc" aria-label="الصوت"><option value="web">الصوت من الجهاز</option><option value="kb">الصوت من الكيبورد</option></select>
+<button id="pstop">■ وقف</button></div>
+<p class="small">كل بروجريشن مكتوب بالمفتاح اللي تختاره. ▶ يعزفه، و"حطه في الأغنية" يضيفه موازير في آخر الأغنية المفتوحة (كل خط | مازورة).</p>
+<div id="plist"></div>
+</section>
+</div>
+
+<div id="c-cof" hidden>
+<section class="card" id="cof">
+<h2>دائرة الخمسات <button class="bulb" id="cofb" aria-label="نبذة">💡</button></h2>
+<div class="infobox" id="cofi" hidden><b>نبذة:</b> الدائرة ترتّب المفاتيح الـ 12 بحيث كل مفتاح أعلى من اللي قبله بخامسة. أول من رسمها الموسيقي نيكولاي ديليتسكي في كتابه سنة 1679، وبعده يوهان هاينيشن الألماني سنة 1711. مع عقارب الساعة يزيد دييز واحد في السلّم، وعكسها يزيد بيمول. الجيران على الدائرة مفاتيح قريبة تتنقل بينها بسهولة، والكوردات اللي تمشي عكس عقارب الساعة (مثل ii-V-I) هي أقوى حركة في الجاز والبوب.</div>
+<p class="small">اضغط على أي مفتاح. الدائرة الخارجية ماجور، والداخلية المينور الشقيق.</p>
+<div id="cofsvg"></div>
+<div id="cofd"></div>
+</section>
+</div>
+</main>
+
+<main id="pg-tr" hidden>
+<div class="sub" id="tsub">
+<button data-x="note">سماع النوتات</button>
+<button data-x="chord">سماع الكوردات</button>
+<button data-x="int">تدريب المسافات</button>
+<button data-x="maq">تدريب الأذن: المقامات</button>
+<button data-x="staff">قراءة النوتة (سول وفا)</button>
+<button data-x="runs">رانز البيانو (جاز، بلوز، فانك)</button>
+</div>
+<section class="card" id="runs" hidden></section>
+<section class="card" id="xcard">
+<div class="row">
+<span>المستوى:</span><div class="sub" id="lvl" style="margin:0"><button data-l="0">سهل</button><button data-l="1">متوسط</button><button data-l="2">صعب</button></div>
+</div>
+<div class="row"><select id="xsrc" aria-label="الصوت"><option value="web">الصوت من الجهاز</option><option value="kb">الصوت من الكيبورد</option></select>
+<span class="score" id="xscore"></span></div>
+<h2 id="xtitle"></h2>
+<p class="small" id="xhelp"></p>
+<div id="staff"></div>
+<div class="row">
+<button id="xnew" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">▶ سؤال جديد</button>
+<button id="xrep">🔁 عيد الصوت</button>
+<button id="xref">اسمع المرجع</button>
+</div>
+<div id="xacc" class="sub" hidden></div>
+<div class="ans" id="xans"></div>
+<div id="xfb"></div>
+</section>
+</main>
+
+<div id="sheet" hidden>
+<div class="in">
+<div class="top">
+<div id="bsym" class="sym"></div>
+<button id="bplay">▶ اسمع</button>
+<button id="bput" style="background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700">✓ حطه</button>
+<button id="bempty">فضّي الخانة</button>
+<button id="bclose">✕</button>
+</div>
+<div class="tones" id="btones"></div>
+<div class="ckb" id="bkb"></div>
+<div id="bwhy"></div>
+<div class="row"><input class="tx" id="btype" dir="ltr" placeholder="اكتب مباشرة: Gm7  C7(b9)  F/A  Bbmaj9  D|C" style="flex:1 1 200px"><button id="bparse">اقرأ</button></div>
+<h4>القرار</h4><div class="chips" id="broot"></div>
+<h4>النوع</h4><div class="chips" id="bq"></div>
+<h4>الامتداد</h4><div class="chips" id="bext"></div>
+<h4>تعديلات (Alterations)</h4><div class="chips" id="balt"></div>
+<h4>إضافة وحذف</h4><div class="chips" id="badd"></div>
+<h4>الباص (سلاش)</h4><div class="chips" id="bbass"></div>
+<h4>كورد فوق كورد (بولي كورد) – الكورد اللي فوق</h4>
+<div class="chips" id="bupr"></div><div class="chips" id="bupq" style="margin-top:6px"></div>
+<p class="small">الرمادي المشطوب ما يركب مع اختيارك حسب المراجع. اضغط عليه عشان تعرف السبب.</p>
+</div>
+</div>
+
 
 <script>
 {
@@ -305,6 +542,170 @@ const ARQ=[
  {n:'عجم عشيران',t:"'Ajam 'Ushayran",root:10,du:10,rel:{},sc:[0,2,4,5,7,9,11],gd:5,tips:['ما فيه أرباع. عجم على سي بيمول.']},
  {n:'نوى أثر',t:'Nawa Athar',root:0,du:0,rel:{},sc:[0,2,3,6,7,8,11],gd:5,tips:['ما فيه أرباع. فا# ولا بيمول وسي طبيعي على دو.']},
 ];
+const SAQ=[
+ {n:'حجاز',t:'Hijaz',root:2,du:2,rel:{},sc:[0,1,4,5,7,8,10],gd:4,
+  tips:['على ري: مي بيمول وفا# (المسافة الكبيرة هي روحه). ما فيه أرباع.','الغماز صول. فوقه نهاوند: لا، سي بيمول، دو.','المسافة من مي بيمول لفا# اعزفها بانزلاق أو بالريبون، لا تقفزها ناشفة.'],
+  info:'سمّي على منطقة الحجاز غرب السعودية (مكة والمدينة)، والمراجع العربية تقول إن أهلها أكثر من استعمله وأتقنه. لونه رصين ووقور، ولهذا يُستعمل في الأذان. في الغربي يقابله الـ Phrygian dominant (الإسباني).'},
+ {n:'حجاز (راست فوق)',t:'Hijaz – Rast on 4',root:2,du:2,rel:{9:'q'},sc:[0,1,4,5,7,9,10],gd:4,
+  tips:['نفس الحجاز تحت، بس فوق الغماز (صول) جنس راست: صول، لا، سي نص بيمول، دو.','سي نص بيمول هي اللي تقلب اللون من نهاوندي لشرقي أكثر.','المراجع تقول إن جنس الحجاز الثاني يكون نهاوند أو راست؛ هذا الشكل الثاني.'],
+  info:'مقام الحجاز له شكلين معتمدة: فوق الغماز نهاوند أو راست. هذا شكل الراست، وفيه ربع تون على سي.'},
+ {n:'شهناز',t:'Shahnaz',root:2,du:2,rel:{},sc:[0,1,4,5,7,8,11],gd:5,
+  tips:['حجازكار مركّب على ري: مي بيمول، فا#، صول، لا، سي بيمول، دو#.','حجاز تحت وحجاز فوق على لا، فاللون شرقي حاد من الأول للآخر.'],
+  info:'حسب Maqam World، الحجازكار هو أشهر شكل للحجاز، وله ثلاث نقلات صار لها أسماء تاريخية: شد عربان (على صول تحت)، سوزدل (على لا تحت)، شهناز (على ري).'},
+ {n:'شد عربان',t:'Shadd Araban',root:7,du:7,rel:{},sc:[0,1,4,5,7,8,11],gd:5,
+  tips:['حجازكار على صول: لا بيمول، سي، دو، ري، مي بيمول، فا#.','ينعزف على البيانو بدون أرباع.'],
+  info:'حجازكار على صول. الاسم تاريخي، والمرجع يقول إن سيره كان مختلف زمان.'},
+ {n:'سوزدل',t:'Suzidil',root:9,du:9,rel:{},sc:[0,1,4,5,7,8,11],gd:5,
+  tips:['حجازكار على لا: سي بيمول، دو#، ري، مي، فا، صول#.','اسمه معناه "حرقة القلب".'],
+  info:'حجازكار على لا. من عائلة الحجاز.'},
+ {n:'بياتي',t:'Bayati',root:2,du:2,rel:{2:'q'},sc:[0,2,3,5,7,8,10],gd:4,
+  tips:['على ري: مي نص بيمول هي روحه.','الغماز صول. ووقفة على الخامسة (لا) ترجع للرابعة (صول) لازم تمر في السير.'],
+  info:'أكثر مقام منتشر في الغناء الشعبي العربي، وهو المقام المفضّل للأذان في المدينة المنورة. لونه دافي وحنون وقريب من الكلام.'},
+ {n:'بياتي (راست فوق)',t:'Bayati – Rast on 4',root:2,du:2,rel:{2:'q',9:'q'},sc:[0,2,3,5,7,9,10],gd:4,
+  tips:['بياتي تحت، وفوق الغماز (صول) جنس راست: صول، لا، سي نص بيمول، دو.','فيه نوتتين نص بيمول: مي وسي.'],
+  info:'حسب Maqam World، البياتي فوقه نهاوند أو راست على الرابعة. هذا شكل الراست.'},
+ {n:'حسيني',t:'Husayni',root:2,du:2,rel:{2:'q',9:'q'},sc:[0,2,3,5,7,9,10],gd:5,
+  tips:['نفس نوتات البياتي (راست فوق)، والغماز على الخامسة (لا).','الجملة المميزة: توقف على لا كنوتة شد، وتنزل ترتاح على صول.'],
+  info:'حسب Maqam World، الحسيني نادر كمقام مستقل في الطرب، بس في الموسيقى الشعبية في المنطقة هو أكثر أشكال البياتي انتشاراً.'},
+ {n:'صبا',t:'Saba',root:2,du:2,rel:{2:'q'},sc:[0,2,3,4,7,8,10],gd:5,
+  tips:['على ري: مي نص بيمول، فا، صول بيمول (على مفتاح F#).','صول بيمول هي سر الحزن. توقف عليها لحظة.'],
+  info:'أحزن المقامات الأساسية. المراجع العربية تصف السيكاه بأنه أقل حزن من الصبا.'},
+ {n:'هزام',t:'Huzam',root:0,du:4,rel:{4:'q'},sc:[0,1,3,4,7,8,10],gd:3,
+  tips:['قراره مي نص بيمول، وفوقه حجاز على صول.','سي طبيعية.'],
+  info:'من فروع السيكاه: سيكاه تحت وحجاز فوق. يكثر في الموشحات والتلاوة.'},
+ {n:'سيكاه',t:'Sikah',root:0,du:4,rel:{4:'q',11:'q'},sc:[0,1,3,5,7,8,10],gd:3,
+  tips:['القرار مي نص بيمول نفسها.','نفس ضبط الراست، فتتنقّل بينهم بدون تغيير.'],
+  info:'اسمه يعني "الدرجة الثالثة" لأنه يرتكز عليها. يمتاز بالبطء والترسّل والروحانية والشجن.'},
+ {n:'راست',t:'Rast',root:0,du:0,rel:{4:'q',11:'q'},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['مي وسي نص بيمول في الطلوع، وفي النزول سي بيمول كامل.'],
+  info:'يسمّونه أبو المقامات لأن ريبرتوار كبير مبني عليه. معنى اسمه "المستقيم". لونه وقور وفخم.'},
+];
+const EGQ=[
+ {n:'راست مصري',t:'Rast (Egypt)',root:0,du:0,rel:{4:'q',11:'q'},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['خلي مقدار الربع على -58 (مصري)، وهذا يطلعه أوطى وأقرب للعزف المصري.','في النزول سي بيمول كامل.','لو حسيت السيكاه واطية، ارفعها لـ -50.'],
+  info:'المدرسة المصرية تعزف السيكاه (مي نص بيمول) أوطى من النظري. في مؤتمر القاهرة 1932 اعتمدوا الربع = 50 سنت في الكتابة، بس العزف المصري الفعلي أوطى (حوالي -58).'},
+ {n:'بياتي مصري',t:'Bayati (Egypt)',root:2,du:2,rel:{2:'q'},sc:[0,2,3,5,7,8,10],gd:4,
+  tips:['مي نص بيمول على -58 تعطيك لون الطرب المصري.','الغماز صول. ومنه يطلع لنهاوند أو حجاز.'],
+  info:'في تسجيلات مؤتمر القاهرة 1932، البياتي كان أكثر مقام سجّلته المجموعة المصرية.'},
+ {n:'عشاق مصري',t:"'Ushaq Masri",root:2,du:2,rel:{9:'q'},sc:[0,2,3,5,7,9,10],gd:5,
+  tips:['على ري: مي طبيعي (مو نص بيمول)، والربع على سي فوق.','نهاوند تحت، وبياتي على الخامسة (لا).'],
+  info:'حسب Maqam World، العشاق المصري فرع من النهاوند: نهاوند على القرار وبياتي على الخامسة.'},
+ {n:'سيكاه مصري',t:'Sikah (Egypt)',root:0,du:4,rel:{4:'q',11:'q'},sc:[0,1,3,5,7,8,10],gd:3,
+  tips:['القرار مي -58، والسيكاه المصرية أوطى من الشامية.'],
+  info:'السيكاه المصرية حوالي 342 سنت من دو (يعني -58)، والشامية حوالي 356 (-44).'},
+ {n:'هزام مصري',t:'Huzam (Egypt)',root:0,du:4,rel:{4:'q'},sc:[0,1,3,4,7,8,10],gd:3,
+  tips:['سيكاه تحت وحجاز فوق.','المسافة مي بيمول ↔ فا# في الحجاز اللي فوق بانزلاق.'],
+  info:'من فروع السيكاه، ومشهور في الموشحات والتلاوة.'},
+ {n:'صبا',t:'Saba',root:2,du:2,rel:{2:'q'},sc:[0,2,3,4,7,8,10],gd:5,
+  tips:['صول بيمول هي سر الحزن.'],
+  info:'أحزن المقامات الأساسية.'},
+ {n:'نكريز',t:'Nakriz',root:0,du:0,rel:{},sc:[0,2,3,6,7,9,10],gd:5,
+  tips:['على دو: ري، مي بيمول، فا#، صول.','نفس نوتات الحجاز من ري، بس القرار دو. لازم الجمل تركّز على دو وإلا يطلع حجاز.'],
+  info:'ما فيه أرباع. التنقل الشائع من الحجاز يروح للنكريز بإن دو يصير القرار.'},
+ {n:'نهاوند',t:'Nahawand',root:0,du:0,rel:{},sc:[0,2,3,5,7,8,11],gd:5,
+  tips:['ما فيه أرباع. في النزول شائع سي بيمول.'],
+  info:'يقابل المينور الغربي (الهارموني في الطلوع والطبيعي في النزول). ينعزف على البيانو كامل، ولهذا انتشر كثير في الأغاني الحديثة.'},
+ {n:'حجازكار كرد',t:'Hijazkar Kurd',root:0,du:0,rel:{},sc:[0,1,3,5,7,8,10],gd:5,
+  tips:['كرد على دو: ري بيمول، مي بيمول، فا، صول، لا بيمول، سي بيمول.'],
+  info:'من عائلة الكرد، يقابل الـ Phrygian على دو.'},
+ {n:'راحة الأرواح',t:'Rahat al-Arwah',root:0,du:11,rel:{11:'q'},sc:[0,1,3,4,7,8,10],gd:3,
+  tips:['القرار سي نص بيمول، وفوقه حجاز على صول: مي بيمول وفا#.'],
+  info:'من عائلة السيكاه، قرار على ربع تون ولون حجاز.'},
+];
+const WEQ=[
+ {n:'ماجور',t:'Major (Ionian)',root:0,du:0,rel:{},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['النوتات المهمة: القرار والثالثة والخامسة.','الكوردات: I ii iii IV V vi vii°.'],
+  info:'أساس الموسيقى الغربية التونالية من القرن السابع عشر، والبوب كله تقريباً. لونه فرح ومستقر. يقابل العجم في المقامات.'},
+ {n:'مينور طبيعي',t:'Natural minor (Aeolian)',root:9,du:9,rel:{},sc:[0,2,3,5,7,8,10],gd:5,
+  tips:['الوضع السادس من الماجور (من لا على المفاتيح البيضاء).'],
+  info:'لون حزين وهادي. منتشر في البوب والروك والبالاد. يقابل النهاوند في النزول.'},
+ {n:'مينور هارموني',t:'Harmonic minor',root:9,du:9,rel:{},sc:[0,2,3,5,7,8,11],gd:5,
+  tips:['السابعة مرفوعة (صول#) عشان يصير الـ V كورد ماجور ويحل بقوة للقرار.','المسافة فا ↔ صول# تعطيه لون شرقي.'],
+  info:'طلع في الموسيقى الكلاسيكية عشان يعطي المينور نوتة حساسة (Leading tone) قبل القرار. يستخدم في الكلاسيك والميتال النيو كلاسيك، وقريب جداً من النهاوند.'},
+ {n:'مينور ملودي (جاز)',t:'Melodic minor',root:9,du:9,rel:{},sc:[0,2,3,5,7,9,11],gd:5,
+  tips:['في الكلاسيك يطلع كذا وينزل طبيعي، وفي الجاز يبقى كذا في الطلوع والنزول.','منه تطلع سلالم الجاز: الليديان دومينانت والألترد.'],
+  info:'سلم أساسي في هارموني الجاز. كوردات المينور ماجور 7 (m(maj7)) تجي منه.'},
+ {n:'دوريان',t:'Dorian',root:2,du:2,rel:{},sc:[0,2,3,5,7,9,10],gd:5,
+  tips:['مينور بس السادسة كبيرة (سي على ري). هذي النوتة هي لونه.','يركب على كورد m7.'],
+  info:'منتشر في الجاز الموديل (مثل So What لمايلز ديفيس)، والفانك، وسولوات سانتانا، والفولك الكلتي. لونه مينور بس مو حزين.'},
+ {n:'فريجيان',t:'Phrygian',root:4,du:4,rel:{},sc:[0,1,3,5,7,8,10],gd:5,
+  tips:['الثانية صغيرة (فا على مي) وهي لونه.'],
+  info:'يقابل مقام الكرد. منتشر في الفلامنكو والميتال. لونه غامض وثقيل.'},
+ {n:'فريجيان دومينانت (إسباني)',t:'Phrygian dominant',root:4,du:4,rel:{},sc:[0,1,4,5,7,8,10],gd:4,
+  tips:['فريجيان بس الثالثة كبيرة (صول# على مي).','هو نفسه الحجاز بدون أرباع.'],
+  info:'السلم الخامس من المينور الهارموني. هو لون الفلامنكو الإسباني، والكليزمر اليهودي يسمّونه Freygish، ويستخدم في الميتال. نفس نوتات الحجاز.'},
+ {n:'ليديان',t:'Lydian',root:5,du:5,rel:{},sc:[0,2,4,6,7,9,11],gd:5,
+  tips:['ماجور بس الرابعة مرفوعة (سي على فا).','يركب على كورد maj7♯11.'],
+  info:'لونه حالم ومضيء، ويكثر في موسيقى الأفلام والجاز.'},
+ {n:'ميكسوليديان',t:'Mixolydian',root:7,du:7,rel:{},sc:[0,2,4,5,7,9,10],gd:5,
+  tips:['ماجور بس السابعة صغيرة (فا على صول).','يركب على الكورد الدومينانت 7.'],
+  info:'لون الروك والبلوز والفانك والفولك الكلتي. ماجور بس فيه خشونة.'},
+ {n:'لوكريان',t:'Locrian',root:11,du:11,rel:{},sc:[0,1,3,5,6,8,10],gd:5,
+  tips:['الخامسة ناقصة، فما يستقر كقرار.','يركب على كورد m7♭5 (نص ديمنشد).'],
+  info:'نادراً ما يكون قرار أغنية. استخدامه الأساسي في الجاز على كوردات m7♭5.'},
+ {n:'بنتاتونيك ماجور',t:'Major pentatonic',root:0,du:0,rel:{},sc:[0,2,4,7,9],gd:4,
+  tips:['خمس نوتات بدون الرابعة والسابعة، فما فيه نوتة تتصادم.'],
+  info:'من أقدم السلالم في العالم: في الفولك الصيني والياباني والإفريقي والكانتري والبوب.'},
+ {n:'بنتاتونيك مينور',t:'Minor pentatonic',root:9,du:9,rel:{},sc:[0,3,5,7,10],gd:4,
+  tips:['أول سلم يتعلمه أي واحد يسوي سولو بلوز أو روك.'],
+  info:'أساس السولوات في البلوز والروك والسول.'},
+ {n:'بلوز',t:'Blues scale',root:9,du:9,rel:{},sc:[0,3,5,6,7,10],gd:5,
+  tips:['بنتاتونيك مينور + الخامسة الناقصة (ري# على لا)، وهي "البلو نوت".','مرّ على البلو نوت بسرعة، لا توقف عليها.'],
+  info:'طلع من البلوز الأمريكي الأفريقي، ومنه للجاز والروك والسول والفانك.'},
+ {n:'بلوز ماجور',t:'Major blues',root:0,du:0,rel:{},sc:[0,2,3,4,7,9],gd:5,
+  tips:['بنتاتونيك ماجور + الثالثة الصغيرة كنوتة عبور للكبيرة.'],
+  info:'لون الكانتري والجوسبل والروك الجنوبي.'},
+ {n:'بيبوب دومينانت',t:'Bebop dominant',root:7,du:7,rel:{},sc:[0,2,4,5,7,9,10,11],gd:5,
+  tips:['ميكسوليديان + السابعة الكبيرة كنوتة عبور، فتصير 8 نوتات.','بهالطريقة تجي نوتات الكورد على الضربة في جمل الثُمن.'],
+  info:'من لغة عازفي البيبوب في الأربعينات، ونظّمه معلمين الجاز مثل باري هاريس وديفيد بيكر.'},
+ {n:'هول تون',t:'Whole tone',root:0,du:0,rel:{},sc:[0,2,4,6,8,10],gd:4,
+  tips:['كله تون كامل، ست نوتات.','يركب على الكورد 7♯5.'],
+  info:'لون الانطباعيين مثل ديبوسي، حالم وغامض. ويستخدم في الجاز وموسيقى الأفلام لمشاهد الحلم.'},
+ {n:'ديمنشد (نص-تون)',t:'Diminished half-whole',root:7,du:7,rel:{},sc:[0,1,3,4,6,7,9,10],gd:5,
+  tips:['نص تون ثم تون بالتناوب، 8 نوتات.','يركب على الكورد 7♭9 و 13♭9.'],
+  info:'سلم متماثل يستخدم في الجاز على الدومينانت، وعند الملحن أوليفييه ميسيان (المود الثاني).'},
+ {n:'ليديان دومينانت',t:'Lydian dominant',root:0,du:0,rel:{},sc:[0,2,4,6,7,9,10],gd:5,
+  tips:['ميكسوليديان بس الرابعة مرفوعة.','يركب على الكورد 7♯11.'],
+  info:'السلم الرابع من المينور الملودي. يستخدم في الجاز وفي موسيقى شمال شرق البرازيل (البايون والفورو).'},
+ {n:'ألترد',t:'Altered (Super Locrian)',root:7,du:7,rel:{},sc:[0,1,3,4,6,8,10],gd:5,
+  tips:['فيه كل التوترات المعدّلة: ♭9 ♯9 ♭5 ♯5.','يركب على الكورد 7alt.'],
+  info:'السلم السابع من المينور الملودي. من أهم سلالم الجاز على الدومينانت اللي يحل لمينور أو ماجور.'},
+];
+const INFO={Rast:'يسمّونه أبو المقامات لأن ريبرتوار كبير مبني عليه. معنى اسمه "المستقيم". لونه وقور وفخم.',
+ Bayati:'أكثر مقام منتشر في الغناء الشعبي العربي، وهو المقام المفضّل للأذان في المدينة المنورة. لونه دافي وحنون.',
+ Sikah:'اسمه يعني "الدرجة الثالثة" لأنه يرتكز عليها. يمتاز بالبطء والترسّل والروحانية والشجن.',
+ Huzam:'من فروع السيكاه: سيكاه تحت وحجاز فوق. يكثر في الموشحات والتلاوة.',
+ Hijaz:'سمّي على منطقة الحجاز غرب السعودية. لونه رصين ووقور ويستعمل في الأذان.',
+ Saba:'أحزن المقامات الأساسية.',Nahawand:'يقابل المينور الغربي، وينعزف على البيانو كامل.',Kurd:'يقابل الـ Phrygian. ينعزف بدون أرباع وتركب معه الكوردات بسهولة.',
+ "'Ajam 'Ushayran":'يقابل الماجور الغربي. لونه فرح.','Bayati Shuri':'بياتي تحت وحجاز على الرابعة. من أساسيات الوصلة.'};
+const TINFO={tr:'الموسيقى التركية الكلاسيكية تكتب المقامات بنظام Arel-Ezgi-Uzdilek: الأوكتاف 53 كومة، والتون 9 كومات. الأرقام هنا محسوبة منه.',
+ ar:'المقامات العربية مبنية من أجناس (3 أو 4 أو 5 نوتات). الجنس اللي تحت يعطي المقام اسمه، والغماز هو بداية الجنس اللي فوق.'};
+const WOQ=[
+ {n:'صيني: گونگ',t:'Chinese – Gong',root:0,du:0,rel:{},sc:[0,2,4,7,9],gd:4,tips:['الخماسي الصيني الأساسي (مثل البنتاتونيك الماجور).','الأسماء الصينية للدرجات: گونگ، شانگ، جوي، جي، يو.'],info:'الموسيقى الصينية مبنية على خمس درجات (وو شينغ: گونگ، شانگ، جوي، جي، يو). كل درجة ممكن تصير قرار وتعطي مود. گونگ هو الأساس وأشهرها، ولونه مشرق.'},
+ {n:'صيني: شانگ',t:'Chinese – Shang',root:2,du:2,rel:{},sc:[0,2,5,7,10],gd:4,tips:['نفس النوتات الخمس، والقرار على الدرجة الثانية.'],info:'مود الشانگ من الخماسي الصيني.'},
+ {n:'صيني: جوي',t:'Chinese – Jue',root:4,du:4,rel:{},sc:[0,3,5,8,10],gd:4,tips:['القرار على الثالثة.'],info:'مود الجوي من الخماسي الصيني.'},
+ {n:'صيني: جي',t:'Chinese – Zhi',root:7,du:7,rel:{},sc:[0,2,5,7,9],gd:4,tips:['القرار على الخامسة. من أكثر المودات استخداماً في الأغاني الشعبية الصينية.'],info:'مود الجي من الخماسي الصيني.'},
+ {n:'صيني: يو',t:'Chinese – Yu',root:9,du:9,rel:{},sc:[0,3,5,7,10],gd:4,tips:['القرار على السادسة: لونه مينور (مثل البنتاتونيك المينور).'],info:'مود اليو من الخماسي الصيني. لونه حزين وهادي.'},
+ {n:'ياباني: هيراجوشي',t:'Hirajōshi',root:9,du:9,rel:{},sc:[0,2,3,7,8],gd:4,tips:['خمس نوتات فيها نص تونين، فلونه ياباني واضح.','اعزفه بطيء مع ريفيرب.'],info:'سلم مأخوذ من دوزان آلة الكوتو اليابانية. هو اللي يستخدمونه في الغرب عشان يعطي "لون ياباني" في الأفلام والألعاب.'},
+ {n:'ياباني: إن (مياكو بوشي)',t:'In (Miyako-bushi)',root:4,du:4,rel:{},sc:[0,1,5,7,8],gd:4,tips:['نص تون بعد القرار وبعد الخامسة.'],info:'سلم المدن في الموسيقى اليابانية التقليدية، ويستخدم في موسيقى الكوتو والشاميسن. لونه حزين.'},
+ {n:'ياباني: يو',t:'Yo',root:2,du:2,rel:{},sc:[0,2,5,7,9],gd:4,tips:['بدون أنصاف تون، لونه مفتوح.'],info:'سلم الأغاني الشعبية اليابانية (مينيو) والموسيقى الدينية. لونه مشرق.'},
+ {n:'ياباني: إيواتو',t:'Iwato',root:11,du:11,rel:{},sc:[0,1,5,6,10],gd:3,tips:['فيه خامسة ناقصة، فلونه غامض جداً.'],info:'من سلالم الكوتو اليابانية. لونه مظلم.'},
+ {n:'ياباني: ريوكيو (أوكيناوا)',t:'Ryūkyū',root:0,du:0,rel:{},sc:[0,4,5,7,11],gd:4,tips:['دو، مي، فا، صول، سي: بدون الثانية والسادسة.'],info:'سلم جزر أوكيناوا جنوب اليابان، يعزفونه على آلة السانشين. لونه استوائي مرح.'},
+ {n:'هندي: بهيرو',t:'Bhairav (thaat)',root:0,du:0,rel:{},sc:[0,1,4,5,7,8,11],gd:5,tips:['ثانية صغيرة وسادسة صغيرة وثالثة وسابعة كبيرة.','هو نفسه "الدبل هارمونك" وقريب من الحجازكار.'],info:'من الثاتات العشرة في الموسيقى الهندوستانية (شمال الهند). يعزفونه الصبح بدري ولونه روحاني جاد. الموسيقى الهندية تعزف بدقة شروتي، فهذا تقريب على 12 نوتة.'},
+ {n:'هندي: تودي',t:'Todi (thaat)',root:0,du:0,rel:{},sc:[0,1,3,6,7,8,11],gd:5,tips:['ثانية وثالثة وسادسة صغيرة، ورابعة مرفوعة.'],info:'من الثاتات العشرة الهندية. لونه متوتر وعاطفي.'},
+ {n:'هندي: پوروي',t:'Purvi (thaat)',root:0,du:0,rel:{},sc:[0,1,4,6,7,8,11],gd:5,tips:['ثانية صغيرة ورابعة مرفوعة وسادسة صغيرة.'],info:'من الثاتات الهندية، يعزفونه وقت الغروب.'},
+ {n:'هندي: مارڤا',t:'Marwa (thaat)',root:0,du:0,rel:{},sc:[0,1,4,6,7,9,11],gd:5,tips:['ثانية صغيرة ورابعة مرفوعة وسادسة كبيرة.'],info:'من الثاتات الهندية، وقته الغروب ولونه قلق.'},
+ {n:'هنغاري مينور (غجري)',t:'Hungarian minor',root:9,du:9,rel:{},sc:[0,2,3,6,7,8,11],gd:5,tips:['مينور هارموني بس الرابعة مرفوعة، فيه مسافتين كبار.'],info:'يقابل الدبل هارمونك من الرابعة. منتشر في موسيقى الغجر في أوروبا الشرقية، واستخدمه ليست في الرابسوديات الهنغارية.'},
+ {n:'دوريان أوكراني (ميشيبرخ)',t:'Ukrainian Dorian',root:2,du:2,rel:{},sc:[0,2,3,6,7,9,10],gd:5,tips:['دوريان بس الرابعة مرفوعة.'],info:'من موسيقى أوروبا الشرقية والكليزمر (يسمّونه ميشيبرخ). قريب من لون النكريز.'},
+ {n:'نابوليتان مينور',t:'Neapolitan minor',root:9,du:9,rel:{},sc:[0,1,3,5,7,8,11],gd:5,tips:['مينور هارموني بس الثانية صغيرة.'],info:'سلم من الموسيقى الكلاسيكية الأوروبية، واسمه جاي من الكورد النابوليتاني.'},
+ {n:'نابوليتان ماجور',t:'Neapolitan major',root:0,du:0,rel:{},sc:[0,1,3,5,7,9,11],gd:5,tips:['مينور ملودي بس الثانية صغيرة.'],info:'سلم كلاسيكي أوروبي نادر.'},
+ {n:'فارسي',t:'Persian',root:0,du:0,rel:{},sc:[0,1,4,5,6,8,11],gd:4,tips:['ثانية صغيرة وخامسة ناقصة وسابعة كبيرة.'],info:'اسمه غربي، والموسيقى الفارسية الحقيقية (الدستگاه) فيها أرباع. هذا تقريب على 12 نوتة.'},
+ {n:'إنيغماتيك',t:'Enigmatic',root:0,du:0,rel:{},sc:[0,1,4,6,8,10,11],gd:5,tips:['سلم غريب صنعه ملحن، مو من تقاليد شعبية.'],info:'استخدمه الإيطالي جوزيبي ڤيردي في "آفي ماريا" من القطع الدينية الأربع.'},
+ {n:'بروميثيوس (سكريابين)',t:'Prometheus',root:0,du:0,rel:{},sc:[0,2,4,6,9,10],gd:4,tips:['ست نوتات، ويطلع منه "الكورد الصوفي" لسكريابين.'],info:'سلم الروسي ألكسندر سكريابين في "بروميثيوس" سنة 1910.'},
+ {n:'خماسي مصري (معلّق)',t:'Egyptian pentatonic',root:2,du:2,rel:{},sc:[0,2,5,7,10],gd:4,tips:['بدون ثالثة، فلا هو ماجور ولا مينور.'],info:'اسمه الغربي "Egyptian"، وهو نفس مود الشانگ الصيني. يستخدم في الروك والفولك.'},
+ {n:'جاوي: سليندرو (تقريبي)',t:'Slendro',root:0,du:0,rel:{2:40,5:-20,7:20,9:60},sc:[0,2,5,7,9],gd:3,tips:['هذا السلم ما ينعزف صح على البيانو العادي، فالسكيل تيون يقرّبه: 5 أقسام شبه متساوية (حوالي 240 سنت).','اعزف على المفاتيح البيضاء: دو، ري، فا، صول، لا.'],info:'سلم آلات الغاميلان في جاوة وبالي (إندونيسيا). الأوكتاف مقسوم لخمس مسافات شبه متساوية، وكل غاميلان له دوزان خاص فيه. هنا تقريب بخمس مسافات كل وحدة حوالي 240 سنت.'},
+ {n:'جاوي: پيلوگ (تقريبي)',t:'Pelog (approx.)',root:4,du:4,rel:{},sc:[0,1,3,7,8],gd:4,tips:['تقريب لخمس نوتات من الپيلوگ على البيانو.'],info:'سلم الغاميلان الثاني، فيه مسافات صغيرة وكبيرة، ويختلف من فرقة لفرقة. هذا تقريب على 12 نوتة.'},
+];
 const QA=[{v:-50,l:'-50 نظري'},{v:-58,l:'-58 مصري'},{v:-44,l:'-44 شامي'},{v:-40},{v:-30},{v:-20}];
 
 let t=new Array(12).fill(0),sel=[4],q=-50,out=null,acc=null,mine=[],tab='tr',cur=0,ton=null;
@@ -314,15 +715,16 @@ const $=i=>document.getElementById(i);
 const save=()=>{try{localStorage.setItem('st',JSON.stringify({t,q,sel,tab}));localStorage.setItem('mine',JSON.stringify(mine))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sg=v=>(v>0?'+':'')+v;
-const list=()=>tab==='tr'?TR:ARQ;
+const list=()=>({tr:TR,ar:ARQ,sa:SAQ,eg:EGQ,we:WEQ,wo:WOQ})[tab]||TR;
+const SRCS={tr:SRC_TR,ar:SRC_AR,sa:'السلالم من Maqam World ومراجع المقامات العربية. ملاحظة صريحة: ما لقيت مرجع موثوق يحدد سنتات خاصة للأغنية السعودية تختلف عن العربي العام، فالربع هنا يتبع المقدار اللي تختاره فوق (جرّب -50 و -44 و -40 بأذنك).',eg:'السلالم من Maqam World. العزف المصري يعزف السيكاه أوطى (حوالي -58)، فلما تفتح هذا القسم يصير مقدار الربع -58 تلقائياً، وتقدر تغيّره.',wo:'سلالم عالمية مقرّبة على 12 نوتة، ما عدا السليندرو اللي يضبطه السكيل تيون تقريبياً. الموسيقى الهندية والفارسية والإندونيسية الحقيقية فيها مسافات ما تنعزف على البيانو، فالأرقام هنا للتعلّم والتلوين.',we:'سلالم بدون أرباع (التون العادي)، فتطبيقها يرجّع الكيبورد مستوي، والترقيم يبيّن لك السلم على المفاتيح. المعلومات من تاريخ الموسيقى الغربية المعروف.'};
 function arr(m,root){const a=new Array(12).fill(0);for(const[k,v]of Object.entries(m.rel))a[(root+ +k)%12]=v==='q'?q:v;return a}
 const curRoot=()=>ton??list()[cur].root;
 const curDu=()=>{const m=list()[cur];return (m.du+curRoot()-m.root+12)%12};
 
-const degs=()=>{const m=list()[cur],du=curDu(),d={};if($('showdg').checked&&m.sc){m.sc.forEach((x,i)=>d[du+x]=i+1);d[du+12]=8}return d};
+const degs=()=>{const m=list()[cur],du=curDu(),d={};if($('showdg').checked&&m.sc){m.sc.forEach((x,i)=>d[du+x]=i+1);d[du+12]=m.sc.length+1}return d};
 function key(n,p,c,st,du,D){
- const g=D[p],cl=[c,sel.includes(n)?'sel':'',t[n]?'tuned':'',g===1||g===8?'ton':''].join(' ');
- return `<button class="${cl}" style="${st}" data-n="${n}" aria-label="${N[n]}">${g?`<span class="dg ${g===1||g===8?'one':''}">${g}</span>`:''}<span>${N[n]}</span><span class="c">${sg(t[n])}</span></button>`;
+ const g=D[p],cl=[c,sel.includes(n)?'sel':'',t[n]?'tuned':'',g===1||g===list()[cur].sc.length+1?'ton':''].join(' ');
+ return `<button class="${cl}" style="${st}" data-n="${n}" aria-label="${N[n]}">${g?`<span class="dg ${g===1||g===list()[cur].sc.length+1?'one':''}">${g}</span>`:''}<span>${N[n]}</span><span class="c">${sg(t[n])}</span></button>`;
 }
 function drawKb(){
  const du=curDu(),D=degs();let h='';
@@ -347,19 +749,20 @@ function drawMine(){
 }
 function drawMaq(){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.t===tab));
- $('qrow').hidden=tab!=='ar';
+ $('qrow').hidden=!['ar','sa','eg'].includes(tab);
  $('qamt').innerHTML=QA.map(o=>`<button data-q="${o.v}" class="${q===o.v?'act':''}">${o.l||o.v}</button>`).join('');
  const L=list();if(cur>=L.length)cur=0;
  $('mq').innerHTML=L.map((m,i)=>`<button data-k="${i}" class="${i===cur?'act':''}">${m.n}</button>`).join('');
  const m=L[cur],r=curRoot(),a=arr(m,r),du=curDu();
  $('tonic').innerHTML=N.map((x,i)=>`<option value="${i}" ${i===r?'selected':''}>${x} ${AR[i]}${i===m.root?' (الأصلي)':''}</option>`).join('');
  const notes=a.map((v,i)=>v?`<span class="m">${N[i]} ${sg(v)}</span>`:'').filter(Boolean).join('')||'<span>بدون تعديل</span>';
- $('detail').innerHTML=`<h3>${m.n} <span class="small">${m.t}</span></h3>
- <div class="small">القرار: <b><bdi class="n">${N[du]}${a[du]?' '+sg(a[du]):''}</bdi></b> · الغماز: ${m.g??(N[(du+m.sc[m.gd-1])%12]+' (الدرجة '+m.gd+')')}${r!==m.root?' (الأسماء بالمكان الأصلي)':''}</div>
- <div class="small" style="margin-top:8px">السلم بالترتيب (من القرار لين الأوكتاف):</div><div class="notes">${m.sc.map((s,i)=>{const n=(du+s)%12;return `<span class="${a[n]?'m':''}">${i+1}: ${N[n]}${a[n]?' '+sg(a[n]):''}</span>`}).join('')}<span class="${a[du]?'m':''}">8: ${N[du]}${a[du]?' '+sg(a[du]):''}</span></div>
+ const inf=m.info||INFO[m.t]||TINFO[tab]||'';
+ $('detail').innerHTML=`<h3>${m.n} <span class="small">${m.t}</span> ${inf?'<button class="bulb" data-info aria-label="نبذة عن السلم">💡</button>':''}</h3>${inf?`<div class="infobox" hidden><b>نبذة:</b> ${inf}</div>`:''}
+ <div class="small">القرار: <b><bdi class="n">${N[du]}${a[du]?' '+sg(a[du]):''}</bdi></b> · ${(tab==='we'||tab==='wo')?'النوتة المهمة':'الغماز'}: ${m.g??(N[(du+m.sc[m.gd-1])%12]+' (الدرجة '+m.gd+')')}${r!==m.root?' (الأسماء بالمكان الأصلي)':''}</div>
+ <div class="small" style="margin-top:8px">السلم بالترتيب (من القرار لين الأوكتاف):</div><div class="notes">${m.sc.map((s,i)=>{const n=(du+s)%12;return `<span class="${a[n]?'m':''}">${i+1}: ${N[n]}${a[n]?' '+sg(a[n]):''}</span>`}).join('')}<span class="${a[du]?'m':''}">${m.sc.length+1}: ${N[du]}${a[du]?' '+sg(a[du]):''}</span></div>
  <div class="small">النوتات المعدّلة:</div><div class="notes">${notes}</div>
  <b>طريقة العزف ونصائح:</b><ul>${m.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="src">${tab==='tr'?SRC_TR:SRC_AR}</div>`;
+ <div class="src">${SRCS[tab]}</div>`;
 }
 function lcd(){}
 function theme(){const x=$('model').value;document.documentElement.dataset.model=x;$('mname').innerHTML=x==='xps'?'<span class="w">XPS</span><span class="r">-10</span>':'<span class="ln">JUNO-DS</span>'}
@@ -385,7 +788,8 @@ $('clearsel').addEventListener('click',()=>{sel=[];draw()});
 $('showdg').addEventListener('change',draw);
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setT(+b.dataset.v)});
 $('slider').addEventListener('input',e=>setT(+e.target.value));
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;cur=0;ton=null;draw()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;cur=0;ton=null;if(tab==='eg'&&q===-50)q=-58;draw()}});
+$('detail').addEventListener('click',e=>{if(e.target.closest('[data-info]')){const x=$('detail').querySelector('.infobox');if(x)x.hidden=!x.hidden}});
 $('mq').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cur=+b.dataset.k;ton=null;applyMaq()}});
 $('tonic').addEventListener('change',e=>{ton=+e.target.value;applyMaq()});
 $('apply').addEventListener('click',applyMaq);
@@ -408,15 +812,15 @@ $('stop').addEventListener('click',stopDemo);
 $('demo').addEventListener('click',()=>{
  stopDemo();applyMaq();
  if($('dsrc').value==='kb'&&!out){log('ما فيه كيبورد متصل. اختار "الصوت من الجهاز" أو اتصل بالكيبورد.');return}
- const m=list()[cur],du=curDu(),base=60+du,sc=[...m.sc,12],gi=(m.gd||5)-1,k=+$('dtempo').value;
+ const m=list()[cur],du=curDu(),base=60+du,sc=[...m.sc,12],L=m.sc.length,gi=Math.min((m.gd||5)-1,L-1),k=+$('dtempo').value;
  const N8=i=>base+sc[i];
  // phrase: [degreeIndex, beats, velocity]
  const ph=[[0,1.4,72],[1,.7,76],[2,.9,82],[1,.7,74],[0,1.6,70],[0,.6,74]];
  for(let i=1;i<=gi;i++)ph.push([i,i===gi?2.2:.75,78+i*3]);
- for(let i=gi+1;i<=7;i++)ph.push([i,i===7?2.4:.75,86+i]);
- for(let i=6;i>=1;i--)ph.push([i,i===gi?1.4:.7,94-(7-i)*4]);
- ph.push([0,.6,74],[sc.length-2,.5,70]);ph.push([0,3,66]);
- const sc2=i=>i===sc.length-2?base-12+sc[6]:N8(i);
+ for(let i=gi+1;i<=L;i++)ph.push([i,i===L?2.4:.75,86+i]);
+ for(let i=L-1;i>=1;i--)ph.push([i,i===gi?1.4:.7,94-(L-i)*4]);
+ ph.push([0,.6,74],[L-1,.5,70]);ph.push([0,3,66]);
+ const sc2=i=>base-12+sc[L-1];
  let tt=200;$('demo').disabled=true;
  ph.forEach(([i,b,v],j)=>{const ms=b*420*k,n=j===ph.length-2?sc2(i):N8(i);timers.push(setTimeout(()=>noteOn(n,v,ms*0.97),tt));tt+=ms});
  timers.push(setTimeout(()=>{$('demo').disabled=false},tt+300));
@@ -468,8 +872,728 @@ $('connect').addEventListener('click',async()=>{
  if(!navigator.requestMIDIAccess){$('status').textContent='هالمتصفح ما يدعم MIDI. افتحه في Chrome أو Edge.';return}
  try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent='رفض الإذن: لازم توافق على MIDI والـ SysEx'}
 });
+window.ST={raw:(m,q)=>raw(m,q),get out(){return out},ch:()=>+$('bch').value,log};
 $("model").dispatchEvent(new Event("change"));draw();
 }
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const ROOTS=[['C',0],['C♯',1],['D♭',1],['D',2],['D♯',3],['E♭',3],['E',4],['F',5],['F♯',6],['G♭',6],['G',7],['G♯',8],['A♭',8],['A',9],['A♯',10],['B♭',10],['B',11]];
+const AR=['دو','دو#','ري','ري#','مي','فا','فا#','صول','صول#','لا','لا#','سي'];
+const pc=n=>((n%12)+12)%12;
+const nm=(p,fl)=>(fl?FL:SH)[pc(p)];
+// ===== chord model =====
+const Q={
+ maj:{s:'',iv:[0,4,7],f:'maj',k:'tri',a:'ماجور'},
+ m:{s:'m',iv:[0,3,7],f:'min',k:'tri',a:'مينور'},
+ dim:{s:'dim',iv:[0,3,6],f:'dim',k:'tri',a:'ديمنشد'},
+ aug:{s:'+',iv:[0,4,8],f:'aug',k:'tri',a:'أوغمنتد'},
+ sus2:{s:'sus2',iv:[0,2,7],f:'sus',k:'tri',a:'sus2'},
+ sus4:{s:'sus4',iv:[0,5,7],f:'sus',k:'tri',a:'sus4'},
+ p5:{s:'5',iv:[0,7],f:'pow',k:'pow',a:'باور'},
+ '6':{s:'6',iv:[0,4,7,9],f:'maj6',k:'six',a:'سادسة'},
+ m6:{s:'m6',iv:[0,3,7,9],f:'min6',k:'six',a:'مينور سادسة'},
+ '69':{s:'6/9',iv:[0,4,7,9,14],f:'maj6',k:'six',a:'6/9'},
+ m69:{s:'m6/9',iv:[0,3,7,9,14],f:'min6',k:'six',a:'m6/9'},
+ maj7:{s:'maj7',iv:[0,4,7,11],f:'maj7',k:'sev',a:'ماجور 7'},
+ '7':{s:'7',iv:[0,4,7,10],f:'dom',k:'sev',a:'دومينانت 7'},
+ m7:{s:'m7',iv:[0,3,7,10],f:'min7',k:'sev',a:'مينور 7'},
+ mM7:{s:'m(maj7)',iv:[0,3,7,11],f:'mM7',k:'sev',a:'مينور ماجور 7'},
+ m7b5:{s:'m7♭5',iv:[0,3,6,10],f:'hd',k:'sev',a:'نص ديمنشد'},
+ dim7:{s:'°7',iv:[0,3,6,9],f:'dim7',k:'sev',a:'ديمنشد 7'},
+ '7sus4':{s:'7sus4',iv:[0,5,7,10],f:'domsus',k:'sev',a:'7sus4'},
+};
+const QORD=['maj','m','dim','aug','sus2','sus4','p5','6','m6','69','m69','maj7','7','m7','mM7','m7b5','dim7','7sus4'];
+const EXS={maj7:{9:'maj9',11:'maj11',13:'maj13'},dom:{9:'9',11:'11',13:'13'},min7:{9:'m9',11:'m11',13:'m13'},mM7:{9:'m(maj9)',11:'m(maj11)',13:'m(maj13)'},hd:{9:'m9♭5',11:'m11♭5',13:'m13♭5'},domsus:{9:'9sus4',11:'11sus4',13:'13sus4'},dim7:{9:'°9',11:'°11',13:'°13'}};
+const ALTS=['b5','#5','b9','#9','#11','b13','alt'],ADDS=['add2','add9','add4','add11','add6','no3','no5'];
+const G=x=>x.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
+const AI={b5:6,'#5':8,b9:13,'#9':15,'#11':18,b13:20},DI={add2:2,add9:14,add4:5,add11:17,add6:9};
+const blank=()=>({r:0,rn:'C',q:'maj',ext:0,alt:[],add:[],bass:null,bn:'',up:null});
+const clone=c=>JSON.parse(JSON.stringify(c));
+const isFlat=c=>/♭/.test(c.rn)||c.rn==='F'||c.alt.some(a=>a[0]==='b');
+function why(c){
+ const E=[],q=Q[c.q],f=q.f,k=q.k,A=new Set(c.alt),D=new Set(c.add),e=c.ext;
+ const minorF=['min','min6','min7','mM7','hd','dim','dim7'].includes(f);
+ const has9=e>=9||c.q==='69'||c.q==='m69';
+ if(f==='pow'&&(e||A.size||D.size))E.push('كورد الباور (5) قرار وخامسة بس، ما ينضاف له شي.');
+ if(f==='dim7'&&(e||A.size||D.size))E.push('الـ °7 في الرموز القياسية ما ينكتب له امتدادات أو تعديلات. اكتبه °7، ولو تبي لون غيّر الباص بالسلاش.');
+ if(e&&k!=='sev')E.push('9 و 11 و 13 تنبني على كورد فيه سابعة. للتريادات والسادسة استخدم add (مثل add9).');
+ if(e===11&&f==='maj7')E.push('الـ 11 الطبيعية فوق ثالثة ماجور تتصادم معها (نوتة Avoid عند Levine). استخدم ♯11: maj7(♯11).');
+ if(e===11&&f==='domsus')E.push('الـ sus4 هي نفسها الـ 11، فـ 11sus4 تكرار. اكتبها 9sus4.');
+ if(e===13&&f==='hd')E.push('الـ 13 الطبيعية ما تنكتب على m7♭5. المستخدم m11♭5 أو ♭13.');
+ if((D.has('add9')||D.has('add2'))&&k==='sev')E.push('مع وجود السابعة التاسعة تنكتب 9 مو add9. اختار 9 من الامتدادات.');
+ if((D.has('add9')||D.has('add2'))&&has9)E.push('الكورد فيه التاسعة أصلاً.');
+ if(D.has('add9')&&D.has('add2'))E.push('add2 و add9 نفس النوتة.');
+ if(D.has('add2')&&c.q==='sus2')E.push('sus2 فيها الثانية أصلاً.');
+ if((D.has('add11')||D.has('add4'))&&k==='sev')E.push('مع وجود السابعة تنكتب 11 مو add11.');
+ if((D.has('add11')||D.has('add4'))&&(c.q==='sus4'||f==='domsus'))E.push('sus4 فيها الرابعة أصلاً.');
+ if(D.has('add11')&&D.has('add4'))E.push('add4 و add11 نفس النوتة.');
+ if(D.has('add6')&&k==='sev')E.push('السادسة مع السابعة تنكتب 13.');
+ if(D.has('add6')&&k==='six')E.push('الكورد فيه السادسة أصلاً.');
+ if(D.has('add6')&&f==='dim')E.push('dim مع السادسة يصير °7.');
+ if(D.has('no3')){
+  if(['sus','domsus','pow'].includes(f))E.push('هذا الكورد ما فيه ثالثة أصلاً.');
+  else if(minorF)E.push('حرف m (أو °) معناه إن الثالثة صغيرة، فلو شلتها يصير الرمز متناقض. نفس النوتات تنكتب بدون m: مثلاً Gm7(no3) = G7(no3).');
+  else if(f==='aug')E.push('الـ + معرّف بالثالثة الكبيرة والخامسة المرفوعة، ما تنشال الثالثة.');
+  if(A.has('#9')||A.has('alt'))E.push('♯9 تحتاج الثالثة الكبيرة معها.');
+ }
+ if(D.has('no5')&&(A.has('b5')||A.has('#5')||['dim','dim7','hd','aug','pow'].includes(f)))E.push('الخامسة هنا معدّلة وهي جزء من هوية الكورد، ما تنشال.');
+ if(A.has('b5')){
+  if(['dim','dim7','hd'].includes(f))E.push('الخامسة ناقصة أصلاً في هذا النوع.');
+  else if(f==='min7')E.push('m7 مع ♭5 اسمها m7♭5 (نص ديمنشد). اختارها من الأنواع.');
+  else if(minorF)E.push('مينور مع ♭5 يصير dim. اختاره من الأنواع.');
+  if(f==='aug')E.push('الـ + فيها ♯5، ما تجتمع مع ♭5.');
+  if(A.has('#11'))E.push('♭5 و ♯11 نفس النوتة.');
+  if(f==='sus'||f==='domsus')E.push('♭5 مع sus4 تعطي رابعة ورابعة مرفوعة متلاصقين؛ ما ينكتب.');
+ }
+ if(A.has('#5')){
+  if(f==='aug')E.push('الـ + فيها ♯5 أصلاً.');
+  if(c.q==='maj')E.push('ماجور مع ♯5 اسمه + (أوغمنتد). اختاره من الأنواع.');
+  if(['dim','dim7','hd'].includes(f))E.push('♯5 ما تركب على كورد خامسته ناقصة.');
+  if(A.has('b13'))E.push('♯5 و ♭13 نفس النوتة.');
+  if(k==='six')E.push('السادسة مع ♯5 متلاصقين نص تون؛ ما ينكتب.');
+ }
+ if(A.has('b5')&&A.has('#5')&&f!=='dom')E.push('♭5 و ♯5 مع بعض بس على الدومينانت 7.');
+ if((A.has('b9')||A.has('#9'))&&(e===9||has9&&e!==11&&e!==13))E.push('التاسعة متعدّلة، فتنكتب 7(♭9) مو 9(♭9). شيل الـ 9 أو الإضافة.');
+ for(const a of ['b9','#9','b13'])if(A.has(a)&&k!=='sev')E.push(G(a)+' توتر معدّل ينكتب على كورد فيه سابعة.');
+ if(A.has('#11')&&!(k==='sev'||k==='six'||c.q==='maj'))E.push('♯11 تنكتب على كورد ماجور أو فيه سابعة.');
+ if(A.has('b9')&&k==='sev'&&!['dom','domsus','min7','hd'].includes(f))E.push('♭9 تتصادم مع هذا الكورد. مكانها الدومينانت (وأحياناً m7 و m7♭5).');
+ if(A.has('#9')&&k==='sev'&&f!=='dom')E.push('♯9 نفس نوتة الثالثة الصغيرة، فمكانها الدومينانت 7 بس.');
+ if(A.has('#11')&&(minorF||f==='domsus'))E.push(minorF?'♯11 على المينور هي نفسها ♭5.':'♯11 مع sus4 متلاصقين نص تون؛ ما ينكتب.');
+ if(A.has('#11')&&e===11)E.push('11 و ♯11 ما يجتمعون. اختار وحدة.');
+ if(A.has('b13')&&e===13)E.push('13 و ♭13 ما يجتمعون.');
+ if(A.has('b13')&&k==='sev'&&['maj7'].includes(f))E.push('♭13 فوق maj7 تتصادم مع الخامسة والسابعة الكبيرة.');
+ if(A.has('alt')){if(f!=='dom')E.push('alt تنكتب على الدومينانت 7 بس.');if(A.size>1||e)E.push('7alt معناها كل التوترات المعدّلة، ما ينضاف لها شي.')}
+ if(c.bass!==null&&c.bass===c.r)E.push('الباص نفس القرار، ما يحتاج سلاش.');
+ if(c.bass!==null&&c.up)E.push('اختار يا سلاش يا بولي كورد، مو الاثنين.');
+ if(c.up){const u=Q[c.up.q];if(u.k!=='tri')E.push('الكورد اللي فوق في البولي كورد لازم يكون ترياد بسيط (Upper structure عند Levine).');
+  if(c.up.r===c.r&&c.up.q===c.q)E.push('نفس الكورد فوق وتحت.');
+  if(f==='pow')E.push('البولي كورد ينبني على كورد كامل مو باور.')}
+ return [...new Set(E)];
+}
+function tones(c){
+ if(c.alt.includes('alt'))return [0,4,10,13,15,18,20];
+ let s=new Set(Q[c.q].iv);const f=Q[c.q].f;
+ if(c.ext){s.add(14);if(c.ext>=11&&f!=='dom'&&f!=='maj7'&&f!=='domsus'||c.ext===11)s.add(17);if(c.ext===13)s.add(21)}
+ const A=c.alt;
+ if(A.includes('b5')||A.includes('#5')){s.delete(7);if(A.includes('b5'))s.add(6);if(A.includes('#5'))s.add(8)}
+ if(A.includes('b9')||A.includes('#9')){s.delete(14);if(A.includes('b9'))s.add(13);if(A.includes('#9'))s.add(15)}
+ if(A.includes('#11')){s.delete(17);s.add(18)}
+ if(A.includes('b13')){s.delete(21);s.add(20)}
+ c.add.forEach(a=>{if(DI[a]!=null)s.add(DI[a])});
+ if(c.add.includes('no3')){s.delete(3);s.delete(4)}
+ if(c.add.includes('no5'))s.delete(7);
+ if(c.ext===11&&s.has(17)&&s.has(4)&&f==='dom')s.delete(4);
+ return [...s].sort((a,b)=>a-b);
+}
+const FN={0:'1',2:'2',3:'♭3',4:'3',5:'4',6:'♭5',7:'5',8:'♯5',9:'6',10:'♭7',11:'7',13:'♭9',14:'9',15:'♯9',17:'11',18:'♯11',20:'♭13',21:'13'};
+const formula=c=>tones(c).map(i=>c.q==='dim7'&&i===9?'𝄫7':(c.q==='aug'||c.alt.includes('#5'))&&i===8?'♯5':(Q[c.q].k==='six'&&i===9)?'6':FN[i]??i).join(' ');
+function qsym(c){
+ const q=Q[c.q],CA=c.alt||[],CD=c.add||[];let s=c.ext?(EXS[q.f]||{})[c.ext]||q.s:q.s;
+ if(CA.includes('alt'))return s+'alt';
+ const al=ALTS.filter(a=>CA.includes(a)).map(G);
+ const ad=CD.filter(a=>a.startsWith('add')).map(a=>'add'+a.slice(3));
+ const om=CD.filter(a=>a.startsWith('no'));
+ if(ad.length)s+=(c.q==='maj'&&!al.length?ad.join(''):'('+ad.join(',')+')');
+ if(al.length)s+='('+al.join(',')+')';
+ if(om.length)s+='('+om.join(',')+')';
+ return s;
+}
+const symTxt=c=>c.sim?'%':c.up?(c.up.rn+qsym(c.up)+'|'+c.rn+qsym(c)):c.rn+qsym(c)+(c.bass!==null?'/'+c.bn:'');
+const symHtml=c=>c.sim?'<span class="sim">٪</span>':c.up?`<span class="sym poly"><i>${esc(c.up.rn+qsym(c.up))}</i><i>${esc(c.rn+qsym(c))}</i></span>`:`<span class="sym">${esc(c.rn+qsym(c)+(c.bass!==null?'/'+c.bn:''))}</span>`;
+function notesOf(c){ // midi notes to play
+ const r=48+c.r,t=tones(c).map(i=>60+c.r+(i>=12?i-12:i)+(i>=12?12:0));
+ let n=t.map(x=>x>84?x-12:x);
+ if(c.up){const u=Q[c.up.q].iv.map(i=>72+pc(c.up.r)+i);n=[...n.filter(x=>x<72),...u]}
+ const bass=c.bass!==null?36+c.bass:36+c.r;
+ return [bass,...[...new Set(n)].sort((a,b)=>a-b)];
+}
+const tonesTxt=c=>{const fl=isFlat(c);let s=tones(c).map(i=>nm(c.r+i,fl)).join(' ');if(c.up)s=Q[c.up.q].iv.map(i=>nm(c.up.r+i,/♭/.test(c.up.rn))).join(' ')+' | '+s;if(c.bass!==null)s+='  (الباص '+c.bn+')';return s};
+// ===== parser =====
+function rootOf(s){const m=s.match(/^([A-Ga-g])(##|bb|#|b|♯|♭|x)?/);if(!m)return null;const L=m[1].toUpperCase();const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[L];let a=m[2]||'';a=a.replace(/♯/g,'#').replace(/♭/g,'b');const d={'':0,'#':1,b:-1,'##':2,x:2,bb:-2}[a];return{r:pc(base+d),rn:L+(a==='#'?'♯':a==='b'?'♭':a==='##'||a==='x'?'𝄪':a==='bb'?'𝄫':''),len:m[0].length}}
+const QT=[
+ [/^(m\(maj13\)|mmaj13|mM13)/,'mM7',13],[/^(m\(maj11\)|mmaj11)/,'mM7',11],[/^(m\(maj9\)|mmaj9|mM9)/,'mM7',9],[/^(m\(maj7\)|mmaj7|mM7|minmaj7|-maj7|-\(maj7\)|m\(M7\))/,'mM7',0],
+ [/^(maj13|M13|Δ13|ma13)/,'maj7',13],[/^(maj11|M11)/,'maj7',11],[/^(maj9|M9|Δ9|ma9)/,'maj7',9],[/^(maj7|M7|Δ7|ma7|Δ|maj)/,'maj7',0],
+ [/^(m7b5|m7♭5|ø7|ø|-7b5|min7b5)/,'m7b5',0],[/^(m9b5|m9♭5)/,'m7b5',9],[/^(m11b5|m11♭5)/,'m7b5',11],
+ [/^(dim7|°7|o7)/,'dim7',0],[/^(dim|°|o)/,'dim',0],
+ [/^(m13|-13|min13)/,'m7',13],[/^(m11|-11|min11)/,'m7',11],[/^(m9|-9|min9)/,'m7',9],[/^(m6\/9|m69|-69)/,'m69',0],[/^(m6|-6|min6)/,'m6',0],[/^(m7|-7|min7)/,'m7',0],
+ [/^(13sus4|13sus)/,'7sus4',13],[/^(9sus4|9sus)/,'7sus4',9],[/^(7sus4|7sus)/,'7sus4',0],
+ [/^(aug|\+)/,'aug',0],[/^(min|m|-)(?!aj)/,'m',0],[/^sus2/,'sus2',0],[/^(sus4|sus)/,'sus4',0],
+ [/^(6\/9|69)/,'69',0],[/^6/,'6',0],[/^13/,'7',13],[/^11/,'7',11],[/^9/,'7',9],[/^7/,'7',0],[/^5/,'p5',0]];
+function parse1(s){
+ s=s.trim().replace(/\s+/g,'');if(!s)return null;
+ const R=rootOf(s);if(!R)return null;
+ const c=blank();c.r=R.r;c.rn=R.rn;let rest=s.slice(R.len);
+ const sl=rest.match(/\/([A-Ga-g](##|bb|#|b|♯|♭)?)$/);
+ if(sl&&!/6\/9$/.test(rest)){const B=rootOf(sl[1]);c.bass=B.r;c.bn=B.rn;rest=rest.slice(0,-sl[0].length)}
+ for(const[re,q,e]of QT){const m=rest.match(re);if(m){c.q=q;c.ext=e;rest=rest.slice(m[0].length);break}}
+ if(c.q==='aug'){const m=rest.match(/^(maj7|M7|7)/);if(m){c.q=m[1]==='7'?'7':'maj7';c.alt.push('#5');rest=rest.slice(m[0].length)}}
+ rest=rest.replace(/[(),\s]/g,'').replace(/♭/g,'b').replace(/♯/g,'#');
+ while(rest){let m;
+  if(m=rest.match(/^alt/)){c.alt.push('alt')}
+  else if(m=rest.match(/^(b5|#5|b9|#9|#11|b13|-5|\+5|-9|\+9|\+11|-13)/)){const t={'-5':'b5','+5':'#5','-9':'b9','+9':'#9','+11':'#11','-13':'b13'}[m[1]]||m[1];if(!c.alt.includes(t))c.alt.push(t)}
+  else if(m=rest.match(/^add(2|9|4|11|6)/)){c.add.push('add'+m[1])}
+  else if(m=rest.match(/^(no|omit)(3|5)/)){c.add.push('no'+m[2])}
+  else if(m=rest.match(/^sus4/)&&c.q==='7'){c.q='7sus4'}
+  else return null;
+  rest=rest.slice(m[0].length)}
+ return c;
+}
+function parse(s){s=s.trim();if(s==='%'||s==='٪')return{sim:1};const p=s.split('|');if(p.length===2){const u=parse1(p[0]),l=parse1(p[1]);if(!u||!l)return null;l.up={r:u.r,rn:u.rn,q:u.q};return l}return parse1(s)}
+function trans(c,d,fl){if(!c||c.sim)return c;c=clone(c);const f=fl??(/♭/.test(c.rn));c.r=pc(c.r+d);c.rn=nm(c.r,f);if(c.bass!==null){c.bass=pc(c.bass+d);c.bn=nm(c.bass,f)}if(c.up){c.up.r=pc(c.up.r+d);c.up.rn=nm(c.up.r,f)}return c}
+// ===== audio =====
+let AC=null;const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function tone(m,t0,dur,v=0.7,cents=0){const a=ac();if(!a)return;const f=440*2**((m-69+cents/100)/12),g=a.createGain(),o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),lp=a.createBiquadFilter();
+ o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;lp.type='lowpass';lp.frequency.value=Math.min(9000,f*6);
+ const pk=.16*v,now=a.currentTime+t0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.012);g.gain.exponentialRampToValueAtTime(pk*.35,now+Math.min(1.2,dur*.8));g.gain.setTargetAtTime(0,now+dur,.09);
+ o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(a.destination);[o,o2].forEach(x=>{x.start(now);x.stop(now+dur+.6)})}
+let kbTimers=[];
+function play(notes,t0,dur,src,cents){ // notes midi array; src 'web'|'kb'
+ if(src==='kb'&&window.ST&&ST.out){const ch=ST.ch();kbTimers.push(setTimeout(()=>{notes.forEach(n=>ST.raw([0x90|ch,n,78],true));kbTimers.push(setTimeout(()=>notes.forEach(n=>ST.raw([0x80|ch,n,0],true)),dur*1000*.95))},t0*1000));return}
+ notes.forEach((n,i)=>tone(n,t0,dur,i===0&&notes.length>2?.8:.6,cents?cents[i]||0:0))}
+function stopAll(){kbTimers.forEach(clearTimeout);kbTimers=[];if(window.ST&&ST.out){const ch=ST.ch();ST.raw([0xB0|ch,123,0],true)}if(AC){try{AC.close()}catch(e){}AC=null}}
+// ===== songs =====
+let songs=[],si=0,selB=[],clip=null,tgt=null,undoS=[];
+try{songs=JSON.parse(localStorage.getItem('songs')||'[]')}catch(e){}
+const newSong=()=>({title:'أغنية جديدة',key:0,bpm:90,ts:'4/4',bars:Array.from({length:8},()=>({c:[null],n:''}))});
+if(!songs.length)songs=[newSong()];
+try{si=Math.min(+localStorage.getItem('si')||0,songs.length-1)}catch(e){}
+const S=()=>songs[si];
+const saveS=()=>{try{localStorage.setItem('songs',JSON.stringify(songs));localStorage.setItem('si',si)}catch(e){}};
+const snap=()=>{undoS.push(JSON.stringify(songs[si]));if(undoS.length>60)undoS.shift()};
+const KEYS=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B','Cm','C♯m','Dm','E♭m','Em','Fm','F♯m','Gm','G♯m','Am','B♭m','Bm'];
+const keyFlat=k=>/♭/.test(KEYS[k])||['F','Dm','Gm','Cm','Fm'].includes(KEYS[k]);
+function drawSongs(){
+ $('songs').innerHTML=songs.map((s,i)=>`<option value="${i}" ${i===si?'selected':''}>${esc(s.title)}</option>`).join('');
+ const s=S();$('stitle').value=s.title;$('skey').innerHTML=KEYS.map((k,i)=>`<option value="${i}" ${i===s.key?'selected':''}>${k}</option>`).join('');$('sbpm').value=s.bpm;$('sts').value=s.ts;
+ $('ptitle').innerHTML=`${esc(s.title)} <span class="small">· ${KEYS[s.key]} · ${s.bpm} · ${s.ts}</span>`;
+ $('chart').innerHTML=s.bars.map((b,i)=>`<div class="bar ${selB.includes(i)?'sel':''}" data-b="${i}"><span class="bn">${i+1}</span>${b.n?`<span class="nt">${esc(b.n)}</span>`:''}<div class="ss">${b.c.map((c,j)=>`<button class="slot ${c?'full':''} ${tgt&&tgt[0]===i&&tgt[1]===j?'tgt':''}" data-s="${j}" aria-label="مازورة ${i+1} خانة ${j+1}">${c?symHtml(c):''}</button>`).join('')}</div></div>`).join('');
+ $('tools').hidden=!selB.length;$('selc').textContent=selB.length?`محدد: ${selB.length}`:'';
+ if(selB.length===1)$('tnote').value=s.bars[selB[0]].n||'';
+ saveS();
+}
+$('chart').addEventListener('click',e=>{const bar=e.target.closest('.bar');if(!bar)return;const i=+bar.dataset.b,sl=e.target.closest('.slot');
+ if(sl){openB(i,+sl.dataset.s);return}
+ selB=selB.includes(i)?selB.filter(x=>x!==i):[...selB,i].sort((a,b)=>a-b);drawSongs()});
+$('songs').addEventListener('change',e=>{si=+e.target.value;selB=[];undoS=[];drawSongs()});
+$('snew').addEventListener('click',()=>{songs.push(newSong());si=songs.length-1;selB=[];drawSongs();$('stitle').focus()});
+$('sdel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{delete b.dataset.sure;b.textContent='حذف الأغنية'},3000);return}
+ songs.splice(si,1);if(!songs.length)songs=[newSong()];si=0;selB=[];delete b.dataset.sure;b.textContent='حذف الأغنية';drawSongs()});
+$('stitle').addEventListener('input',e=>{S().title=e.target.value||'بدون اسم';saveS();$('songs').selectedOptions[0].textContent=S().title;$('ptitle').firstChild.textContent=S().title+' '});
+$('skey').addEventListener('change',e=>{S().key=+e.target.value;drawSongs()});
+$('sbpm').addEventListener('change',e=>{S().bpm=Math.max(30,Math.min(300,+e.target.value||90));drawSongs()});
+$('sts').addEventListener('change',e=>{S().ts=e.target.value;drawSongs()});
+const addBars=n=>{snap();for(let i=0;i<n;i++)S().bars.push({c:[null],n:''});drawSongs()};
+$('add1').onclick=()=>addBars(1);$('add4').onclick=()=>addBars(4);$('add8').onclick=()=>addBars(8);
+const selBars=()=>selB.map(i=>clone(S().bars[i]));
+$('tcopy').onclick=()=>{clip=selBars();try{localStorage.setItem('clip',JSON.stringify(clip))}catch(e){};flash($('tcopy'),'✓ انسخت')};
+const getClip=()=>{if(clip)return clip;try{return JSON.parse(localStorage.getItem('clip')||'null')}catch(e){return null}};
+$('tpa').onclick=()=>{const c=getClip();if(!c)return flash($('tpa'),'ما فيه منسوخ');snap();const at=selB[selB.length-1]+1;S().bars.splice(at,0,...clone(c));selB=c.map((_,k)=>at+k);drawSongs()};
+$('tpr').onclick=()=>{const c=getClip();if(!c)return flash($('tpr'),'ما فيه منسوخ');snap();const at=selB[0];c.forEach((b,k)=>{if(at+k<S().bars.length)S().bars[at+k]=clone(b);else S().bars.push(clone(b))});selB=c.map((_,k)=>at+k);drawSongs()};
+$('tdup').onclick=()=>{snap();const n=+$('trep').value,c=selBars(),at=selB[selB.length-1]+1,ins=[];for(let k=0;k<n;k++)ins.push(...clone(c));S().bars.splice(at,0,...ins);drawSongs()};
+document.querySelectorAll('[data-split]').forEach(b=>b.onclick=()=>{snap();const n=+b.dataset.split;selB.forEach(i=>{const c=S().bars[i].c;S().bars[i].c=Array.from({length:n},(_,k)=>c[k]??null)});drawSongs()});
+$('tsim').onclick=()=>{snap();selB.forEach(i=>{if(i>0)S().bars[i].c=[{sim:1}]});drawSongs()};
+$('tclr').onclick=()=>{snap();selB.forEach(i=>S().bars[i].c=[null]);drawSongs()};
+$('tins').onclick=()=>{snap();S().bars.splice(selB[0],0,{c:[null],n:''});selB=selB.map(x=>x+1);drawSongs()};
+$('tdel').onclick=()=>{snap();S().bars=S().bars.filter((_,i)=>!selB.includes(i));if(!S().bars.length)S().bars.push({c:[null],n:''});selB=[];drawSongs()};
+$('tall').onclick=()=>{selB=S().bars.map((_,i)=>i);drawSongs()};
+$('tnone').onclick=()=>{selB=[];drawSongs()};
+$('tnset').onclick=()=>{snap();selB.forEach((i,k)=>S().bars[i].n=k===0?$('tnote').value.trim():S().bars[i].n);drawSongs()};
+$('undo').onclick=()=>{const u=undoS.pop();if(u){songs[si]=JSON.parse(u);selB=[];drawSongs()}};
+function tr(d){snap();const fl=d<0;S().key=S().key<12?pc(S().key+d):12+pc(S().key-12+d);S().bars.forEach(b=>b.c=b.c.map(c=>trans(c,d,keyFlat(S().key))));drawSongs()}
+$('tup').onclick=()=>tr(1);$('tdn').onclick=()=>tr(-1);
+function flash(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1200)}
+function songText(){const s=S();let out=`${s.title} — ${KEYS[s.key]} · ${s.bpm} · ${s.ts}\n`;for(let i=0;i<s.bars.length;i+=4){const g=s.bars.slice(i,i+4);const notes=g.map(b=>b.n).filter(Boolean);if(notes.length)out+='['+g.map((b,k)=>b.n?`${i+k+1}: ${b.n}`:'').filter(Boolean).join(' · ')+']\n';out+='| '+g.map(b=>b.c.map(c=>c?symTxt(c):'-').join(' ')).join(' | ')+' |\n'}return out}
+$('scopy').onclick=async()=>{const t=songText();try{await navigator.clipboard.writeText(t);flash($('scopy'),'✓ انسخ')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();flash($('scopy'),'✓ انسخ')}};
+$('sprint').onclick=()=>window.print();
+// play song
+let pT=[];
+function stopSong(){pT.forEach(clearTimeout);pT=[];stopAll();document.querySelectorAll('.bar.play').forEach(x=>x.classList.remove('play'))}
+$('sstop').onclick=stopSong;
+$('splay').onclick=()=>{stopSong();const s=S(),beats=+s.ts.split('/')[0],unit=+s.ts.split('/')[1],spb=60/s.bpm*(unit===8?.5:1),src=$('ssrc').value;
+ if(src==='kb'&&!(window.ST&&ST.out))return flash($('splay'),'الكيبورد مو متصل');
+ let t=0.15,prev=null;const start=selB.length?selB[0]:0;
+ s.bars.slice(start).forEach((b,k)=>{const i=start+k;let cs=b.c;if(cs.length===1&&cs[0]&&cs[0].sim&&prev)cs=prev;const d=beats*spb/cs.length;
+  pT.push(setTimeout(()=>{document.querySelectorAll('.bar.play').forEach(x=>x.classList.remove('play'));const el=document.querySelector(`.bar[data-b="${i}"]`);el?.classList.add('play')},t*1000));
+  cs.forEach((c,j)=>{if(c&&!c.sim&&!why(c).length)play(notesOf(c),t+j*d,d*.97,src)});prev=cs;t+=beats*spb});
+ pT.push(setTimeout(()=>document.querySelectorAll('.bar.play').forEach(x=>x.classList.remove('play')),t*1000+200))};
+// ===== builder =====
+let B=blank(),upOn=false,putCb=null;
+function openB(i,j,cb){tgt=i==null?null:[i,j];putCb=cb||null;const cur=i==null?null:S().bars[i].c[j];
+ B=cur&&!cur.sim?clone(cur):(()=>{const b=blank();const k=S().key;const r=k<12?k:k-12;b.r=r;b.rn=nm(r,keyFlat(k));if(k>=12)b.q='m';return b})();
+ $('sheet').hidden=false;document.body.style.overflow='hidden';$('btype').value='';$('bempty').hidden=i==null;$('bput').textContent=i==null?'✓ حطه في الأغنية':'✓ حطه';drawB();drawSongs()}
+function closeB(){$('sheet').hidden=true;document.body.style.overflow='';tgt=null;drawSongs()}
+const chip=(lab,on,no,data)=>`<button class="${on?'on':''} ${no?'no':''}" ${data} ${no?`data-why="${esc(no)}"`:''}>${lab}</button>`;
+function test(mod){const c=clone(B);mod(c);const w=why(c);return w.length?w[0]:''}
+function drawB(){
+ const w=why(B);
+ $('bsym').innerHTML=symHtml(B);
+ $('btones').innerHTML=w.length?'':`النوتات: ${esc(tonesTxt(B))} <span class="small">· الصيغة: ${esc(formula(B))}</span>`;
+ const conv=w.length&&B.add.includes('no3')&&['min','min6','min7','mM7'].includes(Q[B.q].f);
+ $('bwhy').innerHTML=w.length?`<div class="why"><b>ما يركب حسب المراجع:</b><br>${w.map(esc).join('<br>')}${conv?'<br><button id="bconv">حوّله للكتابة الصح (نفس النوتات)</button>':''}</div>`:(B.ext===11&&Q[B.q].f==='dom'?'<div class="ok">الـ 11 على الدومينانت: الثالثة تنشال عملياً لأنها تتصادم مع الـ 11 (يصير مثل 9sus4).</div>':'');
+ $('bput').disabled=!!w.length;
+ // keyboard
+ const ns=w.length?[]:notesOf(B);const set=new Set(ns.slice(1).map(n=>n-48)),bs=pc(ns[0]??-1);let h='';const W=[0,2,4,5,7,9,11],BK={1:0,3:1,6:3,8:4,10:5};
+ for(let o=0;o<3;o++){W.forEach((n,i)=>h+=`<span class="w ${set.has(o*12+n)?'on':''} ${o===0&&n===bs?'bs':''}" style="left:calc(${o*7+i}*100%/21)"></span>`);Object.entries(BK).forEach(([n,i])=>h+=`<span class="b ${set.has(o*12+ +n)?'on':''} ${o===0&&+n===bs?'bs':''}" style="left:calc(${o*7+i+1}*100%/21 - 100%/21*.3)"></span>`)}
+ $('bkb').innerHTML=h;
+ $('broot').innerHTML=ROOTS.map(([n,r])=>chip(n,B.rn===n,'',`data-r="${r}" data-rn="${n}"`)).join('');
+ $('bq').innerHTML=QORD.map(q=>chip(esc(Q[q].s||'maj')+` <small>${Q[q].a}</small>`,B.q===q,test(c=>{c.q=q}),`data-q="${q}"`)).join('');
+ $('bext').innerHTML=[0,9,11,13].map(e=>chip(e||'بدون',B.ext===e,e?test(c=>{c.ext=e}):'',`data-e="${e}"`)).join('');
+ $('balt').innerHTML=ALTS.map(a=>chip(G(a),B.alt.includes(a),B.alt.includes(a)?'':test(c=>{c.alt.push(a)}),`data-a="${a}"`)).join('');
+ $('badd').innerHTML=ADDS.map(a=>chip(a.replace(/^no/,'no '),B.add.includes(a),B.add.includes(a)?'':test(c=>{c.add.push(a)}),`data-d="${a}"`)).join('');
+ $('bbass').innerHTML=chip('بدون',B.bass===null,'','data-bs="-1"')+ROOTS.map(([n,r])=>chip('/'+n,B.bass===r&&B.bn===n,B.bass===r&&B.bn===n?'':test(c=>{c.bass=r;c.bn=n}),`data-bs="${r}" data-bn="${n}"`)).join('');
+ $('bupr').innerHTML=chip('بدون',!B.up,'','data-ur="-1"')+ROOTS.map(([n,r])=>chip(n,B.up&&B.up.rn===n,'',`data-ur="${r}" data-urn="${n}"`)).join('');
+ $('bupq').innerHTML=B.up?['maj','m','dim','aug','sus2','sus4'].map(q=>chip(esc(Q[q].s||'maj'),B.up.q===q,test(c=>{c.up.q=q}),`data-uq="${q}"`)).join(''):'';
+}
+$('sheet').addEventListener('click',e=>{
+ if(e.target===$('sheet'))return closeB();
+ if(e.target.id==='bconv'){B.q={m:'maj',m6:'6',m69:'69',m7:'7',mM7:'maj7'}[B.q]||B.q;drawB();if(!why(B).length)play(notesOf(B),0,1.2,'web');return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.why!==undefined&&!b.classList.contains('on')){$('bwhy').innerHTML=`<div class="why"><b>ليش ما يركب؟</b><br>${esc(d.why)}</div>`;return}
+ if(d.r!==undefined){B.r=+d.r;B.rn=d.rn}
+ else if(d.q){B.q=d.q;if(Q[d.q].k!=='sev')B.ext=0;if(why(B).length){B.ext=why(B).length?(test(c=>{})?0:B.ext):B.ext;B.alt=B.alt.filter(a=>{const c=clone(B);c.alt=[a];c.add=[];return !why(c).length});B.add=B.add.filter(a=>{const c=clone(B);c.alt=[];c.add=[a];return !why(c).length});if(why(B).length)B.ext=0}}
+ else if(d.e!==undefined)B.ext=+d.e;
+ else if(d.a){B.alt=B.alt.includes(d.a)?B.alt.filter(x=>x!==d.a):[...B.alt,d.a]}
+ else if(d.d){B.add=B.add.includes(d.d)?B.add.filter(x=>x!==d.d):[...B.add,d.d]}
+ else if(d.bs!==undefined){if(+d.bs<0){B.bass=null;B.bn=''}else{B.bass=+d.bs;B.bn=d.bn;B.up=null}}
+ else if(d.ur!==undefined){if(+d.ur<0)B.up=null;else{B.up={r:+d.ur,rn:d.urn,q:B.up?.q||'maj'};B.bass=null;B.bn=''}}
+ else if(d.uq){B.up.q=d.uq}
+ else return;
+ drawB();if(!why(B).length)play(notesOf(B),0,1.2,'web');
+});
+$('bclose').onclick=closeB;
+$('bplay').onclick=()=>{if(!why(B).length)play(notesOf(B),0,1.6,$('ssrc').value)};
+$('bput').onclick=()=>{if(why(B).length)return;if(putCb){putCb(clone(B));closeB();return}
+ if(!tgt){snap();S().bars.push({c:[clone(B)],n:''});closeB();return}
+ snap();const[i,j]=tgt;S().bars[i].c[j]=clone(B);
+ // move target to next slot
+ const nb=S().bars;let ni=i,nj=j+1;if(nj>=nb[ni].c.length){ni++;nj=0}
+ if(ni>=nb.length){closeB();return}
+ tgt=[ni,nj];drawSongs();$('bwhy').innerHTML=`<div class="ok">انحط ✓ — الحين الخانة اللي بعدها (مازورة ${ni+1}). اختار الكورد الجاي أو سكّر.</div>`};
+$('bempty').onclick=()=>{if(!tgt)return;snap();S().bars[tgt[0]].c[tgt[1]]=null;closeB()};
+function doParse(){const c=parse($('btype').value);if(!c){$('bwhy').innerHTML='<div class="why">ما قدرت أقرأ الرمز. جرّب مثل: Gm7، C7(b9)، Bbmaj9، F/A، D|C</div>';return}
+ if(c.sim){if(tgt){snap();S().bars[tgt[0]].c[tgt[1]]=null;S().bars[tgt[0]].c=[{sim:1}]};closeB();return}
+ B=c;drawB();const w=why(B);if(!w.length)play(notesOf(B),0,1.2,'web')}
+$('bparse').onclick=doParse;$('btype').addEventListener('keydown',e=>{if(e.key==='Enter')doParse()});
+// ===== dictionary =====
+const DICT=[
+ ['تريادات (ثلاثية)',[['maj','','كل الأنواع','أساس كل الموسيقى. مستقر وفرحان.'],['m','','كل الأنواع','لون حزين أو جاد.'],['dim','','كلاسيك وجاز','كورد عبور، وهو الـ vii° في المفتاح الماجور.'],['aug','','كلاسيك وبوب','عبور غامض أو حالم، يطلع الخامسة.'],['sus2','','بوب وروك','مفتوح بدون ماجور أو مينور.'],['sus4','','كلاسيك وبوب','تعليق ينحل للماجور.'],['p5','','روك وميتال','قرار وخامسة: الباور كورد. ينفع للمقامات اللي فيها ثالثة ربع تون.']]],
+ ['سادسة وإضافات',[['6','','سوينغ وبوسا','بديل الـ maj7 كتونيك، لون قديم وحلو.'],['m6','','جاز وتانغو','تونيك مينور بلون الجاز.'],['69','','جاز وبوسا','تونيك منعش ومفتوح.'],['m69','','جاز','تونيك مينور غني.'],['maj','add9','بوب وورشب','الماجور مع التاسعة بدون سابعة.'],['m','add9','بالاد','مينور حزين بلون حديث.'],['maj','add11','بوب وغيتار','لون مفتوح.']]],
+ ['السابعات',[['maj7','','جاز، سول، بوب ناعم','تونيك ناعم وحالم.'],['7','','بلوز وكل الأنواع','الدومينانت: يبغى يحل.'],['m7','','جاز، فانك، سول','الـ ii في ii–V–I.'],['mM7','','جاز وأفلام','لون الجاسوسية والتشويق.'],['m7b5','','جاز وكلاسيك','الـ ii في المينور ii–V–i.'],['dim7','','كلاسيك وطرب','عبور ودومينانت بديل، درامي.'],['7sus4','','جاز موديل وبوب','دومينانت معلّق.']]],
+ ['الامتدادات',[['maj7','9','نيو سول وجاز','maj9.'],['maj7','13','جاز','maj13.'],['7','9','فانك وبلوز وسول','دومينانت دافي.'],['7','11','جوسبل وفانك','عملياً مثل 9sus4.'],['7','13','جاز وجوسبل','دومينانت كامل.'],['m7','9','نيو سول وآر أند بي','مينور ناعم.'],['m7','11','فانك وجاز موديل','مينور مفتوح.'],['m7','13','جاز','دوريان كامل.'],['mM7','9','جاز','m(maj9).'],['m7b5','9','جاز','m9♭5.'],['m7b5','11','جاز','m11♭5.'],['7sus4','9','جاز موديل','9sus4.'],['7sus4','13','جاز موديل وجوسبل','13sus4.']]],
+ ['دومينانت معدّل (Altered)',[['7','b9','فلامنكو، طرب، جاز','يحل لمينور. لونه شرقي (حجاز).'],['7','#9','روك وبلوز','"كورد هندركس": الثالثة الكبيرة والصغيرة مع بعض.'],['7','b5','جاز','دومينانت بخامسة ناقصة.'],['7','#5','جاز وبوب','دومينانت أوغمنتد.'],['7','#11','بوسا وجاز','لون الليديان دومينانت.'],['7','b13','جاز','دومينانت مينوري.'],['7','b9,#9','جاز','توترين معدّلين.'],['7','b9,b13','جاز وطرب','يحل للمينور بقوة.'],['7','13b9','جاز','13(♭9) من سلم الديمنشد.'],['7','13#11','جاز','13(♯11) ليديان دومينانت.'],['7','alt','جاز','كل التوترات المعدّلة (سلم الألترد).'],['7sus4','b9','جاز موديل','لون فريجيان.'],['maj7','#11','جاز وأفلام','ليديان.'],['maj7','#5','جاز','من المينور الملودي.']]],
+];
+function dictChord(q,x,r,rn){const c=blank();c.r=r;c.rn=rn;c.q=q;if(x==='add9'||x==='add11')c.add=[x];else if(/^(9|11|13)$/.test(x))c.ext=+x;else if(x==='13b9'){c.ext=13;c.alt=['b9']}else if(x==='13#11'){c.ext=13;c.alt=['#11']}else if(x)c.alt=x.split(',');return c}
+let dR=[0,'C'];
+function drawDict(){
+ $('droot').innerHTML=ROOTS.map(([n,r])=>`<button class="${dR[1]===n?'on':''}" data-dr="${r}" data-drn="${n}">${n}</button>`).join('');
+ let h='';DICT.forEach(([g,items],gi)=>{h+=`<h3>${g}</h3><div class="dg2">`;items.forEach(([q,x,st,u],ii)=>{const c=dictChord(q,x,dR[0],dR[1]);const w=why(c);h+=`<button class="dent" data-g="${gi}" data-i="${ii}">${symHtml(c)} <span class="small">· ${esc(st)}</span><div class="f">${esc(formula(c))} &nbsp; = ${esc(tonesTxt(c))}</div><p>${esc(u)}</p>${w.length?'<p style="color:var(--acc)">'+esc(w[0])+'</p>':''}</button>`});h+='</div>'});
+ $('dlist').innerHTML=h;
+}
+let dSel=null;
+function drawDView(){if(!dSel){$('dview').innerHTML='<span class="small">اختار كورد من تحت.</span>';return}
+ const c=dSel;$('dview').innerHTML=`<div class="row" style="margin:0;justify-content:space-between"><span style="font-size:32px">${symHtml(c)}</span><span><button id="dplay">▶</button> <button id="dadd">حطه في الأغنية</button> <button id="dedit">عدّله</button></span></div><div class="tones">${esc(tonesTxt(c))}</div><div class="small">${esc(formula(c))}</div>`}
+$('droot').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b)return;dR=[+b.dataset.dr,b.dataset.drn];if(dSel){const g=dSel;dSel=null}drawDict();drawDView()});
+$('dlist').addEventListener('click',e=>{const b=e.target.closest('.dent');if(!b)return;const[q,x]=DICT[+b.dataset.g][1][+b.dataset.i];dSel=dictChord(q,x,dR[0],dR[1]);drawDView();play(notesOf(dSel),0,1.6,'web')});
+$('dview').addEventListener('click',e=>{if(!dSel)return;const id=e.target.id;
+ if(id==='dplay')play(notesOf(dSel),0,1.6,$('ssrc').value);
+ if(id==='dadd'){snap();S().bars.push({c:[clone(dSel)],n:''});saveS();flash(e.target,'✓ انضاف')}
+ if(id==='dedit'){openB(null,0,c=>{snap();S().bars.push({c:[c],n:''});saveS()});B=clone(dSel);drawB()}});
+// ===== progressions =====
+const PROGS=[
+// ---- سهل ----
+{l:0,k:'maj',n:'بوب الأشهر',e:'I–V–vi–IV',p:'C | G | Am | F',
+ tip:'أشهر بروجريشن في البوب الحديث. وزّعه بالباص على القرار، واليد اليمين تمسك الكورد في نفس المنطقة (C ثم G/B عشان الأصابع ما تقفز).',
+ mel:'اعزف الماجور بنتاتونيك (دو ري مي صول لا). على أول ضربة في كل مازورة حط نوتة من الكورد، وأحلى نوتة الثالثة: مي على C، سي على G، دو على Am، لا على F.'},
+{l:0,k:'maj',n:'الكلاسيكي I–IV–V',e:'I–IV–V–I',p:'C | F | G | C',
+ tip:'أساس الكلاسيك والفولك والأغاني الشعبية. جرّب G7 بدل G في المازورة الثالثة عشان الرجعة للقرار تكون أقوى.',
+ mel:'السلم الماجور كامل. على G خلّ اللحن يمر على سي (الحساسة) ويطلع لدو في المازورة الأخيرة.'},
+{l:0,k:'min',n:'الحزين (فيه ماجور مستعار)',e:'vi–IV–I–V',p:'Am | F | C | G',
+ tip:'نفس كوردات البوب بس يبدأ من المينور، فيطلع أحزن. ينفع للبالاد.',
+ mel:'المينور بنتاتونيك من لا (لا دو ري مي صول). ارتاح على مي في Am وعلى دو في C.'},
+{l:0,k:'maj',n:'الخمسينات',e:'I–vi–IV–V',p:'C | Am | F | G',
+ tip:'لون الدو-ووب والأغاني القديمة. خلّ الباص يمشي: دو، لا، فا، صول، وبين كل كورد نوتة عبور.',
+ mel:'لحن بسيط على نوتات الكورد بالترتيب (أربيج)، ونوتة واحدة ثابتة (مثل مي أو دو) تمشي فوق الكل وتربطه.'},
+{l:0,k:'maj',n:'بلوز 12 مازورة',e:'12-bar blues',p:'C7 | C7 | C7 | C7 | F7 | F7 | C7 | C7 | G7 | F7 | C7 | G7',
+ tip:'أساس البلوز والروك أند رول. كل الكوردات 7 (دومينانت). اعزف الباص "ووكينغ" أو بنمط شافل.',
+ mel:'سلم البلوز (دو، مي بيمول، فا، فا#، صول، سي بيمول). زلّق من مي بيمول لمي على الكوردات الماجور، وقول الجملة وعيدها مرتين وردّ عليها مرة (سؤال، سؤال، جواب).'},
+{l:0,k:'min',n:'روك مينور',e:'i–VII–VI–VII',p:'Am | G | F | G',
+ tip:'لون الروك والإيبك. الكوردات ماجور ومينور بدون سابعات، ويطلع قوي بالباور كوردات (A5 G5 F5).',
+ mel:'المينور الطبيعي من لا. اللحن يحب ينزل خطوة خطوة: مي، ري، دو، ري.'},
+// ---- متوسط ----
+{l:1,k:'maj',n:'ii–V–I ماجور',e:'ii–V–I',p:'Dm7 | G7 | Cmaj7 | Cmaj7',
+ tip:'أهم حركة في الجاز. في اليد اليسار اعزف الثالثة والسابعة بس (Guide tones): فا-دو، ثم فا-سي، ثم مي-سي. كل مرة نوتة وحدة تنزل نص تون.',
+ mel:'الجملة الذهبية: 3-5-7-9 على Dm7 (فا لا دو مي)، ثم انزل للثالثة في G7 (سي)، وارتاح على مي في Cmaj7. نوتات الحركة: دو تنزل لسي، فا تنزل لمي.'},
+{l:1,k:'min',n:'ii–V–i مينور',e:'iiø–V7♭9–i',p:'Dm7b5 | G7(b9) | Cm7 | Cm7',
+ tip:'نسخة المينور: نص ديمنشد ثم دومينانت ♭9. ينفع للطرب والتانغو والجاز.',
+ mel:'على G7(♭9) اعزف المينور الهارموني من دو (فيه لا بيمول وسي طبيعي)، وحل على مي بيمول أو دو في Cm7. لونه قريب من النهاوند.'},
+{l:1,k:'maj',n:'دوران الجاز',e:'I–vi–ii–V (Turnaround)',p:'Cmaj7 Am7 | Dm7 G7 | Em7 A7 | Dm7 G7',
+ tip:'يستخدم كنهاية أغنية أو بين المقاطع. A7 بدل Am7 يعطيه دفعة قوية لـ Dm7.',
+ mel:'على A7 مرّ على دو# (ثالثته)، هي اللي تبيّن التغيير. باقي الوقت السلم الماجور.'},
+{l:1,k:'min',n:'الأندلسي',e:'i–VII–VI–V',p:'Cm | Bb | Ab | G',
+ tip:'الحركة الأشهر في الفلامنكو، وقريبة جداً من الأذن العربية. الباص ينزل خطوة خطوة: دو، سي بيمول، لا بيمول، صول.',
+ mel:'على الثلاث الأولى المينور الطبيعي، وعلى G حجاز صول (صول، لا بيمول، سي، دو). ركّز على لا بيمول→صول، هي قلب الحركة.'},
+{l:1,k:'maj',n:'كانون باخلبل',e:'Canon',p:'C G | Am Em | F C | F G',
+ tip:'الباص نازل بالتدريج، فيصلح للأعراس والمداخل. جرّب G/B و Em/G عشان الباص يصير خط واحد.',
+ mel:'خط نازل في اللحن: مي، ري، دو، سي، لا، صول، لا، سي. وبعدين زيّنه بالثُمن.'},
+{l:1,k:'maj',n:'الطريق الملكي (J-Pop)',e:'IV–V–iii–vi',p:'Fmaj7 | G7 | Em7 | Am7',
+ tip:'يسمّونه في اليابان "أوهدو شينكو"، أشهر بروجريشن في الأنمي والـ J-Pop. لونه عاطفي ومتطلّع.',
+ mel:'على Fmaj7 ركّز على مي (السابعة)، وعلى Em7 على صول، وعلى Am7 ارتاح على دو أو مي. الماجور بنتاتونيك يمشي على الكل.'},
+{l:1,k:'min',n:'سموث سول',e:'IVmaj7–III7–vi–v I7',p:'Fmaj7 | E7 | Am7 | Gm7 C7',
+ tip:'لون السول والآر أند بي في الثمانينات. E7 هي المفاجأة (دومينانت للـ Am). Gm7 C7 ترجعك لـ Fmaj7.',
+ mel:'المينور الطبيعي من لا، وعلى E7 بدّل صول بـ صول# (المينور الهارموني).'},
+{l:1,k:'maj',n:'نيو سول',e:'IVmaj9–iii7–ii9–Imaj9',p:'Fmaj9 | Em7 | Dm9 | Cmaj9',
+ tip:'اعزفه بإيقاع متأخر شوي (Laid back) ورودز أو بيانو كهربائي. الكوردات مفتوحة وفيها التاسعة.',
+ mel:'الماجور بنتاتونيك، وخلّ النوتات طويلة مع زلقات صغيرة. التاسعة (ري) على Cmaj9 حلوة كوقفة.'},
+{l:1,k:'maj',n:'الباب الخلفي',e:'iv7–♭VII7–I',p:'Fm7 | Bb7 | Cmaj7 | Cmaj7',
+ tip:'بدل G7 تجي من Bb7 للقرار. لون جاز وسول ناعم ومستعار من المينور.',
+ mel:'على Fm7 و Bb7 استخدم لا بيمول ومي بيمول، وبعدين ارجع لمي ولا الطبيعيين على Cmaj7. هذا التحول هو اللون كله.'},
+{l:1,k:'maj',n:'دومينانتات ثانوية',e:'I–III7–vi–I7–IV–II7–V7–I',p:'C | E7 | Am | C7 | F | D7 | G7 | C',
+ tip:'كل كورد 7 يدفعك للي بعده بخامسة. أسلوب الأغاني القديمة والبرودواي.',
+ mel:'على كل كورد 7 اعزف ثالثته (صول# على E7، سي بيمول على C7، فا# على D7) وانزل منها نص تون للكورد اللي بعده.'},
+{l:1,k:'maj',n:'دوائر الدومينانت (راغتايم)',e:'III7–VI7–II7–V7–I',p:'E7 | A7 | D7 | G7 | C',
+ tip:'سلسلة دومينانتات على دائرة الخمسات. لون الراغتايم والسوينغ.',
+ mel:'نفس الفكرة: الثالثة ثم السابعة لكل كورد، تطلع خطوات نازلة نص تون: صول#، صول، فا#، فا، مي.'},
+{l:1,k:'min',n:'كليشيه المينور',e:'i–i(maj7)–i7–i6',p:'Cm | Cm(maj7) | Cm7 | Cm6',
+ tip:'الكورد ثابت ونوتة وحدة تنزل نص تون نص تون: دو، سي، سي بيمول، لا. لون الأفلام والجاسوسية.',
+ mel:'خل اللحن هادي وطويل فوق الخط النازل. المينور الملودي من دو يركب على الكل.'},
+{l:1,k:'maj',n:'كليشيه الماجور',e:'I–I+–I6–I7',p:'C | C+ | C6 | C7',
+ tip:'الخامسة تطلع: صول، صول#، لا، سي بيمول. تجهزك لـ F.',
+ mel:'اتبع الخط الطالع في اللحن، أو خلّه في الباص واعزف فوقه ماجور بنتاتونيك.'},
+{l:1,k:'maj',n:'الماجور اللي يحزن',e:'I–iii–IV–iv',p:'C | Em | F | Fm',
+ tip:'Fm مستعارة من المينور، وهي اللي تقطع القلب. لون البوب روك والبالاد.',
+ mel:'على Fm اعزف لا بيمول، ونزّلها لصول على C اللي بعدها.'},
+{l:1,k:'maj',n:'كادنس الأبطال',e:'♭VI–♭VII–I',p:'C | Ab | Bb | C',
+ tip:'نهاية ملحمية ومنتصرة. لون موسيقى الألعاب والأفلام والروك.',
+ mel:'على Ab و Bb استخدم مي بيمول ولا بيمول، وفي الأخير اطلع لمي الطبيعي. هذا التحول يعطيك إحساس النصر.'},
+{l:1,k:'maj',n:'ميكسوليديان روك',e:'I–♭VII–IV–I',p:'C | Bb | F | C',
+ tip:'لون الروك الكلاسيكي والكلتي. ينفع باور كوردات.',
+ mel:'ميكسوليديان من دو (السابعة سي بيمول). البلوز سكيل ينفع للسولو.'},
+{l:1,k:'min',n:'دوريان ڤامب',e:'i7–IV7',p:'Cm7 | F7 | Cm7 | F7',
+ tip:'كوردين بس، وتقدر تطوّل عليهم وقت طويل. لون الفانك والسالسا والسانتانا.',
+ mel:'دوريان من دو: لا الطبيعية (ثالثة F7) هي اللي تعطيه لونه. ابن جمل إيقاعية قصيرة وكرّرها.'},
+{l:1,k:'maj',n:'مونتونو لاتيني',e:'I–IV–V–IV',p:'C F | G F | C F | G F',
+ tip:'أساس السالسا والسون الكوبي. البيانو يعزف نمط "مونتونو" بالأوكتافات وسنكوب.',
+ mel:'الماجور بالأوكتافات، والجمل تبدأ قبل الضربة (أنتيسيبيشن) عشان تحس بالكلاڤي.'},
+{l:1,k:'maj',n:'باص نازل بالسلاش',e:'I–V/7–vi–vi/5–IV–I/3–ii7–V',p:'C | G/B | Am | Am/G | F | C/E | Dm7 | G',
+ tip:'الباص ينزل خطوة خطوة من دو لصول. للأعراس والمداخل الفخمة.',
+ mel:'اللحن يمشي بعكس الباص (يطلع)، وهذا يعطي توزيع غني.'},
+{l:1,k:'maj',n:'جوسبل 1–4',e:'I–I7–IV–iv–I–VI7–ii–V',p:'C | Gm7 C7 | Fmaj7 | Fm6 | C/G | A7 | Dm7 | G7',
+ tip:'من الجوسبل والسول. Gm7 C7 تحوّلك لـ F، و Fm6 تحزّن قبل الرجوع.',
+ mel:'بلوز ماجور من دو (فيه مي بيمول عابرة). على Fm6 استخدم لا بيمول.'},
+{l:1,k:'min',n:'حجاز على القرار',e:'I–♭II–♭vii–I (Hijaz)',p:'C | Db | Bbm | C',
+ tip:'هارموني لمقام الحجاز على دو. خلي الكوردات بدون ثالثة أحياناً (C5) عشان ما تثقّل.',
+ mel:'حجاز دو: دو، ري بيمول، مي، فا، صول، لا بيمول، سي بيمول. المسافة ري بيمول↔مي انزلق فيها.'},
+{l:1,k:'min',n:'نهاوند شرقي',e:'i–VI–iv–V7',p:'Cm | Ab | Fm | G7',
+ tip:'نهاوند على دو بلون الأغاني العربية. G7 فيها سي طبيعي (المينور الهارموني).',
+ mel:'النهاوند: في الطلوع سي طبيعي وفي النزول سي بيمول. اقفل على دو بعد سي.'},
+{l:1,k:'min',n:'كرد',e:'i–♭II–♭vii–i (Kurd)',p:'Cm | Db | Bbm | Cm',
+ tip:'هارموني لمقام الكرد على دو. ري بيمول هي لونه.',
+ mel:'كرد دو: دو، ري بيمول، مي بيمول، فا، صول، لا بيمول، سي بيمول. انزل لدو من ري بيمول.'},
+{l:1,k:'maj',n:'راست بدون ثالثة',e:'Rast harmonization',p:'Csus2 | F | Gsus4 G | Csus2',
+ tip:'الراست فيه مي نص بيمول، فلو عزفت C عادي تتصادم الثالثة. الحل: sus2 أو باور كورد، وخل الثالثة للحن بالسكيل تيون.',
+ mel:'شغّل ضبط الراست من صفحة السكيل تيون، واعزف مي وسي نص بيمول في اللحن بس. في النزول سي بيمول كامل.'},
+{l:1,k:'min',n:'بياتي بدون الثانية',e:'Bayati harmonization',p:'Cm | Fm | Bb | Cm',
+ tip:'البياتي على دو: الثانية ري نص بيمول، فلا تحطها في أي كورد (تجنّب add9 و sus2).',
+ mel:'شغّل ضبط البياتي من السكيل تيون (انقله لدو)، وخل ري نص بيمول في اللحن بس، تمر عليها وترجع لدو.'},
+// ---- صعب ----
+{l:2,k:'maj',n:'بديل التريتون',e:'ii–♭II7–I',p:'Dm7 | Db7 | Cmaj7 | Cmaj7',
+ tip:'بدل G7 تحط Db7 (بينهم تريتون ونفس الثالثة والسابعة). الباص ينزل نص تون نص تون.',
+ mel:'على Db7 اعزف ليديان دومينانت من ري بيمول (فيه صول طبيعي)، أو فكّر فيها G7alt. الحل على مي أو سي في Cmaj7.'},
+{l:2,k:'maj',n:'تغييرات كولترين',e:'Coltrane changes',p:'Dm7 Eb7 | Abmaj7 B7 | Emaj7 G7 | Cmaj7',
+ tip:'المفاتيح تقفز بثالثات كبيرة (C، Ab، E). صعبة في الارتجال لأن كل مازورتين مفتاح.',
+ mel:'اعزف نمط 1-2-3-5 على كل كورد ماجور (مثلاً لا بيمول، سي بيمول، دو، مي بيمول على Abmaj7). هذا أسهل طريقة يتعلمونها.'},
+{l:2,k:'min',n:'ii–V–i ألترد',e:'iiø–V7alt–i(maj7)',p:'Dm7b5 | G7alt | Cm(maj7) | Cm6',
+ tip:'G7alt فيها كل التوترات المعدّلة. اليد اليسار: فا وسي ولا بيمول ومي بيمول (3، 7، ♭9، ♭13).',
+ mel:'على G7alt اعزف المينور الملودي من لا بيمول (نص تون فوق صول). وعلى Cm(maj7) المينور الملودي من دو.'},
+{l:2,k:'maj',n:'جسر الريذم تشينجز',e:'III7–VI7–II7–V7',p:'E7 | E7 | A7 | A7 | D7 | D7 | G7 | G7',
+ tip:'كل كورد مازورتين. حوّل كل واحد لـ ii–V (Bm7 E7، Em7 A7 ...) عشان يصير أغنى.',
+ mel:'على كل دومينانت ميكسوليديان من قراره، وفي آخر المازورة الثانية مرّ على الثالثة حق اللي بعده بنص تون.'},
+{l:2,k:'maj',n:'نيو سول متقدم',e:'IVmaj9–iv9–iii7–VI7♭13–ii9–V13sus–Imaj9',p:'Fmaj9 | Fm9 | Em7 | A7(b13) | Dm9 | G13sus4 | Cmaj9 | Cmaj9',
+ tip:'كوردات بامتدادات، والصوت يتحرك أقل ما يمكن. اعزفها بفويسنغ رووتلس (بدون قرار) والباص يمسك القرار.',
+ mel:'على Fm9 لا بيمول، وعلى A7(♭13) فا الطبيعية (هي ♭13). ركّز على النوتات اللي تتغيّر بين الكوردات.'},
+{l:2,k:'min',n:'سس موديل',e:'Modal sus chords',p:'C9sus4 | Eb9sus4 | C9sus4 | Db9sus4',
+ tip:'كوردات sus بدون ثالثة، فما فيه ماجور ولا مينور. لون الجاز الموديل في الستينات. فويسنغ الرابعات (Quartal) يطلعه أحلى.',
+ mel:'على كل sus اعزف دوريان أو ميكسوليديان من قراره، أو بنتاتونيك مينور من الخامسة (صول على C9sus4).'},
+{l:2,k:'maj',n:'ليدي بيرد تيرن أراوند',e:'I–♭III7–♭VI–♭II7',p:'Cmaj7 Eb7 | Abmaj7 Db7 | Cmaj7',
+ tip:'تيرن أراوند من الجاز، كل الكوردات تنزل لبعض بنص تون أو بتريتون.',
+ mel:'خط ناعم: سي على Cmaj7، سي بيمول على Eb7، دو على Abmaj7، سي على Db7، وارجع لسي.'},
+{l:2,k:'maj',n:'ديمنشد عابر',e:'I–♯i°7–ii–♯ii°7–I/3–VI7–ii–V',p:'C | C#dim7 | Dm7 | D#dim7 | C/E | A7 | Dm7 G7 | C',
+ tip:'الباص يطلع كروماتيك: دو، دو#، ري، ري#، مي. أسلوب الجاز القديم والطرب.',
+ mel:'على الدِم7 اعزف أربيج الكورد نفسه (كل نوتاته بينها ثالثة صغيرة)، وحل نص تون لفوق.'},
+{l:2,k:'maj',n:'سلسلة ii–V كروماتيك',e:'iii–VI / ♭iii–♭VI / ii–V / I',p:'Em7 A7 | Ebm7 Ab7 | Dm7 G7 | Cmaj7',
+ tip:'كل ii–V ينزل نص تون. الكوردات تتحرك كبلوك واحد.',
+ mel:'كرّر نفس الجملة الصغيرة وانقلها نص تون تحت مع كل ii–V (سيكوانس).'},
+{l:2,k:'maj',n:'جوسبل 7–3–6',e:'I–viiø–III7–vi–v–I7–IV–iv–iii–VI7–ii–V',p:'C | Bm7b5 E7 | Am7 | Gm7 C7 | Fmaj7 | Fm6 | Em7 A7 | Dm7 G7',
+ tip:'رحلة كاملة: تروح للـ vi، ثم للـ IV، وتحزن بالـ iv، وترجع بالـ ii–V. لون الجوسبل والسول.',
+ mel:'على E7 و A7 المينور الهارموني (صول# ثم دو#). على Fm6 لا بيمول. والباقي ماجور.'},
+{l:2,k:'min',n:'أوتوم ليفز (دائرة المينور)',e:'iv–VII–III–VI–iiø–V–i',p:'Fm7 | Bb7 | Ebmaj7 | Abmaj7 | Dm7b5 | G7(b9) | Cm7 | Cm7',
+ tip:'دائرة خمسات كاملة داخل المفتاح المينور. من أهم ما تتمرّن عليه للارتجال.',
+ mel:'المينور الطبيعي من دو يمشي على أول أربع كوردات، وعلى G7(♭9) بدّل سي بيمول بـ سي (الهارموني).'},
+{l:2,k:'min',n:'بلوز مينور',e:'Minor blues',p:'Cm7 | Cm7 | Cm7 | Cm7 | Fm7 | Fm7 | Cm7 | Cm7 | Ab7 | G7(#9) | Cm7 | Dm7b5 G7(b9)',
+ tip:'البلوز بلون مينور. Ab7 ثم G7 حركة نص تون نازلة تعطي توتر حلو.',
+ mel:'سلم البلوز من دو. على G7(♯9) استخدم سي ومي بيمول مع بعض (الثالثة والـ ♯9).'},
+{l:2,k:'maj',n:'جاز بلوز',e:'Jazz blues',p:'C7 | F7 | C7 | Gm7 C7 | F7 | F#dim7 | C7 | Em7b5 A7 | Dm7 | G7 | C7 A7 | Dm7 G7',
+ tip:'نسخة الجاز من البلوز: ii–V قبل F، ديمنشد عابر، و ii–V–I في الآخر.',
+ mel:'اخلط سلم البلوز مع نوتات الكوردات. على A7 دو#، وعلى F#dim7 اعزف أربيجه.'},
+{l:2,k:'maj',n:'ليديان طافي',e:'I–II/I (Lydian)',p:'C | D/C | C | D/C',
+ tip:'الباص ثابت على دو، وفوقه كورد D. يطلع لون ليديان حالم مثل موسيقى الأفلام.',
+ mel:'ليديان من دو: فا# هي النوتة السحرية. خلّها في الجمل الطويلة.'},
+{l:2,k:'min',n:'بيكاردي (مينور ينتهي ماجور)',e:'i–♭VI–iv–V7–I',p:'Cm | Ab | Fm | G7 | C',
+ tip:'كل الأغنية مينور وتقفل على C ماجور. حيلة من الكلاسيك (الباروك) تعطي نهاية مضيئة.',
+ mel:'خلّ آخر نوتة في اللحن مي الطبيعي على C، هي اللي تقلب الإحساس.'},
+{l:2,k:'maj',n:'بيل إيفانز',e:'Imaj7–viiø–III7♭9–vi7–II7–ii–V',p:'Cmaj7 | Bm7b5 E7(b9) | Am7 D7 | Dm7 G7',
+ tip:'اعزف الكوردات بفويسنغ A و B (بدون قرار في اليمين): مثلاً Cmaj7 = مي، صول، سي، ري.',
+ mel:'على E7(♭9) فا وصول# مع بعض، وعلى D7 فا#. اربطها بخطوط نص تون.'},
+{l:2,k:'maj',n:'بوسا نوفا',e:'Imaj7–II7–ii7–♭II7',p:'Cmaj7 | D7(#11) | Dm7 | Db7 | Cmaj7',
+ tip:'D7(♯11) لون البوسا المشهور. Db7 بديل تريتون للـ G7. اعزف بنمط البوسا (باص على 1 و 3، كوردات مسنكبة).',
+ mel:'على D7(♯11) صول# (الـ ♯11) نوتة جميلة تطول عليها. وعلى Db7 دو بيمول (سي) ترجعك لـ Cmaj7.'},
+{l:2,k:'maj',n:'حجازكار',e:'Hijazkar',p:'C | Db | Fm | C',
+ tip:'هارموني لحجازكار على دو (حجاز تحت وحجاز فوق). Fm من الجنس اللي فوق.',
+ mel:'حجازكار دو: دو، ري بيمول، مي، فا، صول، لا بيمول، سي. فيه مسافتين كبار: ري بيمول↔مي و لا بيمول↔سي.'},
+{l:2,k:'maj',n:'موديولايشن صاعد (أعراس)',e:'Truck driver modulation',p:'C | Am | F | G | Ab7 | Db | Bbm | Gb | Ab | Db',
+ tip:'يطلع المفتاح نص تون في آخر الأغنية (من C لـ Db) عشان يرفع الحماس. Ab7 هي الجسر (الدومينانت حق Db).',
+ mel:'نفس اللحن، وبعد Ab7 ارفع كل النوتات نص تون. خلي آخر كوبليه أقوى.'},
+{l:2,k:'maj',n:'كوردات بالـ ♯11 والـ ♭9',e:'Altered dominant chain',p:'Cmaj7(#11) | B7(b9) | E7(#9) | A7(b13) | D9 | G13 | Cmaj9',
+ tip:'كل دومينانت بتوتر مختلف. تمرين ممتاز تتعلم فيه أصوات التوترات.',
+ mel:'اسمع التوتر واعزفه في اللحن: فا# على Cmaj7(♯11)، دو على B7(♭9)، صول (♯9) على E7، فا (♭13) على A7.'},
+];
+
+let pLv=9;
+function progChords(p,key){const k=key<12?key:key-12,fl=keyFlat(key);return p.p.split('|').map(b=>b.trim().split(/\s+/).map(s=>trans(parse(s),pc(k-(p.k==='min'&&key>=12?0:0)),fl)))}
+function drawProg(){
+ const key=+$('pkey').value;
+ document.querySelectorAll('#plv button').forEach(b=>b.classList.toggle('act',+b.dataset.pl===pLv));
+ const lv=['سهل','متوسط','صعب'];
+ $('plist').innerHTML=PROGS.map((p,i)=>[p,i]).filter(([p])=>pLv===9||p.l===pLv).map(([p,i])=>{const bars=progChords(p,key);
+  return `<div class="prog" style="display:block"><div class="row" style="margin:0;justify-content:space-between"><b>${i+1}. ${esc(p.n)} <span class="small" dir="ltr">${esc(p.e)}</span> <span class="small">· ${lv[p.l]}</span></b><span><button data-pp="${i}">▶</button> <button data-pa="${i}">حطه في الأغنية</button></span></div>
+  <div class="sym" style="font-size:18px;margin:6px 0;direction:ltr">| ${bars.map(b=>b.map(c=>c?esc(symTxt(c)):'?').join(' ')).join(' | ')} |</div>
+  <div class="small"><b>التوزيع:</b> ${esc(p.tip)}</div><div class="small" style="margin-top:4px"><b>الميلودي والارتجال:</b> ${esc(p.mel)}</div></div>`}).join('');
+}
+$('pkey').innerHTML=KEYS.slice(0,12).map((k,i)=>`<option value="${i}">${k} (ماجور) / ${KEYS[12+i]} (مينور)</option>`).join('');
+$('pkey').onchange=drawProg;
+$('plv').onclick=e=>{const b=e.target.closest('[data-pl]');if(b){pLv=+b.dataset.pl;drawProg()}};
+$('plist').onclick=e=>{const pp=e.target.closest('[data-pp]'),pa=e.target.closest('[data-pa]');const key=+$('pkey').value;
+ if(pp){stopAll();const p=PROGS[+pp.dataset.pp],bars=progChords(p,key),spb=60/(+$('pbpm').value||84),src=$('psrc').value;let t=.1;bars.forEach(b=>{const d=4*spb/b.length;b.forEach((c,j)=>{if(c)play(notesOf(c),t+j*d,d*.97,src)});t+=4*spb})}
+ if(pa){const p=PROGS[+pa.dataset.pa],bars=progChords(p,key);snap();bars.forEach((b,k)=>S().bars.push({c:b,n:k===0?p.n:''}));saveS();flash(pa,'✓ انضاف للأغنية')}};
+$('pstop').onclick=stopAll;
+// ===== circle of fifths =====
+const MAJ=[0,7,2,9,4,11,6,1,8,3,10,5],MN=['C','G','D','A','E','B','F♯/G♭','D♭','A♭','E♭','B♭','F'],MI=['Am','Em','Bm','F♯m','C♯m','G♯m','E♭m','B♭m','Fm','Cm','Gm','Dm'],SIG=['بدون','1♯','2♯','3♯','4♯','5♯','6♯ / 6♭','5♭','4♭','3♭','2♭','1♭'];
+let cSel=0;
+function drawCof(){
+ const cx=200,cy=200;let h=`<svg viewBox="0 0 400 400" role="img" aria-label="دائرة الخمسات">`;
+ const arc=(r1,r2,a0,a1)=>{const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const[x1,y1]=p(r2,a0),[x2,y2]=p(r2,a1),[x3,y3]=p(r1,a1),[x4,y4]=p(r1,a0);return `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4}Z`};
+ for(let i=0;i<12;i++){const a0=(i-.5)*Math.PI/6,a1=(i+.5)*Math.PI/6,am=i*Math.PI/6,near=[pc(cSel+1),pc(cSel-1)].includes(i)||i===cSel;
+  const fill=i===cSel?'var(--acc)':near?'color-mix(in srgb,var(--acc) 30%,var(--panel))':'var(--panel)',fill2=i===cSel?'var(--acc2)':near?'color-mix(in srgb,var(--acc2) 30%,var(--panel))':'var(--soft)';
+  h+=`<path class="seg" data-ci="${i}" d="${arc(118,190,a0,a1)}" fill="${fill}" stroke="var(--line)"/>`;
+  h+=`<path class="seg" data-ci="${i}" d="${arc(70,118,a0,a1)}" fill="${fill2}" stroke="var(--line)"/>`;
+  const t=(r,s,sz,c)=>`<text x="${cx+r*Math.sin(am)}" y="${cy-r*Math.cos(am)+sz*.35}" text-anchor="middle" font-size="${sz}" font-weight="700" fill="${c}" pointer-events="none" style="direction:ltr">${s}</text>`;
+  h+=t(160,MN[i].length>2?MN[i].split('/')[0]:MN[i],20,i===cSel?'#fff':'var(--ink)')+t(134,SIG[i].replace(' / ','/'),10,i===cSel?'#fff':'var(--mute)')+t(94,MI[i],14,i===cSel?'#fff':'var(--ink)');}
+ h+=`<text x="200" y="196" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)" style="direction:ltr">${MN[cSel].split('/')[0]}</text><text x="200" y="220" text-anchor="middle" font-size="13" fill="var(--mute)">${SIG[cSel]}</text></svg>`;
+ $('cofsvg').innerHTML=h;
+ const r=MAJ[cSel],fl=[7,8,9,10,11].includes(cSel)||cSel===6&&false;
+ const sc=[0,2,4,5,7,9,11],tq=['maj','m','m','maj','maj','m','dim'],sq=['maj7','m7','m7','maj7','7','m7','m7b5'],ro=['I','ii','iii','IV','V','vi','vii°'];
+ const mk=(o,q)=>{const c=blank();c.r=pc(r+o);c.rn=nm(c.r,fl);c.q=q;return c};
+ const tri=sc.map((o,i)=>mk(o,tq[i])),sev=sc.map((o,i)=>mk(o,sq[i]));
+ const mr=pc(r+9),mkm=(o,q)=>{const c=blank();c.r=pc(mr+o);c.rn=nm(c.r,fl);c.q=q;return c};
+ const PR=[['ii–V–I',[1,4,0],sev],['I–V–vi–IV',[0,4,5,3],tri],['I–vi–ii–V',[0,5,1,4],sev],['I–IV–V',[0,3,4,0],tri],['vi–IV–I–V',[5,3,0,4],tri]];
+ const cb=c=>`<button class="ccb" data-cc='${esc(JSON.stringify(c))}'>${symHtml(c)}</button>`;
+ $('cofd').innerHTML=`<h3>مفتاح ${MN[cSel]} ماجور · الشقيق ${MI[cSel]} · ${SIG[cSel]}</h3>
+ <div class="small">نوتات السلم: <span class="tones">${sc.map(o=>nm(r+o,fl)).join(' ')}</span></div>
+ <h3>كوردات المفتاح (ترياد)</h3><div class="chips">${tri.map((c,i)=>`<span class="small">${ro[i]}</span>${cb(c)}`).join(' ')}</div>
+ <h3>كوردات المفتاح (سابعات)</h3><div class="chips">${sev.map((c,i)=>`<span class="small">${ro[i]}</span>${cb(c)}`).join(' ')}</div>
+ <h3>المينور الشقيق (${MI[cSel]})</h3><div class="chips">${[mkm(0,'m7'),mkm(2,'m7b5'),mkm(3,'maj7'),mkm(5,'m7'),mkm(7,'7'),mkm(8,'maj7'),mkm(10,'7')].map((c,i)=>`<span class="small">${['i','iiø','III','iv','V7 (هارموني)','VI','VII'][i]}</span>${cb(c)}`).join(' ')}</div>
+ <h3>الجيران</h3><p class="small">على الدائرة جنبه: ${MN[pc(cSel-1)]} (الـ IV) و ${MN[pc(cSel+1)]} (الـ V). أسهل موديولايشن تكون لهم لأن الفرق نوتة وحدة.</p>
+ <h3>بروجريشنات سريعة</h3>${PR.map(([n,idx,arr])=>`<div class="prog"><b dir="ltr">${n}</b> ${idx.map(i=>cb(arr[i])).join(' ')} <button data-cpp='${esc(JSON.stringify(idx.map(i=>arr[i])))}'>▶</button> <button data-cpa='${esc(JSON.stringify(idx.map(i=>arr[i])))}'>حطه في الأغنية</button></div>`).join('')}`;
+}
+$('cofsvg').addEventListener('click',e=>{const s=e.target.closest('[data-ci]');if(s){cSel=+s.dataset.ci;drawCof();play(notesOf((()=>{const c=blank();c.r=MAJ[cSel];return c})()),0,1.2,'web')}});
+$('cofd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cc)play(notesOf(JSON.parse(b.dataset.cc)),0,1.4,$('ssrc').value);
+ if(b.dataset.cpp){const cs=JSON.parse(b.dataset.cpp);cs.forEach((c,i)=>play(notesOf(c),.1+i*1.3,1.25,$('ssrc').value))}
+ if(b.dataset.cpa){const cs=JSON.parse(b.dataset.cpa);snap();cs.forEach(c=>S().bars.push({c:[c],n:''}));saveS();flash(b,'✓ انضاف')}});
+$('cofb').onclick=()=>$('cofi').hidden=!$('cofi').hidden;
+// ===== sub tabs & pages =====
+let cTab='song';
+function drawC(){document.querySelectorAll('#csub button').forEach(b=>b.classList.toggle('act',b.dataset.c===cTab));['song','dict','prog','cof'].forEach(x=>$('c-'+x).hidden=x!==cTab);
+ if(cTab==='song')drawSongs();if(cTab==='dict'){drawDict();drawDView()}if(cTab==='prog')drawProg();if(cTab==='cof')drawCof()}
+$('csub').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cTab=b.dataset.c;drawC()}};
+let page='tune';try{page=localStorage.getItem('page')||'tune'}catch(e){}
+function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';
+ try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw()}
+$('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
+window.CH={Q,blank,tones,notesOf,symHtml,symTxt,why,parse,play,tone,stopAll,nm,pc,clone,formula};
+drawPage();
+}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=window.CH;
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],ARN=['دو','دو#','ري','ري#','مي','فا','فا#','صول','صول#','لا','لا#','سي'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let mode='note',lv=0,curQ=null,answered=false,score={},clef='tr',acc=0;
+try{const s=JSON.parse(localStorage.getItem('train')||'{}');mode=s.mode||mode;lv=s.lv??lv;clef=s.clef||clef}catch(e){}
+const save=()=>{try{localStorage.setItem('train',JSON.stringify({mode,lv,clef}))}catch(e){}};
+const src=()=>$('xsrc').value;
+function pl(notes,t,d,cents){if(cents)return notes.forEach((n,i)=>C.tone(n,t,d,.6,cents[i]||0));C.play(notes,t,d,src())}
+const LV=['سهل','متوسط','صعب'];
+// ---------- definitions ----------
+const INT=['يونيسون','ثانية صغيرة','ثانية كبيرة','ثالثة صغيرة','ثالثة كبيرة','رابعة تامة','تريتون','خامسة تامة','سادسة صغيرة','سادسة كبيرة','سابعة صغيرة','سابعة كبيرة','أوكتاف'];
+const INTC=['P1','m2','M2','m3','M3','P4','TT','P5','m6','M6','m7','M7','P8'];
+const CHL=[['maj','m'],['maj','m','dim','aug','sus4','7'],['maj7','7','m7','m7b5','dim7','mM7','7sus4','6']];
+const MAQ={Ajam:{a:'عجم',c:[0,200,400,500,700,900,1100,1200],h:'ماجور غربي، ما فيه أرباع.'},Nahawand:{a:'نهاوند',c:[0,200,300,500,700,800,1100,1200],h:'مينور فيه سابعة كبيرة (حساسة قبل القرار).'},Hijaz:{a:'حجاز',c:[0,100,400,500,700,800,1000,1200],h:'المسافة الكبيرة بين الثانية والثالثة (تون ونص).'},
+ Kurd:{a:'كرد',c:[0,100,300,500,700,800,1000,1200],h:'ثانية صغيرة (نص تون) بدون المسافة الكبيرة.'},Rast:{a:'راست',c:[0,200,350,500,700,900,1050,1200],h:'الثالثة ربع تون: لا ماجور ولا مينور.'},Bayati:{a:'بياتي',c:[0,150,300,500,700,800,1000,1200],h:'الثانية ربع تون (ثلاث أرباع تون من القرار).'},
+ Saba:{a:'صبا',c:[0,150,300,400,700,800,1000,1200],h:'مثل البياتي بس الرابعة ناقصة (نزلت): هذا الحزن.'},Sikah:{a:'سيكاه',c:[0,150,350,550,700,850,1050,1200],h:'القرار نفسه ربع تون، والجنس فوقه راست.'},Huzam:{a:'هزام',c:[0,150,350,450,750,850,1050,1200],h:'سيكاه تحت وحجاز فوقه (مسافة كبيرة).'},Hijazkar:{a:'حجازكار',c:[0,100,400,500,700,800,1100,1200],h:'حجاز تحت وحجاز فوق: مسافتين كبار.'}};
+const MAQL=[['Ajam','Nahawand','Hijaz'],['Ajam','Nahawand','Hijaz','Kurd','Rast','Bayati'],Object.keys(MAQ)];
+const HELP={note:['اسمع "دو" المرجع وبعدها نوتة من السلم الماجور. اختار اسمها.','اسمع "دو" المرجع وبعدها أي نوتة من الـ 12.','بدون مرجع: نوتة من أي أوكتاف. اختار اسمها (الأذن المطلقة / النسبية القوية).'],
+ chord:['ماجور ولا مينور؟','ماجور، مينور، ديمنشد، أوغمنتد، sus4، دومينانت 7.','كوردات السابعة: maj7، 7، m7، m7♭5، °7، m(maj7)، 7sus4، 6.'],
+ int:['مسافات طالعة: ثالثة صغيرة وكبيرة، رابعة، خامسة، أوكتاف.','كل المسافات طالعة.','كل المسافات: طالعة ونازلة ومع بعض (هارمونيك).'],
+ maq:['اسمع السلم طالع ونازل. عجم، نهاوند، حجاز.','+ كرد، راست، بياتي (فيها أرباع، الصوت من الجهاز بس).','كل المقامات الأساسية: + صبا، سيكاه، هزام، حجازكار.'],
+ staff:['نوتات طبيعية داخل المدرج. اضغط اسم النوتة.','دييز وبيمول، وخطوط إضافية. اختار العلامة (♮ ♯ ♭) وبعدين اسم النوتة.','+ دبل دييز (x) ودبل بيمول (♭♭) وخطوط إضافية أكثر.']};
+const TITLE={note:'اختبار سماع النوتات',chord:'اختبار سماع الكوردات',int:'تدريب المسافات',maq:'تدريب الأذن: المقامات',staff:'قراءة النوتة على المدرج'};
+// ---------- question makers ----------
+function make(){
+ answered=false;$('xfb').innerHTML='';
+ if(mode==='note'){const pcs=lv===0?[0,2,4,5,7,9,11]:[...Array(12).keys()];const p=rnd(pcs),oct=lv===2?rnd([48,60,72]):60;curQ={n:oct+p,ans:p,ref:lv<2};
+  opts(pcs.map(p=>[p,`${SH[p]} <small>${ARN[p]}</small>`]))}
+ if(mode==='chord'){const L=CHL[lv],q=rnd(L),r=48+Math.floor(Math.random()*12);const c=C.blank();c.r=C.pc(r);c.q=q;curQ={c,ans:q,notes:C.notesOf(c).slice(1).map(n=>n-12+(r>=54?0:0))};
+  opts(L.map(q=>[q,`<span class="sym">${esc(C.Q[q].s||'maj')}</span> <small>${C.Q[q].a}</small>`]))}
+ if(mode==='int'){const L=lv===0?[3,4,5,7,12]:[1,2,3,4,5,6,7,8,9,10,11,12];const i=rnd(L),b=55+Math.floor(Math.random()*10),dir=lv===2?rnd(['up','down','harm']):'up';curQ={i,b,dir,ans:i};
+  opts(L.map(i=>[i,`${INT[i]} <small dir="ltr">${INTC[i]}</small>`]))}
+ if(mode==='maq'){const L=MAQL[lv],m=rnd(L),b=57+Math.floor(Math.random()*6);curQ={m,b,ans:m};opts(L.map(k=>[k,MAQ[k].a]))}
+ if(mode==='staff'){makeStaff();return}
+ playQ();
+}
+function opts(a){$('xans').innerHTML=a.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('')}
+function playQ(){if(!curQ)return;C.stopAll();
+ if(mode==='note'){if(curQ.ref){pl([60],0,.8);pl([curQ.n],1.1,1.1)}else pl([curQ.n],0,1.2)}
+ if(mode==='chord'){const n=C.notesOf(curQ.c);pl(n,0,1.6);n.slice(1).forEach((x,i)=>pl([x],1.9+i*.32,.5))}
+ if(mode==='int'){const{b,i,dir}=curQ;if(dir==='harm')pl([b,b+i],0,1.6);else if(dir==='down'){pl([b+i],0,.9);pl([b],1,1.1)}else{pl([b],0,.9);pl([b+i],1,1.1)}}
+ if(mode==='maq')playMaq(curQ.m,curQ.b);
+ if(mode==='staff')pl([curQ.midi],0,1.2);
+}
+function playMaq(m,b){const c=MAQ[m].c,seq=[...c,...c.slice(0,-1).reverse()];seq.forEach((x,i)=>C.tone(b+Math.floor(x/100),i*.42,i===seq.length-1||i===7?.9:.4,.6,x%100))}
+// ---------- staff ----------
+const LET=['C','D','E','F','G','A','B'],LAR=['دو','ري','مي','فا','صول','لا','سي'],SEMI=[0,2,4,5,7,9,11];
+const ACC={'-2':['𝄫','♭♭','دبل بيمول'],'-1':['♭','♭','بيمول'],'0':['♮','','طبيعي'],'1':['♯','♯','دييز'],'2':['𝄪','x','دبل دييز']};
+function makeStaff(){
+ const cl=clef==='both'?rnd(['tr','bs']):clef;
+ const R={tr:[[30,38],[27,41],[25,44]],bs:[[18,26],[15,29],[13,32]]}[cl][lv];
+ const d=R[0]+Math.floor(Math.random()*(R[1]-R[0]+1));
+ const a=lv===0?0:lv===1?rnd([-1,0,1]):rnd([-2,-1,0,1,2]);
+ const midi=12*(Math.floor(d/7)+1)+SEMI[d%7]+a;
+ curQ={cl,d,a,midi,ans:(d%7)+':'+a};acc=0;
+ drawStaff();
+ $('xacc').hidden=lv===0;
+ $('xacc').innerHTML=(lv===2?[-2,-1,0,1,2]:[-1,0,1]).map(v=>`<button data-a="${v}" class="${v===acc?'act':''}" style="font-size:22px;min-width:64px">${v===0?'♮':ACC[v][1]}<small style="font-size:12px"> ${ACC[v][2]}</small></button>`).join('');
+ opts(LET.map((l,i)=>[i,`${l} <small>${LAR[i]}</small>`]));
+}
+function drawStaff(){
+ const{cl,d,a}=curQ,bot=cl==='tr'?30:18,y0=150,sp=16,X=250;
+ const y=dd=>y0-(dd-bot)*sp/2;let h=`<svg viewBox="0 0 420 240" role="img" aria-label="نوتة على المدرج"><text x="12" y="24" font-size="14" fill="#5d636b">${cl==='tr'?'مفتاح صول':'مفتاح فا'}</text>`;
+ for(let i=0;i<5;i++)h+=`<line x1="20" x2="400" y1="${y0-i*sp}" y2="${y0-i*sp}" stroke="#16181b" stroke-width="1.6"/>`;
+ h+=cl==='tr'?`<text x="28" y="${y0+18}" font-size="104" fill="#16181b" font-family="'Bravura','Noto Music','Apple Symbols','Segoe UI Symbol',serif">𝄞</text>`:`<text x="30" y="${y0-26}" font-size="70" fill="#16181b" font-family="'Bravura','Noto Music','Apple Symbols','Segoe UI Symbol',serif">𝄢</text>`;
+ const off=d-bot;
+ if(off<=-2)for(let k=-2;k>=off;k-=2)h+=`<line x1="${X-20}" x2="${X+20}" y1="${y(bot+k)}" y2="${y(bot+k)}" stroke="#16181b" stroke-width="1.6"/>`;
+ if(off>=10)for(let k=10;k<=off;k+=2)h+=`<line x1="${X-20}" x2="${X+20}" y1="${y(bot+k)}" y2="${y(bot+k)}" stroke="#16181b" stroke-width="1.6"/>`;
+ const ny=y(d);h+=`<ellipse cx="${X}" cy="${ny}" rx="10" ry="7" transform="rotate(-20 ${X} ${ny})" fill="#16181b"/>`;
+ const up=off<4;h+=`<line x1="${up?X+9:X-9}" x2="${up?X+9:X-9}" y1="${ny}" y2="${up?ny-52:ny+52}" stroke="#16181b" stroke-width="2"/>`;
+ if(a)h+=a===2?`<text x="${X-34}" y="${ny+6}" font-size="22" font-weight="900" fill="#16181b">x</text>`:`<text x="${X-(a===-2?44:30)}" y="${ny+(a<0?6:8)}" font-size="${a<0?28:26}" fill="#16181b">${ACC[a][1]}</text>`;
+ h+='</svg>';$('staff').innerHTML=`<div class="row" style="justify-content:center"><span class="small">المفتاح:</span><div class="sub" style="margin:0" id="clefs">${[['tr','سول 𝄞'],['bs','فا 𝄢'],['both','الاثنين']].map(([k,l])=>`<button data-cl="${k}" class="${clef===k?'act':''}">${l}</button>`).join('')}</div></div>`+h;
+}
+$('staff').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b){clef=b.dataset.cl;save();make()}});
+$('xacc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;acc=+b.dataset.a;$('xacc').querySelectorAll('button').forEach(x=>x.classList.toggle('act',+x.dataset.a===acc))});
+// ---------- answering ----------
+function name(){
+ if(mode==='note')return `${SH[curQ.ans]} (${ARN[curQ.ans]})`;
+ if(mode==='chord')return `${C.Q[curQ.ans].s||'maj'} (${C.Q[curQ.ans].a})`;
+ if(mode==='int')return `${INT[curQ.ans]} (${INTC[curQ.ans]})`+(curQ.dir==='down'?' نازلة':curQ.dir==='harm'?' مع بعض':'');
+ if(mode==='maq')return MAQ[curQ.ans].a;
+ if(mode==='staff'){const[l,a]=curQ.ans.split(':').map(Number);const oct=Math.floor(curQ.d/7)-1;const k=SH[C.pc(curQ.midi)];return `${LET[l]}${a?ACC[a][0]:''}${oct+1} (${LAR[l]} ${a?ACC[a][2]:''}) — على البيانو: ${k}`}
+}
+$('xans').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!curQ||answered)return;
+ let v=b.dataset.v;if(mode==='note'||mode==='int')v=+v;if(mode==='staff')v=v+':'+(lv===0?0:acc);
+ const ok=String(v)===String(curQ.ans);answered=true;
+ const s=score[mode]=score[mode]||{ok:0,n:0,st:0};s.n++;if(ok){s.ok++;s.st++}else s.st=0;
+ b.classList.add(ok?'right':'wrong');
+ if(mode!=='staff')$('xans').querySelectorAll('button').forEach(x=>{if(String(mode==='note'||mode==='int'?+x.dataset.v:x.dataset.v)===String(curQ.ans))x.classList.add('right')});
+ else $('xans').querySelectorAll('button').forEach(x=>{if(+x.dataset.v===+curQ.ans.split(':')[0])x.classList.add('right')});
+ let ex='';
+ if(!ok){ex=`<div class="why"><b>غلط.</b> الصح: <b>${esc(name())}</b>`;
+  if(mode==='maq')ex+=`<br>${MAQ[curQ.ans].h}<br><button id="xcmp">اسمع الصح ثم اختيارك</button>`;
+  else if(mode==='chord')ex+=`<br>النوتات: <span class="tones">${C.symTxt(curQ.c)}</span><br><button id="xcmp">اسمع الصح ثم اختيارك</button>`;
+  else if(mode==='int')ex+=`<br>المسافة ${curQ.ans} نص تون.<br><button id="xcmp">اسمع الصح ثم اختيارك</button>`;
+  else if(mode==='note')ex+=`<br><button id="xcmp">اسمع الصح ثم اختيارك</button>`;
+  else if(mode==='staff'&&Math.abs(curQ.a)===2)ex+=`<br>الدبل ${curQ.a>0?'دييز يرفع':'بيمول ينزّل'} تون كامل.`;
+  ex+='</div>';curQ.pick=v}
+ else ex=`<div class="ok"><b>صح ✓</b> ${esc(name())}</div>`;
+ $('xfb').innerHTML=ex;drawScore();
+ if(mode==='staff')pl([curQ.midi],0,1)});
+$('xfb').addEventListener('click',e=>{if(e.target.id!=='xcmp')return;C.stopAll();const p=curQ.pick;
+ if(mode==='maq'){playMaq(curQ.ans,curQ.b);setTimeout(()=>playMaq(p,curQ.b),6800)}
+ if(mode==='chord'){pl(C.notesOf(curQ.c),0,1.4);const c=C.clone(curQ.c);c.q=p;pl(C.notesOf(c),1.8,1.4)}
+ if(mode==='int'){const b=curQ.b;pl([b,b+curQ.ans],0,1.3);pl([b,b+p],1.7,1.3)}
+ if(mode==='note'){pl([curQ.n],0,1);pl([curQ.n-curQ.ans+p],1.3,1)}});
+function drawScore(){const s=score[mode];$('xscore').textContent=s?`النتيجة: ${s.ok} من ${s.n}${s.st>1?` · ${s.st} صح ورا بعض 🔥`:''}`:''}
+$('xnew').onclick=make;$('xrep').onclick=playQ;$('xref').onclick=()=>{C.stopAll();if(mode==='maq'&&curQ)C.tone(curQ.b,0,1.2,.6,0);else pl([60],0,1)};
+$('lvl').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lv=+b.dataset.l;save();draw();make()}};
+$('tsub').onclick=e=>{const b=e.target.closest('[data-x]');if(b){mode=b.dataset.x;save();draw();if(mode!=='runs')make()}};
+// ---------- runs ----------
+// notes: [midi, finger]; same finger twice in a row = slide
+const RUNS=[
+ {g:'بلوز',n:'نزلة البلوز',ch:'C7',st:'swing',p:[[84,5],[82,4],[79,3],[78,2],[77,1],[75,3],[72,1]],t:'من سلم البلوز (دو). الإصبع 3 يعبر فوق الإبهام على مي بيمول. اعزفها ثُمن سوينغ وخلّ آخر دو طويلة.'},
+ {g:'بلوز',n:'طلعة البلوز',ch:'C7',st:'swing',p:[[60,1],[63,3],[65,1],[66,2],[67,3],[70,4],[72,5]],t:'الإبهام يمر تحت الإصبع 3 من مي بيمول لفا. فا# (البلو نوت) مرّ عليها بسرعة.'},
+ {g:'بلوز',n:'زلقة البلو نوت',ch:'C7',st:'swing',p:[[75,2],[76,2],[79,3],[84,5]],t:'الإصبع 2 يضغط مي بيمول ويتزحلق لمي (نفس الإصبع). هذي أشهر حركة في البلوز والجوسبل.'},
+ {g:'بلوز',n:'دوّارة الخمس أصابع',ch:'C7',st:'swing',p:[[72,1],[75,2],[77,3],[78,4],[79,5],[77,3],[75,2],[72,1]],t:'اليد ثابتة في مكانها: كل إصبع على نوتة. كرّرها بتريبلت (ثلاثيات) وتطلع ران بلوز سريع.'},
+ {g:'جاز',n:'نزلة بيبوب على G7',ch:'G7',st:'swing',p:[[79,4],[78,3],[77,2],[76,1],[74,3],[72,2],[71,1],[69,3],[67,2]],t:'سلم البيبوب الدومينانت (فيه فا# عابرة). الإصبع 3 يعبر فوق الإبهام مرتين. نوتات الكورد (صول، فا، ري، سي) تجي على الضربة.'},
+ {g:'جاز',n:'ii–V بالأربيج',ch:'Dm7 → G7 → C',st:'swing',p:[[62,1],[65,2],[69,3],[72,5],[71,4],[67,2],[65,1],[64,3]],t:'تطلع على Dm7 (ري فا لا دو)، وتنزل على G7 (سي صول فا)، وتحل على مي (ثالثة C). الإصبع 3 يعبر فوق الإبهام في الآخر.'},
+ {g:'جاز',n:'نزلة بيبوب ماجور',ch:'Cmaj7',st:'swing',p:[[84,5],[83,4],[81,3],[80,2],[79,1],[77,4],[76,3],[74,2],[72,1]],t:'سلم البيبوب الماجور (فيه لا بيمول عابرة). الإصبع 4 يعبر فوق الإبهام من صول لفا.'},
+ {g:'جاز',n:'أبروتش للثالثة',ch:'Cmaj7',st:'swing',sp:{75:'D♯'},p:[[77,4],[75,2],[76,3],[79,5]],t:'"إنكلوجر": نوتة فوق (فا) ونوتة تحت كروماتيك (ري#) وبعدين الهدف مي. من أهم أدوات لغة الجاز.'},
+ {g:'جاز',n:'أربيج Cmaj9 طالع',ch:'Cmaj9',st:'straight',p:[[60,1],[64,2],[67,3],[71,1],[74,2],[76,3],[79,4],[83,5]],t:'الإبهام يمر تحت الإصبع 3 من صول لسي. ينفع كطلعة في آخر الأغنية.'},
+ {g:'فانك',n:'بنتاتونيك فانك طالع',ch:'Cm7',st:'16',p:[[60,1],[63,2],[65,3],[67,1],[70,2],[72,3],[75,4],[77,5]],t:'المينور بنتاتونيك بالسادس عشر (16th). الإبهام تحت الإصبع 3 على صول. اعزفها ستاكاتو وناشفة.'},
+ {g:'فانك',n:'دوريان فانك',ch:'Cm7 / F7',st:'16',p:[[60,1],[63,2],[65,3],[67,1],[69,2],[70,3],[72,4]],t:'لا الطبيعية هي لون الدوريان. كرّر الجملة على Cm7 و F7.'},
+ {g:'فانك',n:'نزلة فانك مع البلو نوت',ch:'C7',st:'16',p:[[84,5],[82,4],[81,3],[79,2],[76,1],[75,2],[72,1]],t:'الإصبع 2 يعبر فوق الإبهام على مي بيمول (البلو نوت) وبعدين الإبهام على دو. خلّ آخر نوتة قصيرة.'},
+ {g:'جوسبل',n:'نزلة جوسبل',ch:'C',st:'swing',p:[[84,5],[81,4],[79,3],[76,2],[74,1],[72,3]],t:'الماجور بنتاتونيك نازل. الإصبع 3 يعبر فوق الإبهام على دو. تنعزف كفيل (Fill) في آخر الجملة.'},
+ {g:'جوسبل',n:'طلعة جوسبل بالزلقة',ch:'C',st:'swing',p:[[60,1],[62,2],[63,3],[64,3],[67,1],[69,2],[72,3]],t:'الإصبع 3 يتزحلق من مي بيمول لمي، والإبهام يمر تحته على صول.'},
+];
+let rp=[],rI=-1;const RFL=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function drawRuns(){
+ $('runs').innerHTML=`<h2>رانز البيانو (اليد اليمين)</h2><p class="small">الرقم تحت كل نوتة هو الإصبع: 1 الإبهام، 2 السبابة، 3 الوسطى، 4 البنصر، 5 الخنصر. لو نفس الرقم تكرر ورا بعض يعني زلقة بنفس الإصبع من الأسود للأبيض. الكل مكتوب على دو، ابدأ بطيء وبعدين سرّع.</p>
+ <div class="row"><span>السرعة</span><select id="rsp"><option value="0.6">بطيء جداً</option><option value="0.8" selected>بطيء</option><option value="1">متوسط</option><option value="1.4">سريع</option></select><label class="tg"><input type="checkbox" id="rloop"> تكرار</label><button id="rstop">■ وقف</button></div>`+
+ ['بلوز','جاز','فانك','جوسبل'].map(g=>`<h3>${g}</h3>`+RUNS.map((r,i)=>[r,i]).filter(([r])=>r.g===g).map(([r,i])=>`<div class="run" id="run${i}"><div class="row" style="margin:0;justify-content:space-between"><b>${esc(r.n)} <span class="small">على <span class="sym">${esc(r.ch)}</span> · ${r.st==='16'?'سادس عشر':r.st==='swing'?'ثُمن سوينغ':'ثُمن مستقيم'}</span></b><button data-rp="${i}">▶ اسمع وشوف</button></div>
+ <div class="rn">${r.p.map(([m,f],k)=>`<span data-k="${k}">${(r.sp&&r.sp[m])?r.sp[m]:RFL[m%12]}${Math.floor(m/12)-1}<b>${f}</b></span>`).join('')}</div>
+ <div class="rkb">${kbHtml(r)}</div><p class="small">${esc(r.t)}</p></div>`).join('')).join('');
+}
+function kbHtml(r,now){const W=[0,2,4,5,7,9,11],BK={1:0,3:1,6:3,8:4,10:5};const f={};r.p.forEach(([m,fg],k)=>{f[m]=f[m]?f[m]+'/'+fg:''+fg});let h='';
+ for(let o=0;o<3;o++){const base=60+o*12;W.forEach((n,i)=>{const m=base+n;h+=`<span class="w ${f[m]?'u':''} ${now===m?'now':''}" style="left:calc(${o*7+i}*100%/22)">${f[m]||''}</span>`});Object.entries(BK).forEach(([n,i])=>{const m=base+ +n;h+=`<span class="b ${f[m]?'u':''} ${now===m?'now':''}" style="left:calc(${o*7+i+1}*100%/22 - 100%/22*.3)">${f[m]||''}</span>`})}
+ const m=84;h+=`<span class="w ${f[m]?'u':''} ${now===m?'now':''}" style="left:calc(21*100%/22)">${f[m]||''}</span>`;return h}
+function stopRun(){rp.forEach(clearTimeout);rp=[];C.stopAll();document.querySelectorAll('.rn span.now').forEach(x=>x.classList.remove('now'))}
+function playRun(i){stopRun();const r=RUNS[i],sp=+$('rsp').value,el=$('run'+i),beat=60/(90*sp);let t=0;
+ r.p.forEach(([m],k)=>{const d=r.st==='16'?beat/4:r.st==='swing'?(k%2===0?beat*2/3:beat/3):beat/2;const last=k===r.p.length-1;
+  rp.push(setTimeout(()=>{el.querySelectorAll('.rn span').forEach(x=>x.classList.toggle('now',+x.dataset.k===k));el.querySelector('.rkb').innerHTML=kbHtml(r,m)},t*1000));
+  C.play([m],t,last?d*3:d*1.05,src());t+=d});
+ rp.push(setTimeout(()=>{el.querySelectorAll('.rn span').forEach(x=>x.classList.remove('now'));el.querySelector('.rkb').innerHTML=kbHtml(r);if($('rloop').checked)playRun(i)},(t+beat*1.5)*1000))}
+$('runs').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b)playRun(+b.dataset.rp);if(e.target.id==='rstop')stopRun()});
+// ---------- draw ----------
+function draw(){
+ document.querySelectorAll('#tsub button').forEach(b=>b.classList.toggle('act',b.dataset.x===mode));
+ const runs=mode==='runs';$('runs').hidden=!runs;$('xcard').hidden=runs;if(runs){drawRuns();return}
+ document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('act',+b.dataset.l===lv));
+ $('xtitle').textContent=TITLE[mode]+' · '+LV[lv];$('xhelp').textContent=HELP[mode][lv];
+ $('xref').hidden=!(mode==='note'||mode==='maq');$('xsrc').disabled=mode==='maq';if(mode==='maq')$('xsrc').value='web';
+ $('staff').hidden=mode!=='staff';$('xacc').hidden=mode!=='staff'||lv===0;
+ if(mode!=='staff'){$('xans').innerHTML='<span class="small">اضغط "سؤال جديد" عشان تبدأ.</span>';$('xfb').innerHTML='';curQ=null}
+ drawScore();
+}
+let first=true;
+window.TR_draw=()=>{draw();if(first&&mode==='staff'){make()}first=false};
+}
+
 </script>
 <script>try{if(location.protocol==="https:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}</script>
 </body>
