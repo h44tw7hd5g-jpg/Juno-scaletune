@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale Tune – JUNO-DS / XPS-10</title>
+<meta name="claude:search" content="أداة لضبط السكيل تيون (ربع التون) في كيبورد رولاند JUNO-DS و XPS-10 عبر MIDI، فيها بريستات جاهزة للمقامات التركية والعربية مع نصائح العزف، وبريستات خاصة، وريبون لسحب النغمة مثل الكمنجة. شكلها لوحة تحكم بمفاتيح بيانو لأوكتاف واحد.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121417);--panel:light-dark(#ffffff,#1c2025);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5d636b,#9aa2ab);--acc:#e0242c;--acc2:light-dark(#0f6b5c,#3fc7ae);--line:light-dark(#ddd8cc,#2c3138);--soft:light-dark(#f1eee6,#15181c);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 14px;cursor:pointer}
+select{min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--panel)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+bdi.n{direction:ltr;unicode-bidi:isolate}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#16181b;color:#f4f1ea;padding:22px 16px 18px}
+header .w,main{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 14px}
+#mname{display:inline-block;direction:ltr;unicode-bidi:isolate;margin-inline-start:.25em}
+#mname .ln{border-bottom:5px solid #1fb8d0;padding-bottom:2px}
+#mname .w{color:#fff}#mname .r{color:#e3342a}
+header p{margin:0;color:#b9bec4}
+#conn{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#conn select{background:#24282d;border:1px solid #3a4047;color:#f4f1ea;max-width:100%}
+#connect{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#status{font-size:14px;color:#9fe3d4}
+</style>
+<header><div class="w">
+<h1>سكيل تيون <span id="mname"><span class="ln">JUNO-DS</span></span></h1>
+<p>مقامات جاهزة، بريستاتك، وريبون للسحب مثل الكمنجة.</p>
+<div id="conn">
+<button id="connect">اتصل بالكيبورد</button>
+<select id="out" aria-label="منفذ MIDI"><option>— ما فيه اتصال —</option></select>
+<select id="model" aria-label="الجهاز"><option value="xps">XPS-10</option><option value="juno">JUNO-DS</option></select>
+<span id="status"></span>
+</div>
+</div></header>
+
+<style>
+main{padding:18px 16px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:22px;margin:0 0 8px}
+h3{font-size:18px;margin:14px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.small{font-size:14px;color:var(--mute)}
+.q button{direction:ltr;unicode-bidi:isolate}
+.q button.act,.tabs button.act{background:var(--acc);border-color:var(--acc);color:#fff}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px}
+label.tg input{width:22px;height:22px;accent-color:var(--acc2)}
+#mine{display:flex;flex-wrap:wrap;gap:8px}
+#mine .chip{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#mine .chip button{border:0;border-radius:0}
+#mine .chip.act{border-color:var(--acc2)}
+#mine .chip.act .use{background:var(--acc2);color:#fff}
+#mine .del{color:var(--mute);min-width:40px;padding:0 8px;border-inline-start:1px solid var(--line)!important}
+#pname{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;flex:1 1 180px;font-size:16px}
+#savep{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+</style>
+<main>
+<section class="card">
+<h2>بريستاتي</h2>
+<div id="mine"></div>
+<div class="row">
+<input id="pname" placeholder="اسم البريست (مثلاً: راست حفلات)" maxlength="30">
+<button id="savep">احفظ الضبط الحالي</button>
+</div>
+<p class="small" id="mineinfo"></p>
+</section>
+
+<style>
+.kb{position:relative;height:clamp(170px,34vw,240px);margin:6px 0 10px;direction:ltr}
+.kb button{position:absolute;top:0;padding:0 0 10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;border-radius:0 0 8px 8px;font-weight:700}
+.w-k{background:#fff;color:#16181b;border:1px solid #bdb7aa;height:100%;width:calc(100%/14 - 2px)}
+.b-k{background:#16181b;color:#f4f1ea;border:1px solid #000;height:60%;width:calc(100%/14*0.62);z-index:2}
+.kb button{font-size:clamp(11px,1.9vw,15px)}
+.kb .c{font-size:clamp(10px,1.6vw,13px);font-weight:600;opacity:.8}
+.kb .sel{outline:4px solid var(--acc);outline-offset:-4px}
+.kb .tuned .c{color:var(--acc);opacity:1}
+.kb .ton{box-shadow:inset 0 -8px 0 var(--acc2)}
+.kb .dg{position:absolute;top:8px;left:50%;transform:translateX(-50%);min-width:24px;height:24px;line-height:24px;border-radius:12px;background:var(--acc2);color:#fff;font-size:14px;font-weight:700;text-align:center}
+.kb .dg.one{background:var(--acc);min-width:28px;height:28px;line-height:28px;border-radius:14px;font-size:16px}
+.kb .w-k .dg{top:auto;bottom:clamp(44px,7vw,58px)}
+.kb .b-k .dg{top:10px;bottom:auto}
+#selname{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:30px;font-weight:700;line-height:1.1}
+#cents{font-size:34px;font-weight:700;color:var(--acc);direction:ltr;display:inline-block;min-width:3.5ch}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+</style>
+<div class="kb" id="kb"></div>
+<div class="row" style="margin-top:0">
+<span class="small">اضغط على أي نوتة عشان تختارها أو تشيلها، وتقدر تختار كم نوتة تبي مع بعض.</span>
+<button id="clearsel">إلغاء التحديد</button>
+<label class="tg"><input type="checkbox" id="showdg" checked> ترقيم السلم على المفاتيح</label>
+</div>
+
+<section class="card">
+<div class="row" style="justify-content:space-between">
+<div><span class="small" id="sellabel">النوتة المختارة</span><br><span id="selname">E</span></div>
+<div style="text-align:left"><span class="small">التعديل بالسنت</span><br><span id="cents">0</span></div>
+</div>
+<input dir="ltr" type="range" id="slider" min="-64" max="63" step="1" value="0" aria-label="السنت">
+<div class="row q" id="quick"></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+#mq{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#mq button.act{background:var(--acc2);border-color:var(--acc2);color:#fff}
+#detail{background:var(--soft);border-radius:12px;padding:14px;margin-top:6px}
+#detail h3{margin-top:0;font-size:24px}
+#detail ul{margin:6px 0;padding-inline-start:20px}
+#detail li{margin:4px 0}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.notes span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.notes span.m{border-color:var(--acc);color:var(--acc)}
+.src{font-size:13px;color:var(--mute);margin-top:10px}
+#demo{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#apply{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
+</style>
+<section class="card">
+<h2>بريستات جاهزة: المقامات</h2>
+<div class="tabs" id="tabs">
+<button data-t="tr">تركي (نظام AEU)</button>
+<button data-t="ar">عربي ومصري (ربع تون)</button>
+</div>
+<div class="row" id="qrow">
+<span>مقدار الربع العربي:</span>
+<div class="row q" id="qamt" style="margin:0"></div>
+</div>
+<div id="mq"></div>
+<div class="row">
+<span>القرار (انقل المقام):</span>
+<select id="tonic" aria-label="القرار"></select>
+<button id="apply">طبّق المقام</button>
+</div>
+<div class="row">
+<button id="demo">▶ عزف ديمو</button>
+<button id="stop">■ وقف</button>
+<select id="dsrc" aria-label="مصدر الصوت"><option value="kb">الصوت من الكيبورد</option><option value="web">الصوت من الجهاز (بدون كيبورد)</option></select>
+<select id="dtempo" aria-label="السرعة"><option value="1.25">بطيء بإحساس</option><option value="1" selected>متوسط</option><option value="0.75">أسرع</option></select>
+</div>
+<p class="small" style="margin:0">الديمو يطبّق ضبط المقام أول، ويعزف السير: يبدأ من القرار ويطلع للغماز ويوقف عليه، ويكمل للأوكتاف، وبعدها ينزل ويقفل على القرار. "من الكيبورد" يعزف بالصوت اللي مختاره على الجونو، على نفس قناة الريبون.</p>
+<div id="detail"></div>
+</section>
+
+<style>
+.rib{position:relative;height:110px;border-radius:14px;background:linear-gradient(90deg,#3b1d12,#7a3b1d 50%,#3b1d12);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;direction:ltr}
+.rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#f4d9b066}
+.rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f4d9b0aa}
+.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f4d9b0;box-shadow:0 0 0 6px #f4d9b044;opacity:.35;transition:opacity .15s}
+.rib.on .rdot{opacity:1}
+#rmode{position:fixed;inset:0;z-index:50;background:#1a0d07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#f4d9b0}
+#rmode .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#rmode .rib{flex:1;height:auto;border-radius:18px}
+#rmode .rdot{width:90px;height:90px;margin:-45px 0 0 -45px}
+#rmode .mid{width:3px}
+#rmodeOff{background:#f4d9b0;color:#1a0d07;border:0;font-weight:700}
+#rval2{font-size:34px;font-weight:700;direction:ltr;display:inline-block;min-width:4ch}
+#rmode label.tg{color:#ecedef}
+#rval{font-size:28px;font-weight:700;direction:ltr;display:inline-block;color:var(--acc)}
+</style>
+<div id="rmode" hidden>
+<div class="bar">
+<button id="rmodeOff">✕ خروج</button>
+<span id="rval2">0%</span>
+<span class="small" style="color:#d9b98f">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
+<label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
+</div>
+<div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
+</div>
+<section class="card">
+<h2>ريبون الكمنجة</h2>
+<p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك أو الماوس في أي مكان واسحب يمين ويسار. السحب يبدأ من مكان لمستك، فما يصير قفزة في النغمة. حرّك إصبعك يمين ويسار بسرعة خفيفة وأنت ماسك عشان يطلع فيبراتو مثل الكمنجة.</p>
+<button id="rmodeOn" style="background:#7a3b1d;border-color:#7a3b1d;color:#f4d9b0;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
+<div class="row" style="justify-content:space-between">
+<span>السحب الحالي: <span id="rval">0%</span></span>
+<label class="tg"><input type="checkbox" id="spring" checked> يرجع للصفر لما ترفع إصبعك</label>
+</div>
+<div class="row">
+<span>مدى السحب:</span>
+<select id="brange" aria-label="مدى السحب">
+<option value="1">نص تون (1)</option><option value="2" selected>تون (2)</option><option value="3">3 نصف تون</option><option value="5">رابعة (5)</option><option value="7">خامسة (7)</option><option value="12">أوكتاف (12)</option>
+</select>
+<span>القناة:</span>
+<select id="bch" aria-label="قناة MIDI"></select>
+<button id="setrange">أرسل المدى للكيبورد</button>
+</div>
+<p class="small">"أرسل المدى" يغيّر <b>Bend Range</b> للـ Part اللي يستقبل على هالقناة (RPN 0). لازم يكون استقبال الـ Bender شغال في الـ Part.</p>
+</section>
+
+<style>
+#log{direction:ltr;text-align:left;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:10px;padding:10px;max-height:160px;overflow:auto;white-space:pre-wrap}
+#send{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
+</style>
+<section class="card">
+<h2>الإرسال</h2>
+<div class="row">
+<label class="tg"><input type="checkbox" id="live" checked> إرسال مباشر مع كل تعديل</label>
+<button id="send">إرسال الحين</button>
+<button id="reset">رجّع الكل 0</button>
+</div>
+<div class="row">
+<span>الطريقة:</span>
+<select id="method">
+<option value="mts">Universal – Scale/Octave Tuning (الجهازين)</option>
+<option value="gs">Roland GS – Part 1 (40 11 40)</option>
+</select>
+</div>
+<p class="small">الرسائل اللي تنرسل (للتأكد):</p>
+<div id="log"></div>
+</section>
+</main>
+
+<script>
+{
+const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const AR=['دو','دو#','ري','ري#','مي','فا','فا#','صول','صول#','لا','لا#','سي'];
+const W=[0,2,4,5,7,9,11],B={1:0,3:1,6:3,8:4,10:5};
+const SRC_TR='الأرقام محسوبة من نظام Arel-Ezgi-Uzdilek (الأوكتاف = 53 كومة، الكومة ≈ 22.64 سنت) ومقرّبة لأقرب سنت. الفروق الصغيرة تحت 8 سنت (مثل النوتات الطبيعية الفيثاغورية) متروكة لأنها ما تبين على الكيبورد.';
+const SRC_AR='سلالم المقامات العربية الـ 22 مأخوذة من مرجع نظرية المقامات (مدرسة حلب وبيروت). الربع العربي في النوتة ومؤتمر القاهرة 1932 = 50 سنت. في العزف الفعلي سيكاه المصرية أوطى (حوالي -58) والشامية أعلى (حوالي -44). للعزف المصري اختار "-58 مصري" من فوق.';
+const TR=[
+ {n:'راست',t:'Rast',root:7,gd:5,du:7,rel:{4:-15,11:-13},sc:[0,2,4,5,7,9,11],g:'نيوا D (Neva)',
+  tips:['السير صاعد: تبدأ من الرست (صول) وتطلع للنيوا (ري) وتستقر عليه قبل ما ترجع.','السيكاه (سي -15) هي روح المقام. لا تحطها في أكورد كبير، خلها في اللحن.','في النزول من فوق يستخدمون العجم (فا طبيعي) بدل الإيفيتش (فا# -13). اعزف مفتاح F الأبيض في النزول.']},
+ {n:'عشاق (نظري)',t:'Uşşak – AEU',gd:4,root:9,du:9,rel:{2:-19,8:-8},sc:[0,2,3,5,7,8,10],g:'نيوا D',
+  tips:['هذا الرقم المكتوب في النوتة التركية: السيكاه كومة وحدة تحت سي.','القرار دوكاه (لا) والغماز نيوا (ري).','إذا حسيته عالي، جرّب "عشاق (عملي)".']},
+ {n:'عشاق (عملي)',t:'Uşşak – icra',gd:4,root:9,du:9,rel:{2:-42,8:-8},sc:[0,2,3,5,7,8,10],g:'نيوا D',
+  tips:['المراجع التركية تقول إن السيكاه في العشاق تنعزف فعلياً 2 إلى 3 كومات تحت سي، مو كومة وحدة. هنا 2 كومة = -42، وهذا قريب من رقم الـ 43 اللي يستخدمونه.','لو تبي 3 كومات خلها -64 يدوياً، بس هذي أقصى قيمة يقبلها الكيبورد.','لمسة السيكاه تكون خفيفة ومارّة، لا تطوّل عليها.']},
+ {n:'بياتي',t:'Beyâtî',gd:4,root:9,du:9,rel:{2:-42,8:-8},sc:[0,2,3,5,7,8,10],g:'نيوا D',
+  tips:['من عائلة العشاق ونفس نوتاته، والفرق في السير والجمل.','حطيت السيكاه هنا على القيمة العملية -42. إذا تبي النظرية، اختار "عشاق (نظري)".','يكثر الوقوف على النيوا (ري) قبل الرجوع للدوكاه.']},
+ {n:'حسيني',t:'Hüseynî',gd:5,root:9,du:9,rel:{2:-19,9:-17},sc:[0,2,3,5,7,9,10],g:'حسيني E (الخامسة)',
+  tips:['نفس نوتات العشاق بس الغماز على الخامسة: الحسيني (مي).','في الطلوع يستخدم الإيفيتش (فا# -17).','الجمل تدور حول مي كثير قبل الرجوع للا.']},
+ {n:'حجاز',t:'Hicaz',gd:4,root:9,du:9,rel:{1:13,4:-15,9:-17},sc:[0,1,4,5,7,9,10],g:'نيوا D',
+  tips:['الحجاز التركي: الثانية أعلى شوي من سي بيمول (+13)، والثالثة أوطى من دو# (-15). المسافة الكبيرة بينهم أصغر من الغربي.','في الطلوع فا# -17، وفي النزول فا طبيعي.','المسافة الكبيرة (سي بيمول ↔ دو#) تنعزف بانزلاق، وهنا ينفع الريبون.']},
+ {n:'عُزّال',t:'Uzzâl',gd:5,root:9,du:9,rel:{1:13,4:-15,9:-17},sc:[0,1,4,5,7,9,10],g:'حسيني E',
+  tips:['من عائلة الحجاز الأربعة: حجاز، عزال، زرگوله‌لي حجاز، همايون.','نفس ضبط الحجاز، والفرق إن الغماز على الحسيني (مي) مو النيوا، وفوقه عشاق.','ركّز الوقفات على مي.']},
+ {n:'همايون',t:'Hümâyun',gd:4,root:9,du:9,rel:{1:13,4:-15,8:-8},sc:[0,1,4,5,7,8,10],g:'نيوا D',
+  tips:['حجاز على الدوكاه وفوقه بوسليك على النيوا (ري)، فالفا طبيعية مو فا#.','الغماز نيوا، ويوقف عليه وقفة بوسليك.','يرجع ويقفل على لا بلون الحجاز.']},
+ {n:'زرگوله‌لي حجاز',t:'Zirgüleli Hicaz',gd:5,root:9,du:9,rel:{1:13,4:-15,8:15,11:-13},sc:[0,1,4,5,7,8,11],g:'حسيني E',
+  tips:['حجاز تحت وحجاز ثاني على الحسيني (مي) فوق. محسوب من أبعاد AEU.','النوتات فوق: فا مرفوعة (+15) وصول# أوطى (-13).','لونه حاد ومشرقي جداً، وينفع للتقاسيم.']},
+ {n:'حجازكار',t:'Hicazkâr',gd:5,root:7,du:7,rel:{1:13,4:-15,8:15,11:-13},sc:[0,1,4,5,7,8,11],g:'نيوا D',
+  tips:['حجاز على الرست ومرة ثانية على النيوا. محسوب من أبعاد الحجاز في نظام AEU.','النوتات المميزة: صول# مرفوعة (+13)، سي -15، ري# مرفوعة (+15)، فا# -13.','من أجمل المقامات للمقدمات البطيئة.']},
+ {n:'كرجغار',t:'Karcığar',gd:4,root:9,du:9,rel:{2:-19,6:11,9:-17},sc:[0,2,3,5,6,9,10],g:'نيوا D',
+  tips:['عشاق تحت وحجاز على النيوا فوق. محسوب من أبعاد AEU.','النوتات: سي -19، مي بيمول +11 (تنعزف على مفتاح D#)، فا# -17.','لا تدخل مي الطبيعي، المقام يعيش على مي بيمول.']},
+ {n:'صبا',t:'Sabâ',gd:3,root:9,du:9,rel:{2:-19,4:8,8:-8},sc:[0,2,3,4,7,8,10],g:'جهارگاه C',
+  tips:['الصبا التركي على لا. الغماز على دو (الجهارگاه).','السيكاه سي كومة تحت (-19)، وري بيمول أعلى شوي (+8) وتنعزف على مفتاح C#.','ري بيمول هي اللي تعطي الصبا حزنه. لا تعزف ري الطبيعي.']},
+ {n:'كردي',t:'Kürdî',gd:4,root:9,du:9,rel:{1:-9},sc:[0,1,3,5,7,8,10],g:'نيوا D',
+  tips:['قريب من الغربي، والفرق إن سي بيمول أوطى شوي (-9).','ينفع معه الأكوردات أكثر من باقي المقامات.']},
+ {n:'بوسليك',t:'Bûselik',gd:5,root:9,du:9,rel:{8:-8},sc:[0,2,3,5,7,8,10],g:'حسيني E',
+  tips:['بوسليك تحت وكردي على الحسيني (مي) فوق. قريب جداً من المينور الطبيعي.','الفرق الوحيد اللي يبين فا أوطى شوي (-8).']},
+ {n:'نكريز',t:'Nikrîz',gd:5,root:7,du:7,rel:{6:-11,11:-13},sc:[0,2,3,6,7,9,11],g:'نيوا D',
+  tips:['على الرست: دو# اسمها نيم حجاز (-11).','لا بيمول ودو# هم لون المقام، ركّز عليهم.']},
+ {n:'نوأثر (نوسر)',t:'Neveser',gd:5,root:7,du:7,rel:{6:-11,8:15,11:-13},sc:[0,2,3,6,7,8,11],g:'نيوا D',
+  tips:['نكريز تحت وحجاز على النيوا فوق.','النوتات: دو# -11، ري# مرفوعة (+15)، فا# -13.']},
+ {n:'سيكاه',t:'Segâh',gd:3,root:7,du:11,rel:{4:-15,11:-13},sc:[0,1,3,5,7,8,10],g:'نيوا D',
+  tips:['القرار سي -15 (السيكاه نفسها). اضغطها كنوتة أساس.','المراجع التركية تقول إن المقام يبدأ من السيكاه، ويدور بين الكردي والجهاركاه، ويعلّق على النيوا.','نفس ضبط الراست، فتقدر تتنقل بينهم بدون ما تغيّر شي.']},
+ {n:'هزام',t:'Hüzzam',gd:3,root:7,du:11,rel:{4:-15,8:15,11:-13},sc:[0,1,3,4,7,8,10],g:'نيوا D',
+  tips:['سيكاه تحت وحجاز على النيوا فوق. محسوب من أبعاد AEU.','النوتات: سي -15 (القرار)، مي بيمول +15 (على مفتاح D#)، فا# -13.','اعزف مي بيمول وفا# مع بعض بانزلاق خفيف، وهذي حركة الهزام المشهورة.']},
+ {n:'جهارگاه',t:'Çârgâh',gd:5,root:0,du:0,rel:{},sc:[0,2,4,5,7,9,11],g:'نيوا G',
+  tips:['يشبه الميجر الغربي، وكل نوتاته طبيعية في AEU.','مفيد ترجّع فيه الكيبورد مستوي.']},
+];
+const ARQ=[
+ {n:'راست',t:'Rast',root:0,du:0,rel:{4:'q',11:'q'},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['مي وسي نص بيمول في الطلوع.','في النزول من الدو الفوق يصير سي بيمول كامل (على مفتاح A#).']},
+ {n:'سوزناك',t:'Suznak',root:0,du:0,rel:{4:'q'},sc:[0,2,4,5,7,8,11],gd:5,
+  tips:['راست تحت (مي نص بيمول) وحجاز على صول فوق: لا بيمول وسي طبيعي.']},
+ {n:'جهاركاه',t:'Jiharkah',root:5,du:5,rel:{11:'q'},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['على فا، والنوتة المعدّلة مي نص بيمول (السابعة).','سي بيمول طبيعي (العجم).']},
+ {n:'ماهور',t:'Mahur',root:0,du:0,rel:{4:'q'},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['راست بس السابعة سي طبيعية في الطلوع.','في النزول شائع سي بيمول.']},
+ {n:'نيروز',t:'Nairuz',root:0,du:0,rel:{4:'q',9:'q'},sc:[0,2,4,5,7,9,10],gd:5,
+  tips:['راست تحت وبياتي على صول فوق: لا نص بيمول وسي بيمول.']},
+ {n:'بياتي',t:'Bayati',root:2,du:2,rel:{2:'q'},sc:[0,2,3,5,7,8,10],gd:4,
+  tips:['على ري، والمميز مي نص بيمول.','الغماز صول (الرابعة). ومنه يطلع للنهاوند أو الحجاز فوق.']},
+ {n:'بياتي شوري',t:'Bayati Shuri',root:2,du:2,rel:{2:'q'},sc:[0,2,3,5,6,9,10],gd:4,
+  tips:['بياتي تحت وحجاز على صول: لا بيمول وسي طبيعي.']},
+ {n:'سيكاه',t:'Sikah',root:0,du:4,rel:{4:'q',11:'q'},sc:[0,1,3,5,7,8,10],gd:3,
+  tips:['القرار مي نص بيمول نفسها.','اختار مقدار الربع "مصري -58" لو تبي السيكاه المصرية.']},
+ {n:'هزام',t:'Huzam',root:0,du:4,rel:{4:'q'},sc:[0,1,3,4,7,8,10],gd:3,
+  tips:['قراره مي نص بيمول وفوقه حجاز على صول: لا بيمول وسي طبيعي.','سي هنا طبيعية، فلا تنزّلها.']},
+ {n:'عراق',t:"'Iraq",root:0,du:11,rel:{4:'q',11:'q'},sc:[0,1,3,5,6,8,10],gd:6,
+  tips:['القرار سي نص بيمول من تحت.','نفس ضبط الراست، والفرق في القرار والسير.']},
+ {n:'راحة الأرواح',t:'Rahat al-Arwah',root:0,du:11,rel:{11:'q'},sc:[0,1,3,4,7,8,10],gd:3,
+  tips:['القرار سي نص بيمول، وفوقه حجاز على صول: مي بيمول وفا#.','مي هنا بيمول كامل، مو نص بيمول.']},
+ {n:'سيكاه بلدي',t:'Sikah Baladi',root:7,du:7,rel:{2:'q',4:'q',9:'q',11:'q'},sc:[0,2,4,5,7,9,11],gd:5,
+  tips:['على صول، والمرجع يقول إن الأرقام تقريبية.','لا وسي ومي نص بيمول، وفا نص دييز (على مفتاح F# ناقص الربع).']},
+ {n:'حجاز',t:'Hijaz',root:2,du:2,rel:{},sc:[0,1,4,5,7,8,10],gd:4,
+  tips:['ما فيه أرباع. مي بيمول وفا# على ري.']},
+ {n:'حجازكار',t:'Hijazkar',root:0,du:0,rel:{},sc:[0,1,4,5,7,8,11],gd:5,
+  tips:['ما فيه أرباع. حجاز على دو وحجاز على صول.']},
+ {n:'صبا',t:'Saba',root:2,du:2,rel:{2:'q'},sc:[0,2,3,4,7,8,10],gd:5,
+  tips:['على ري: ري، مي نص بيمول، فا، صول بيمول (على مفتاح F#).','صول بيمول هي سر الحزن في الصبا. توقف عليها بلحظة.']},
+ {n:'صبا زمزم',t:'Saba Zamzam',root:2,du:2,rel:{},sc:[0,1,3,4,7,8,10],gd:3,
+  tips:['مثل الصبا بس الثانية مي بيمول كامل، فما فيه أرباع.']},
+ {n:'كرد',t:'Kurd',root:2,du:2,rel:{},sc:[0,1,3,5,7,8,10],gd:4,tips:['ما فيه أرباع.']},
+ {n:'نهاوند',t:'Nahawand',root:0,du:0,rel:{},sc:[0,2,3,5,7,8,11],gd:5,tips:['ما فيه أرباع. في النزول شائع سي بيمول.']},
+ {n:'نهاوند كبير',t:'Nahawand Kabir',root:0,du:0,rel:{},sc:[0,2,3,5,7,9,10],gd:5,tips:['ما فيه أرباع.']},
+ {n:'فرحفزا',t:'Farahfaza',root:7,du:7,rel:{},sc:[0,2,3,5,7,8,10],gd:5,tips:['ما فيه أرباع. نهاوند على صول.']},
+ {n:'عجم عشيران',t:"'Ajam 'Ushayran",root:10,du:10,rel:{},sc:[0,2,4,5,7,9,11],gd:5,tips:['ما فيه أرباع. عجم على سي بيمول.']},
+ {n:'نوى أثر',t:'Nawa Athar',root:0,du:0,rel:{},sc:[0,2,3,6,7,8,11],gd:5,tips:['ما فيه أرباع. فا# ولا بيمول وسي طبيعي على دو.']},
+];
+const QA=[{v:-50,l:'-50 نظري'},{v:-58,l:'-58 مصري'},{v:-44,l:'-44 شامي'},{v:-40},{v:-30},{v:-20}];
+
+let t=new Array(12).fill(0),sel=[4],q=-50,out=null,acc=null,mine=[],tab='tr',cur=0,ton=null;
+try{const s=JSON.parse(localStorage.getItem('st')||'null');if(s){t=s.t;q=s.q??q;sel=Array.isArray(s.sel)?s.sel:[s.sel??4];tab=s.tab||tab}}catch(e){}
+try{mine=JSON.parse(localStorage.getItem('mine')||'[]')}catch(e){}
+const $=i=>document.getElementById(i);
+const save=()=>{try{localStorage.setItem('st',JSON.stringify({t,q,sel,tab}));localStorage.setItem('mine',JSON.stringify(mine))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sg=v=>(v>0?'+':'')+v;
+const list=()=>tab==='tr'?TR:ARQ;
+function arr(m,root){const a=new Array(12).fill(0);for(const[k,v]of Object.entries(m.rel))a[(root+ +k)%12]=v==='q'?q:v;return a}
+const curRoot=()=>ton??list()[cur].root;
+const curDu=()=>{const m=list()[cur];return (m.du+curRoot()-m.root+12)%12};
+
+const degs=()=>{const m=list()[cur],du=curDu(),d={};if($('showdg').checked&&m.sc){m.sc.forEach((x,i)=>d[du+x]=i+1);d[du+12]=8}return d};
+function key(n,p,c,st,du,D){
+ const g=D[p],cl=[c,sel.includes(n)?'sel':'',t[n]?'tuned':'',g===1||g===8?'ton':''].join(' ');
+ return `<button class="${cl}" style="${st}" data-n="${n}" aria-label="${N[n]}">${g?`<span class="dg ${g===1||g===8?'one':''}">${g}</span>`:''}<span>${N[n]}</span><span class="c">${sg(t[n])}</span></button>`;
+}
+function drawKb(){
+ const du=curDu(),D=degs();let h='';
+ for(let o=0;o<2;o++){
+  W.forEach((n,i)=>h+=key(n,o*12+n,'w-k',`left:calc(${o*7+i}*100%/14 + 1px)`,du,D));
+  Object.entries(B).forEach(([n,i])=>h+=key(+n,o*12+ +n,'b-k',`left:calc(${o*7+i+1}*100%/14 - 100%/14*0.31)`,du,D));
+ }
+ $('kb').innerHTML=h;
+}
+function drawSel(){
+ const vals=[...new Set(sel.map(n=>t[n]))],same=vals.length===1?vals[0]:null;
+ $('sellabel').textContent=sel.length>1?`النوتات المختارة (${sel.length})`:'النوتة المختارة';
+ $('selname').textContent=sel.length?(sel.length>1?sel.map(n=>N[n]).join(' '):`${N[sel[0]]}  ${AR[sel[0]]}`):'—';
+ $('cents').textContent=same===null?(sel.length?'مختلف':'—'):sg(same);
+ $('slider').value=same??0;
+ $('quick').innerHTML=[0,-64,-50,-42,-30,-20,-15,-10,10,15,20].map(v=>`<button data-v="${v}" class="${same===v?'act':''}">${sg(v)}</button>`).join('');
+}
+function drawMine(){
+ const c=mine.findIndex(p=>p.t.every((v,i)=>v===t[i]));
+ $('mine').innerHTML=mine.length?mine.map((p,i)=>`<span class="chip ${i===c?'act':''}"><button class="use" data-m="${i}">${esc(p.n)}</button><button class="del" data-d="${i}" aria-label="حذف ${esc(p.n)}">✕</button></span>`).join(''):'<span class="small">ما عندك بريستات للحين. اضبط النوتات أو اختار مقام، واحفظه هنا.</span>';
+ $('mineinfo').innerHTML=c>=0?'النوتات: '+(mine[c].t.map((v,i)=>v?`<bdi class="n">${N[i]} ${sg(v)}</bdi>`:'').filter(Boolean).join('، ')||'مستوي'):'';
+}
+function drawMaq(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.t===tab));
+ $('qrow').hidden=tab!=='ar';
+ $('qamt').innerHTML=QA.map(o=>`<button data-q="${o.v}" class="${q===o.v?'act':''}">${o.l||o.v}</button>`).join('');
+ const L=list();if(cur>=L.length)cur=0;
+ $('mq').innerHTML=L.map((m,i)=>`<button data-k="${i}" class="${i===cur?'act':''}">${m.n}</button>`).join('');
+ const m=L[cur],r=curRoot(),a=arr(m,r),du=curDu();
+ $('tonic').innerHTML=N.map((x,i)=>`<option value="${i}" ${i===r?'selected':''}>${x} ${AR[i]}${i===m.root?' (الأصلي)':''}</option>`).join('');
+ const notes=a.map((v,i)=>v?`<span class="m">${N[i]} ${sg(v)}</span>`:'').filter(Boolean).join('')||'<span>بدون تعديل</span>';
+ $('detail').innerHTML=`<h3>${m.n} <span class="small">${m.t}</span></h3>
+ <div class="small">القرار: <b><bdi class="n">${N[du]}${a[du]?' '+sg(a[du]):''}</bdi></b> · الغماز: ${m.g??(N[(du+m.sc[m.gd-1])%12]+' (الدرجة '+m.gd+')')}${r!==m.root?' (الأسماء بالمكان الأصلي)':''}</div>
+ <div class="small" style="margin-top:8px">السلم بالترتيب (من القرار لين الأوكتاف):</div><div class="notes">${m.sc.map((s,i)=>{const n=(du+s)%12;return `<span class="${a[n]?'m':''}">${i+1}: ${N[n]}${a[n]?' '+sg(a[n]):''}</span>`}).join('')}<span class="${a[du]?'m':''}">8: ${N[du]}${a[du]?' '+sg(a[du]):''}</span></div>
+ <div class="small">النوتات المعدّلة:</div><div class="notes">${notes}</div>
+ <b>طريقة العزف ونصائح:</b><ul>${m.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="src">${tab==='tr'?SRC_TR:SRC_AR}</div>`;
+}
+function lcd(){}
+function theme(){const x=$('model').value;document.documentElement.dataset.model=x;$('mname').innerHTML=x==='xps'?'<span class="w">XPS</span><span class="r">-10</span>':'<span class="ln">JUNO-DS</span>'}
+function draw(){drawKb();drawSel();drawMaq();drawMine();save();lcd()}
+
+const hex=a=>a.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+const v7=c=>Math.max(0,Math.min(127,c+64));
+function build(){
+ const d=t.map(v7);
+ if($('method').value==='gs'){const body=[0x40,0x11,0x40,...d];const cs=(128-body.reduce((a,b)=>a+b,0)%128)%128;return[0xF0,0x41,0x10,0x42,0x12,...body,cs,0xF7]}
+ return[0xF0,0x7E,0x7F,0x08,0x08,0x03,0x7F,0x7F,...d,0xF7];
+}
+function log(s){const l=$('log');l.textContent=(new Date().toLocaleTimeString()+'  '+s+'\n'+l.textContent).slice(0,4000)}
+function raw(m,quiet){if(!out){if(!quiet)log('(ما فيه اتصال) '+hex(m));return}try{out.send(m);if(!quiet)log(hex(m))}catch(e){log('خطأ: '+e.message)}}
+let tm;
+function send(force){if(!force&&!$('live').checked)return;clearTimeout(tm);tm=setTimeout(()=>raw(build()),60)}
+function setT(v){if(!sel.length)return;sel.forEach(n=>t[n]=v);draw();send()}
+function applyMaq(){const m=list()[cur],r=curRoot();t=arr(m,r);const k=Object.keys(m.rel).map(x=>(r+ +x)%12).sort((a,b)=>a-b);sel=k.length?k:[curDu()];draw();send()}
+
+$('kb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;
+ sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n].sort((a,b)=>a-b);draw()});
+$('clearsel').addEventListener('click',()=>{sel=[];draw()});
+$('showdg').addEventListener('change',draw);
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setT(+b.dataset.v)});
+$('slider').addEventListener('input',e=>setT(+e.target.value));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;cur=0;ton=null;draw()}});
+$('mq').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cur=+b.dataset.k;ton=null;applyMaq()}});
+$('tonic').addEventListener('change',e=>{ton=+e.target.value;applyMaq()});
+$('apply').addEventListener('click',applyMaq);
+// demo
+let timers=[],held=new Set(),ac=null;
+function stopDemo(){timers.forEach(clearTimeout);timers=[];held.forEach(n=>noteOff(n));held.clear();$('demo').disabled=false}
+function noteOn(n,v,dur){
+ if($('dsrc').value==='kb'){const ch=+$('bch').value;raw([0x90|ch,n,v],true);held.add(n);timers.push(setTimeout(()=>noteOff(n),dur))}
+ else webNote(n,v,dur)}
+function noteOff(n){if($('dsrc').value==='kb'){const ch=+$('bch').value;raw([0x80|ch,n,0],true)}}
+function webNote(n,v,dur){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){log('المتصفح ما يقدر يطلع صوت');return}
+ const now=ac.currentTime,f=440*2**((n-69+t[n%12]/100)/12),d=dur/1000,g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
+ o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;lp.type='lowpass';lp.frequency.value=f*4;lp.Q.value=2;
+ lfo.frequency.value=5.5;lg.gain.setValueAtTime(0,now);lg.gain.linearRampToValueAtTime(f*0.006,now+Math.min(.5,d*.6));lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+ const pk=.18*v/127;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.08);g.gain.setTargetAtTime(pk*.75,now+.1,.3);g.gain.setTargetAtTime(0,now+d,.12);
+ const g2=ac.createGain();g2.gain.value=.35;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(ac.destination);
+ [o,o2,lfo].forEach(x=>{x.start(now);x.stop(now+d+.8)})}
+$('stop').addEventListener('click',stopDemo);
+$('demo').addEventListener('click',()=>{
+ stopDemo();applyMaq();
+ if($('dsrc').value==='kb'&&!out){log('ما فيه كيبورد متصل. اختار "الصوت من الجهاز" أو اتصل بالكيبورد.');return}
+ const m=list()[cur],du=curDu(),base=60+du,sc=[...m.sc,12],gi=(m.gd||5)-1,k=+$('dtempo').value;
+ const N8=i=>base+sc[i];
+ // phrase: [degreeIndex, beats, velocity]
+ const ph=[[0,1.4,72],[1,.7,76],[2,.9,82],[1,.7,74],[0,1.6,70],[0,.6,74]];
+ for(let i=1;i<=gi;i++)ph.push([i,i===gi?2.2:.75,78+i*3]);
+ for(let i=gi+1;i<=7;i++)ph.push([i,i===7?2.4:.75,86+i]);
+ for(let i=6;i>=1;i--)ph.push([i,i===gi?1.4:.7,94-(7-i)*4]);
+ ph.push([0,.6,74],[sc.length-2,.5,70]);ph.push([0,3,66]);
+ const sc2=i=>i===sc.length-2?base-12+sc[6]:N8(i);
+ let tt=200;$('demo').disabled=true;
+ ph.forEach(([i,b,v],j)=>{const ms=b*420*k,n=j===ph.length-2?sc2(i):N8(i);timers.push(setTimeout(()=>noteOn(n,v,ms*0.97),tt));tt+=ms});
+ timers.push(setTimeout(()=>{$('demo').disabled=false},tt+300));
+});
+$('qamt').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const o=q;q=+b.dataset.q;t=t.map(v=>v===o?q:v);draw();send()});
+$('savep').addEventListener('click',()=>{const n=$('pname').value.trim()||('بريست '+(mine.length+1));const i=mine.findIndex(p=>p.n===n);const p={n,t:[...t]};if(i>=0)mine[i]=p;else mine.push(p);$('pname').value='';draw()});
+$('mine').addEventListener('click',e=>{const u=e.target.closest('[data-m]'),d=e.target.closest('[data-d]');
+ if(u){t=[...mine[+u.dataset.m].t];draw();send()}
+ if(d){const i=+d.dataset.d;if(d.dataset.sure){mine.splice(i,1);draw()}else{d.dataset.sure=1;d.textContent='متأكد؟';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕'}},3000)}}});
+$('send').addEventListener('click',()=>send(true));
+$('reset').addEventListener('click',()=>{t=t.map(()=>0);draw();send()});
+$('method').addEventListener('change',()=>send());
+$('model').addEventListener('change',()=>{theme();if($('model').value==='xps'&&$('method').value==='gs')$('method').value='mts';$('method').querySelector('[value=gs]').disabled=$('model').value==='xps'});
+
+$('bch').innerHTML=Array.from({length:16},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');
+let x0=null,bend=0,raf=0,last=null,pid=null,act=null;
+const dots=()=>document.querySelectorAll('.rdot');
+function pb(v){bend=Math.max(-8192,Math.min(8191,Math.round(v)));const pc=sg(Math.round(bend/8192*100))+'%';$('rval').textContent=pc;$('rval2').textContent=pc;
+ dots().forEach(d=>d.style.left=(50+bend/8192*48)+'%');try{lcd()}catch(e){}
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(bend===last)return;last=bend;const u=bend+8192,ch=+$('bch').value;raw([0xE0|ch,u&127,u>>7],true)})}
+function bindRibbon(rb){
+ rb.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;act=rb;rb.setPointerCapture(pid);x0=e.clientX-(bend/8192)*(rb.clientWidth/2);rb.classList.add('on')});
+ rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;pb((e.clientX-x0)/(rb.clientWidth/2)*8192)});
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;rb.classList.remove('on');
+  if($('spring').checked){const s=bend,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/120);pb(s*(1-k));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}};
+ rb.addEventListener('pointerup',up);rb.addEventListener('pointercancel',up);
+}
+bindRibbon($('ribbon2'));
+function rmode(on){$('rmode').hidden=!on;document.body.style.overflow=on?'hidden':'';
+ try{if(on&&!document.fullscreenElement)$('rmode').requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ if(on){$('rch2').textContent=+$('bch').value+1;$('rrng2').textContent=$('brange').selectedOptions[0].textContent;$('spring2').checked=$('spring').checked}}
+$('rmodeOn').addEventListener('click',()=>rmode(true));
+$('rmodeOff').addEventListener('click',()=>rmode(false));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('rmode').hidden)rmode(false)});
+$('spring2').addEventListener('change',e=>{$('spring').checked=e.target.checked;if(e.target.checked&&pid===null)pb(0)});
+$('spring').addEventListener('change',e=>{if(e.target.checked&&pid===null)pb(0)});
+$('setrange').addEventListener('click',()=>{const ch=+$('bch').value,r=+$('brange').value,c=0xB0|ch;
+ [[c,101,0],[c,100,0],[c,6,r],[c,38,0],[c,101,127],[c,100,127]].forEach(m=>raw(m));log(`مدى السحب = ${r} نصف تون، قناة ${ch+1}`)});
+
+function fill(){
+ const o=$('out');const outs=[...acc.outputs.values()];
+ o.innerHTML=outs.length?outs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''):'<option>— ما فيه منافذ —</option>';
+ const pick=outs.find(p=>/juno|xps|roland/i.test(p.name))||outs[0];
+ if(pick){o.value=pick.id;out=pick;$('status').textContent='متصل: '+pick.name}else{out=null;$('status').textContent='ما لقيت كيبورد موصل'}
+ lcd();
+}
+$('out').addEventListener('change',e=>{out=acc?.outputs.get(e.target.value)||null;$('status').textContent=out?'متصل: '+out.name:''});
+$('connect').addEventListener('click',async()=>{
+ if(!navigator.requestMIDIAccess){$('status').textContent='هالمتصفح ما يدعم MIDI. افتحه في Chrome أو Edge.';return}
+ try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent='رفض الإذن: لازم توافق على MIDI والـ SysEx'}
+});
+$("model").dispatchEvent(new Event("change"));draw();
+}
+</script>
+</body>
+</html>
