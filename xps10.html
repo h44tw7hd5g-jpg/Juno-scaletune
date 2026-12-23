@@ -43,7 +43,7 @@ header p{margin:0;color:#b9bec4}
 <span id="status"></span>
 </div>
 </div></header>
-<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button></nav>
+<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
 
 
 <style>
@@ -264,6 +264,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .poly{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle}
 .poly i{font-style:normal}.poly i:first-child{border-bottom:2px solid currentColor;padding-bottom:1px;margin-bottom:1px}
 input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+#sndbtn{flex:0 0 auto!important;min-width:44px}
+#sndpop{position:fixed;top:60px;left:12px;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;gap:8px;max-width:300px}
 /* staff paper */
 #chart{margin:10px 0}
 .page{background:#fff;color:#111;max-width:1000px;margin:0 auto 18px;padding:22px 14px 10px;border-radius:4px;box-shadow:0 2px 14px #0003;position:relative}
@@ -523,6 +525,38 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 </div>
 
 
+<script>
+// ===== unified audio engine + classical piano =====
+window.AUD=(()=>{let ctx=null,bus=null,comp=null,unl=false;const SIL='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+ const get=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){}return ctx};
+ const out=()=>{const c=get();if(!c)return null;if(!comp){comp=c.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;comp.connect(c.destination)}if(!bus){bus=c.createGain();bus.gain.value=1;bus.connect(comp)}return bus};
+ const cut=()=>{if(bus&&ctx){const b=bus;bus=null;try{b.gain.setTargetAtTime(0,ctx.currentTime,.008);setTimeout(()=>{try{b.disconnect()}catch(e){}},120)}catch(e){}}};
+ const unlock=()=>{const c=get();if(!c)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+  if(!unl){unl=true;try{const a=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.src=SIL;a.volume=0.01;a.play().catch(()=>{});window._silent=a}catch(e){}}
+  if(window.PIANO)PIANO.load()};
+ ['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx)ctx.resume().catch(()=>{})});
+ return{ctx:get,out,cut,unlock,get state(){return ctx?ctx.state:'none'}}})();
+window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let mode='piano';try{mode=localStorage.getItem('snd')||'piano'}catch(e){}
+ const NM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],name=m=>NM[m%12]+(Math.floor(m/12)-1);
+ const load=()=>{if(raw||fail)return Promise.resolve();if(loading)return loading;loading=fetch('piano.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{raw=j;let m=48;const step=()=>{if(m>84)return;dec(m++);setTimeout(step,25)};step()}).catch(()=>{fail=true});return loading};
+ const dec=m=>{if(buf[m]||pend[m]||!raw)return;const k=name(m);if(!raw[k])return;const c=AUD.ctx();if(!c)return;try{const b64=raw[k].slice(raw[k].indexOf(',')+1),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  pend[m]=1;c.decodeAudioData(u.buffer,x=>{const d=x.getChannelData(0);let pk=0;for(let i=0;i<d.length;i+=3){const v=d[i]<0?-d[i]:d[i];if(v>pk)pk=v}x._g=Math.min(30,.42/Math.max(.005,pk));buf[m]=x;delete pend[m]},()=>{delete pend[m]})}catch(e){delete pend[m]}};
+ function synth(m,t0,dur,v,cents){const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;const f=440*2**((m-69+cents/100)/12),g=a.createGain(),x=a.createOscillator(),x2=a.createOscillator(),g2=a.createGain(),lp=a.createBiquadFilter();
+  x.type='triangle';x2.type='sine';x.frequency.value=f;x2.frequency.value=f*2;g2.gain.value=.25;lp.type='lowpass';lp.frequency.value=Math.min(9000,f*6);
+  const pk=.22*v,now=a.currentTime+t0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.012);g.gain.exponentialRampToValueAtTime(pk*.35,now+Math.min(1.2,dur*.8)+.02);g.gain.setTargetAtTime(0,now+dur,.09);
+  x.connect(lp);x2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(o);[x,x2].forEach(y=>{y.start(now);y.stop(now+dur+.6)})}
+ function note(m,t0=0,dur=1,v=.7,cents=0){m=Math.round(m);if(!Number.isFinite(m))return;while(m<21)m+=12;while(m>108)m-=12;const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;
+  if(mode==='synth'||!raw){load();return synth(m,t0,dur,v,cents||0)}
+  const b=buf[m];if(!b){dec(m);return synth(m,t0,dur,v,cents||0)}
+  const s=a.createBufferSource(),g=a.createGain(),now=a.currentTime+Math.max(0,t0);s.buffer=b;s.playbackRate.value=Math.pow(2,(cents||0)/1200);
+  const pk=Math.max(.05,Math.min(1,v))*(b._g||10);g.gain.setValueAtTime(pk,now);g.gain.setValueAtTime(pk,now+Math.max(.05,dur));g.gain.setTargetAtTime(0,now+Math.max(.05,dur),.12);
+  s.connect(g);g.connect(o);s.start(now);s.stop(now+Math.max(.05,dur)+.8)}
+ const setMode=x=>{mode=x;try{localStorage.setItem('snd',x)}catch(e){}};
+ return{note,load,setMode,get mode(){return mode},get ready(){return !!raw},get failed(){return fail}}})();
+setTimeout(()=>PIANO.load(),1500);
+</script>
 <script>
 {
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -872,21 +906,14 @@ $('apply').addEventListener('click',applyMaq);
 let timers=[],held=new Set(),ac=null;
 function stopDemo(){timers.forEach(clearTimeout);timers=[];held.forEach(n=>noteOff(n));held.clear();$('demo').disabled=false}
 function noteOn(n,v,dur){
- if($('dsrc').value==='kb'){const ch=+$('bch').value;raw([0x90|ch,n,v],true);held.add(n);timers.push(setTimeout(()=>noteOff(n),dur))}
+ if($('dsrc').value==='kb'&&out){const ch=+$('bch').value;raw([0x90|ch,n,v],true);held.add(n);timers.push(setTimeout(()=>noteOff(n),dur))}
  else webNote(n,v,dur)}
 function noteOff(n){if($('dsrc').value==='kb'){const ch=+$('bch').value;raw([0x80|ch,n,0],true)}}
-function webNote(n,v,dur){
- try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){log('المتصفح ما يقدر يطلع صوت');return}
- const now=ac.currentTime,f=440*2**((n-69+t[n%12]/100)/12),d=dur/1000,g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
- o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;lp.type='lowpass';lp.frequency.value=f*4;lp.Q.value=2;
- lfo.frequency.value=5.5;lg.gain.setValueAtTime(0,now);lg.gain.linearRampToValueAtTime(f*0.006,now+Math.min(.5,d*.6));lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
- const pk=.18*v/127;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.08);g.gain.setTargetAtTime(pk*.75,now+.1,.3);g.gain.setTargetAtTime(0,now+d,.12);
- const g2=ac.createGain();g2.gain.value=.35;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(ac.destination);
- [o,o2,lfo].forEach(x=>{x.start(now);x.stop(now+d+.8)})}
+function webNote(n,v,dur){PIANO.note(n,0,dur/1000,v/127,t[n%12])}
 $('stop').addEventListener('click',stopDemo);
 $('demo').addEventListener('click',()=>{
  stopDemo();applyMaq();
- if($('dsrc').value==='kb'&&!out){log('ما فيه كيبورد متصل. اختار "الصوت من الجهاز" أو اتصل بالكيبورد.');return}
+ if($('dsrc').value==='kb'&&!out){log('ما فيه كيبورد متصل، فبعزف من صوت الجهاز.')}
  const m=list()[cur],du=curDu(),base=60+du,sc=[...m.sc,12],L=m.sc.length,gi=Math.min((m.gd||5)-1,L-1),k=+$('dtempo').value;
  const N8=i=>base+sc[i];
  // phrase: [degreeIndex, beats, velocity]
@@ -1171,16 +1198,13 @@ function parse1(s){
 function parse(s){s=s.trim();if(s==='%'||s==='٪')return{sim:1};const p=s.split('|');if(p.length===2){const u=parse1(p[0]),l=parse1(p[1]);if(!u||!l)return null;l.up={r:u.r,rn:u.rn,q:u.q};return l}return parse1(s)}
 function trans(c,d,fl){if(!c||c.sim)return c;c=clone(c);const f=fl??(/♭/.test(c.rn));c.r=pc(c.r+d);c.rn=nm(c.r,f);if(c.bass!==null){c.bass=pc(c.bass+d);c.bn=nm(c.bass,f)}if(c.up){c.up.r=pc(c.up.r+d);c.up.rn=nm(c.up.r,f)}return c}
 // ===== audio =====
-let AC=null;const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
-function tone(m,t0,dur,v=0.7,cents=0){const a=ac();if(!a)return;const f=440*2**((m-69+cents/100)/12),g=a.createGain(),o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),lp=a.createBiquadFilter();
- o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;lp.type='lowpass';lp.frequency.value=Math.min(9000,f*6);
- const pk=.16*v,now=a.currentTime+t0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.012);g.gain.exponentialRampToValueAtTime(pk*.35,now+Math.min(1.2,dur*.8));g.gain.setTargetAtTime(0,now+dur,.09);
- o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(a.destination);[o,o2].forEach(x=>{x.start(now);x.stop(now+dur+.6)})}
+const ac=()=>AUD.ctx();
+function tone(m,t0,dur,v=0.7,cents=0){PIANO.note(m,t0,dur,v,cents)}
 let kbTimers=[];
 function play(notes,t0,dur,src,cents){ // notes midi array; src 'web'|'kb'
  if(src==='kb'&&window.ST&&ST.out){const ch=ST.ch();kbTimers.push(setTimeout(()=>{notes.forEach(n=>ST.raw([0x90|ch,n,78],true));kbTimers.push(setTimeout(()=>notes.forEach(n=>ST.raw([0x80|ch,n,0],true)),dur*1000*.95))},t0*1000));return}
  notes.forEach((n,i)=>tone(n,t0,dur,i===0&&notes.length>2?.8:.6,cents?cents[i]||0:0))}
-function stopAll(){kbTimers.forEach(clearTimeout);kbTimers=[];if(window.ST&&ST.out){const ch=ST.ch();ST.raw([0xB0|ch,123,0],true)}if(AC){try{AC.close()}catch(e){}AC=null}}
+function stopAll(){kbTimers.forEach(clearTimeout);kbTimers=[];if(window.ST&&ST.out){const ch=ST.ch();ST.raw([0xB0|ch,123,0],true)}AUD.cut()}
 // ===== songs (staff paper) =====
 let songs=[],si=0,selB=[],clip=null,tgt=null,undoS=[];
 try{songs=JSON.parse(localStorage.getItem('songs')||'[]')}catch(e){}
@@ -1616,6 +1640,11 @@ let page='tune';try{page=localStorage.getItem('page')||'tune'}catch(e){}
 function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
+document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
+ p=document.createElement('div');p.id='sndpop';p.innerHTML=`<b>الصوت من الجهاز</b><label class="tg"><input type="radio" name="snd" value="piano" ${PIANO.mode==='piano'?'checked':''}> بيانو كلاسيكي (جراند)</label><label class="tg"><input type="radio" name="snd" value="synth" ${PIANO.mode==='synth'?'checked':''}> صوت بسيط (سنث)</label><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
+ p.addEventListener('change',x=>{if(x.target.name==='snd')PIANO.setMode(x.target.value)});
+ p.querySelector('#sndtest').addEventListener('click',()=>{AUD.unlock();const st=p.querySelector('#sndst');PIANO.load().then(()=>{[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.12,1.6,.7));setTimeout(()=>{st.textContent=`حالة الصوت: ${AUD.state==='running'?'شغّال ✓':AUD.state} · البيانو: ${PIANO.ready?'جاهز ✓':PIANO.failed?'ما نزل (يشتغل السنث)':'ينزل…'}`},300)})})});
+document.addEventListener('click',e=>{const p=document.getElementById('sndpop');if(p&&!p.contains(e.target)&&e.target.id!=='sndbtn')p.remove()});
 window.CH={keySig,KEYS,Q,blank,tones,notesOf,symHtml,symTxt,why,parse,play,tone,stopAll,nm,pc,clone,formula};
 drawPage();
 }
@@ -1941,11 +1970,11 @@ const RHY={w:{click:{n:'كليك عادي',sig:null},rock:{n:'روك 4/4',sig:4,
  a:{maqsum:{n:'مقسوم',sig:4,st:8,p:{D:'x-----x-',T:'-x-x---x'.replace(/./g,(c,i)=>[1,3,6].includes(i)?'x':'-')}},baladi:{n:'بلدي (مقسوم بلدي)',sig:4,st:8,p:{D:'xx--x---',T:'---x--x-'}},saidi:{n:'سعيدي',sig:4,st:8,p:{D:'x--xx---',T:'-x----x-'}},malfuf:{n:'ملفوف',sig:2,st:8,p:{D:'x-------',T:'---x--x-'}}}};
 let mT=null,mStep=0,mNext=0;
 function drumHit(t,kind,acc){const a=C.tone&&(window.AudioContext||window.webkitAudioContext)?mAC():null;if(!a)return;const now=t;
- if(kind==='D'||kind==='b'){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(kind==='D'?110:90,now);o.frequency.exponentialRampToValueAtTime(45,now+.18);g.gain.setValueAtTime(kind==='D'?.9:.8,now);g.gain.exponentialRampToValueAtTime(.001,now+.35);o.connect(g);g.connect(a.destination);o.start(now);o.stop(now+.4);return}
- if(kind==='click'){const o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.001,now+.05);o.connect(g);g.connect(a.destination);o.start(now);o.stop(now+.06);return}
+ if(kind==='D'||kind==='b'){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(kind==='D'?110:90,now);o.frequency.exponentialRampToValueAtTime(45,now+.18);g.gain.setValueAtTime(kind==='D'?.9:.8,now);g.gain.exponentialRampToValueAtTime(.001,now+.35);o.connect(g);g.connect(AUD.out());o.start(now);o.stop(now+.4);return}
+ if(kind==='click'){const o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.001,now+.05);o.connect(g);g.connect(AUD.out());o.start(now);o.stop(now+.06);return}
  const len={T:.09,s:.16,h:.04,hp:.05,r:.12,k:.03}[kind]||.05,buf=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kind==='r'?1.5:3);
- const sN=a.createBufferSource();sN.buffer=buf;const f=a.createBiquadFilter();f.type=kind==='T'?'bandpass':'highpass';f.frequency.value={T:2200,s:1500,h:7000,hp:6000,r:5000,k:3000}[kind]||4000;const g=a.createGain();g.gain.value={T:.9,s:.7,h:.25,hp:.35,r:.3,k:.6}[kind]||.4;sN.connect(f);f.connect(g);g.connect(a.destination);sN.start(now)}
-let MAC=null;const mAC=()=>{try{MAC=MAC||new(window.AudioContext||window.webkitAudioContext)();if(MAC.state==='suspended')MAC.resume()}catch(e){}return MAC};
+ const sN=a.createBufferSource();sN.buffer=buf;const f=a.createBiquadFilter();f.type=kind==='T'?'bandpass':'highpass';f.frequency.value={T:2200,s:1500,h:7000,hp:6000,r:5000,k:3000}[kind]||4000;const g=a.createGain();g.gain.value={T:.9,s:.7,h:.25,hp:.35,r:.3,k:.6}[kind]||.4;sN.connect(f);f.connect(g);g.connect(AUD.out());sN.start(now)}
+const mAC=()=>AUD.ctx();
 function mStart(){mStop();const a=mAC();if(!a)return;mOn=true;mStep=0;mNext=a.currentTime+.08;const S2=secOf(),R=RHY[S2][mPat]||RHY.w.click;
  const steps=R.sig?R.st:mSig*mSub,stepDur=R.sig?(60/mBpm)*R.sig/R.st:(60/mBpm)/mSub;
  mT=setInterval(()=>{while(mNext<a.currentTime+.12){const s=mStep%steps;
@@ -2412,10 +2441,10 @@ function render(ex,res,W0){const W=Math.max(320,Math.min(980,W0||700)),P=!!ex.pi
   })});
  return h+'</svg>'}
 // ---------------- audio / judging ----------------
-let AC=null;const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
-function click(t,acc){const a=ac(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1700:1150;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.06)}
-function wood(t,dur,midi){const a=ac();if(midi){const f=440*2**((midi-69)/12),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.01);g.gain.exponentialRampToValueAtTime(.04,t+Math.max(.08,dur*.9));g.gain.linearRampToValueAtTime(0,t+dur+.02);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.06);return}
- const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='square';o.frequency.value=620;f.type='bandpass';f.frequency.value=900;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.1)}
+let AC=null;const ac=()=>(AC=AUD.ctx());
+function click(t,acc){const a=ac(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1700:1150;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(AUD.out());o.start(t);o.stop(t+.06)}
+function wood(t,dur,midi){const a=ac();if(midi){PIANO.note(midi,t-a.currentTime,dur,.75,0);return;const f=440*2**((midi-69)/12),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.01);g.gain.exponentialRampToValueAtTime(.04,t+Math.max(.08,dur*.9));g.gain.linearRampToValueAtTime(0,t+dur+.02);o.connect(g);g.connect(AUD.out());o.start(t);o.stop(t+dur+.06);return}
+ const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='square';o.frequency.value=620;f.type='bandpass';f.frequency.value=900;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(f);f.connect(g);g.connect(AUD.out());o.start(t);o.stop(t+.1)}
 function timeline(ex,ord){const ids=[];let id=0;ex.M.forEach(b=>{const a=[];b.notes.forEach(c=>c.forEach(n=>{if(!n[1])a.push(id++)}));ids.push(a)});
  const o=[];let T=0;ord.forEach(bi=>{let t=0,k=0;ex.M[bi].notes.forEach(c=>c.forEach(n=>{if(!n[1])o.push({t:T+t,d:n[0],m:n[3]!=null?midiOf(n[3]):null,id:ids[bi][k++],bi});t+=n[0]}));T+=ex.barT});return{o,total:T,nIds:id}}
 // ---------------- state ----------------
@@ -2425,7 +2454,7 @@ const save=()=>{try{localStorage.setItem('rhy2',JSON.stringify({L,EX,p:pitched,l
 const total=LVL.slice(1).reduce((s,x)=>s+x.c,0);
 const gnum=(l,e)=>LVL.slice(1,l).reduce((s,x)=>s+x.c,0)+e;
 const spt=ex=>{const b=bpm||LVL[ex.L].bpm;return ex.beatT===36?60/b/36:60/b/24};
-function stop(){if(run){clearTimeout(run.tm);run=null}if(AC){try{AC.close()}catch(e){}AC=null}const s=$('rhy-st');if(s)s.textContent=''}
+function stop(){if(run){clearTimeout(run.tm);run=null}AUD.cut();const s=$('rhy-st');if(s)s.textContent=''}
 function playIt(user,ex=cur){stop();const a=ac();if(!a)return;const s=spt(ex),ord=road(ex),{o,total:tot}=timeline(ex,ord),beatT=ex.beatT,bar=ex.barT,T0=a.currentTime+.25,st=T0+bar*s;
  for(let t=0;t<bar;t+=beatT)click(T0+t*s,t===0);
  if(clickOn||user)for(let t=0;t<tot;t+=beatT)click(st+t*s,t%bar===0);

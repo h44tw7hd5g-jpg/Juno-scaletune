@@ -1,0 +1,1 @@
+Piano samples: piano.json is the acoustic grand piano from the MusyngKite soundfont, converted by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts), licensed CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
