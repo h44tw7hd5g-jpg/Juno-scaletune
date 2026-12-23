@@ -43,7 +43,7 @@ header p{margin:0;color:#b9bec4}
 <span id="status"></span>
 </div>
 </div></header>
-<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button></nav>
+<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button></nav>
 
 
 <style>
@@ -162,7 +162,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .rib{position:relative;height:110px;border-radius:14px;background:linear-gradient(90deg,#3b1d12,#7a3b1d 50%,#3b1d12);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;direction:ltr}
 .rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#f4d9b066}
 .rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f4d9b0aa}
-.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f4d9b0;box-shadow:0 0 0 6px #f4d9b044;opacity:.35;transition:opacity .15s}
+.rib .ticks{position:absolute;inset:0;pointer-events:none}
+.rib .ticks i{position:absolute;bottom:0;width:1px;background:#f4d9b0;transform:translateX(-.5px)}
+.rib .ticks b{position:absolute;top:6px;transform:translateX(-50%);font-size:12px;color:#f4d9b0aa;font-weight:600}
+#rmode .rib .ticks b{font-size:16px}
+#rlock2.act,#rlock.act{background:#f4d9b0!important;color:#1a0d07!important}
+.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f4d9b0;box-shadow:0 0 0 6px #f4d9b044;opacity:.35;transition:opacity .15s;pointer-events:none}
 .rib.on .rdot{opacity:1}
 #rmode{position:fixed;inset:0;z-index:50;background:#1a0d07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#f4d9b0}
 #rmode .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -180,12 +185,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <span id="rval2">0%</span>
 <span class="small" style="color:#d9b98f">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
 <label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
+<button id="rlock2" style="background:#3b1d12;border-color:#f4d9b0;color:#f4d9b0;font-weight:700">🔓 تثبيت</button>
 </div>
 <div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
 </div>
 <section class="card">
 <h2>ريبون الكمنجة</h2>
-<p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك أو الماوس في أي مكان واسحب يمين ويسار. السحب يبدأ من مكان لمستك، فما يصير قفزة في النغمة. حرّك إصبعك يمين ويسار بسرعة خفيفة وأنت ماسك عشان يطلع فيبراتو مثل الكمنجة.</p>
+<p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك واسحب يمين ويسار، وحرّكه بخفة وإنت ماسك عشان يطلع فيبراتو مثل الكمنجة. الخطوط على الريبون هي النص تونات.</p>
 <button id="rmodeOn" style="background:#7a3b1d;border-color:#7a3b1d;color:#f4d9b0;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
 <div class="row" style="justify-content:space-between">
 <span>السحب الحالي: <span id="rval">0%</span></span>
@@ -194,12 +200,24 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="row">
 <span>مدى السحب:</span>
 <select id="brange" aria-label="مدى السحب">
-<option value="1">نص تون (1)</option><option value="2" selected>تون (2)</option><option value="3">3 نصف تون</option><option value="5">رابعة (5)</option><option value="7">خامسة (7)</option><option value="12">أوكتاف (12)</option>
+<option value="1">نص تون (1)</option><option value="2" selected>تون (2)</option><option value="3">3 نصف تون</option><option value="4">ثالثة كبيرة (4)</option><option value="5">رابعة (5)</option><option value="7">خامسة (7)</option><option value="12">أوكتاف (12)</option><option value="24">أوكتافين (24)</option>
 </select>
 <span>القناة:</span>
 <select id="bch" aria-label="قناة MIDI"></select>
 <button id="setrange">أرسل المدى للكيبورد</button>
 </div>
+<details open style="margin:8px 0"><summary><b>إحساس الريبون</b></summary>
+<div class="row"><label>طريقة اللمس <select id="rsmode"><option value="rel">نسبي: يبدأ من مكان لمستك (بدون قفزة)</option><option value="abs">مطلق: الوسط صفر ومكان إصبعك هو الطبقة</option></select></label></div>
+<div class="row"><label>طول السحب <input type="range" id="rssens" min="0.5" max="2" step="0.1" style="width:140px"> <b id="rssensv"></b></label>
+<label>سرعة الرجوع <input type="range" id="rsret" min="0" max="400" step="10" style="width:140px"> <b id="rsretv"></b></label></div>
+<div class="row"><label>تنعيم <input type="range" id="rssmo" min="0" max="8" step="1" style="width:120px"> <b id="rssmov"></b></label>
+<label>المغناطيس <select id="rssnap"><option value="off">مطفي (حر مثل الكمنجة)</option><option value="s">على النص تونات</option><option value="q">على الأرباع</option></select></label>
+<label>قوته <input type="range" id="rssnaps" min="10" max="100" step="5" style="width:110px"> <b id="rssnapsv"></b></label></div>
+<div class="row"><label class="tg"><input type="checkbox" id="rsvib"> فوق وتحت = فيبراتو (Modulation CC1)</label>
+<label class="tg"><input type="checkbox" id="rshap"> رجّة خفيفة عند كل نص تون (أندرويد)</label>
+<label class="tg"><input type="checkbox" id="rsauto" checked> أرسل المدى تلقائياً لما أفتح الوضع</label>
+<button id="rlock">🔓 تثبيت</button></div>
+</details>
 <p class="small">"أرسل المدى" يغيّر <b>Bend Range</b> للـ Part اللي يستقبل على هالقناة (RPN 0). لازم يكون استقبال الـ Bender شغال في الـ Part.</p>
 </section>
 
@@ -327,7 +345,7 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 .ans button.wrong{background:var(--acc);border-color:var(--acc);color:#fff}
 .score{font-size:15px;color:var(--mute)}
 #staff svg{direction:ltr;width:100%;max-width:420px;display:block;margin:0 auto;background:#fffdf7;border-radius:12px;border:1px solid var(--line)}
-@media print{body{background:#fff}header,#pages,#tools,.noprint,#pg-tune,#pg-tr,#pg-lk,#csub{display:none!important}main{padding:0}.page{box-shadow:none;margin:0;page-break-after:always;max-width:none}}
+@media print{body{background:#fff}header,#pages,#tools,.noprint,#pg-tune,#pg-tr,#pg-lk,#pg-tq,#csub{display:none!important}main{padding:0}.page{box-shadow:none;margin:0;page-break-after:always;max-width:none}}
 </style>
 
 <main id="pg-ch" hidden>
@@ -472,6 +490,13 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 </section>
 </main>
 
+<main id="pg-tq" hidden>
+<section class="card">
+<h2>التقاسيم 🎻</h2>
+<p class="small">100 تقسيمة شرقية (20 مقام × 5 تقاسيم) و 21 ارتجال غربي. كل تقسيمة تمشي على سير المقام: افتتاح حول القرار، تطوير على الغماز، صعود للجواب، تلوين بالجنس الثاني للمقام، وقفلة. الأرباع مضبوطة في صوت الجهاز، ومن الكيبورد التطبيق يغيّر السكيل تيون تلقائياً مع كل تلوين. التقاسيم مولّدة بقواعد المقام، فاسمعها كأمثلة على السير وطلّع منها جملك.</p>
+<div id="tqbody"></div>
+</section>
+</main>
 <div id="sheet" hidden>
 <div class="in">
 <div class="top">
@@ -907,22 +932,51 @@ $('llist').addEventListener('click',e=>{const p=e.target.closest('[data-lp]'),d=
 mUI();
 
 $('bch').innerHTML=Array.from({length:16},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');
-let x0=null,bend=0,raf=0,last=null,pid=null,act=null;
+let x0=null,y0=null,bend=0,last=null,pid=null,act=null,sentT=0,flushT=0,locked=false,lastSemi=null,modv=0,lastMod=-1,retRaf=0,smooth=0;
+let tgtV=0,smoI=0;
+const RS={mode:'rel',sens:1,ret:60,smo:1,snap:'off',snapS:40,vib:false,hap:true};
+try{Object.assign(RS,JSON.parse(localStorage.getItem('ribbon')||'{}'))}catch(e){}
+const saveRS=()=>{try{localStorage.setItem('ribbon',JSON.stringify(RS))}catch(e){}};
 const dots=()=>document.querySelectorAll('.rdot');
-function pb(v){bend=Math.max(-8192,Math.min(8191,Math.round(v)));const pc=sg(Math.round(bend/8192*100))+'%';$('rval').textContent=pc;$('rval2').textContent=pc;
- dots().forEach(d=>d.style.left=(50+bend/8192*48)+'%');try{lcd()}catch(e){}
- if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(bend===last)return;last=bend;const u=bend+8192,ch=+$('bch').value;raw([0xE0|ch,u&127,u>>7],true)})}
+const rng=()=>+$('brange').value;
+function flush(){flushT=0;const ch=+$('bch').value;if(bend!==last){last=bend;const u=bend+8192;raw([0xE0|ch,u&127,u>>7],true)}if(RS.vib&&modv!==lastMod){lastMod=modv;raw([0xB0|ch,1,modv],true)}sentT=performance.now()}
+function sched(){const dt=performance.now()-sentT;if(dt>=4)flush();else if(!flushT)flushT=setTimeout(flush,4-dt)}
+function pb(v,raw2){let b=Math.max(-8192,Math.min(8191,v));
+ if(RS.snap!=='off'&&!raw2){const st=RS.snap==='q'?.5:1,semi=b/8192*rng(),tg=Math.round(semi/st)*st;b=(semi+(tg-semi)*RS.snapS/100)/rng()*8192}
+ bend=Math.max(-8192,Math.min(8191,Math.round(b)));
+ const semi=bend/8192*rng(),pc=(semi>=0?'+':'')+semi.toFixed(2);$('rval').textContent=pc;$('rval2').textContent=pc;
+ if(RS.hap&&navigator.vibrate){const k=Math.round(semi*(RS.snap==='q'?2:1));if(lastSemi!==null&&k!==lastSemi)try{navigator.vibrate(6)}catch(e){}lastSemi=k}
+ const wpx=act?act.clientWidth:1;dots().forEach(d=>{const px=RS.mode==='abs'||x0===null?(50+bend/8192*48)+'%':null;if(px)d.style.left=px});
+ sched()}
+function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.createElement('div');t.className='ticks';rb.prepend(t)}const W=rb.clientWidth,half=W/2*RS.sens,r=rng(),step=RS.snap==='q'?.5:1;let h='';
+ for(let k=-r;k<=r+1e-9;k+=step){const x=zeroX+k/r*half;if(x<0||x>W)continue;const big=Math.abs(k-Math.round(k))<1e-9;h+=`<i style="left:${x}px;height:${k===0?100:big?60:30}%;opacity:${k===0?.9:big?.55:.3}"></i>${big&&k!==0?`<b style="left:${x}px">${k>0?'+':''}${k}</b>`:''}`}
+ t.innerHTML=h}
+function retTo0(){cancelAnimationFrame(retRaf);const s0=bend,t0=performance.now(),T=RS.ret;if(T<=0){pb(0,1);if(RS.vib){modv=0;sched()}return}
+ const step=n=>{const k=Math.min(1,(n-t0)/T),e=1-Math.pow(1-k,3);pb(s0*(1-e),1);if(k<1)retRaf=requestAnimationFrame(step)};retRaf=requestAnimationFrame(step);if(RS.vib){modv=0;sched()}}
 function bindRibbon(rb){
- rb.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;act=rb;rb.setPointerCapture(pid);x0=e.clientX-(bend/8192)*(rb.clientWidth/2);rb.classList.add('on')});
- rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;pb((e.clientX-x0)/(rb.clientWidth/2)*8192)});
- const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;rb.classList.remove('on');
-  if($('spring').checked){const s=bend,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/120);pb(s*(1-k));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}};
+ const pos=e=>{const r=rb.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ rb.addEventListener('pointerdown',e=>{if(pid!==null)return;cancelAnimationFrame(retRaf);pid=e.pointerId;act=rb;rb.setPointerCapture(pid);const[x,y]=pos(e),half=rb.clientWidth/2*RS.sens;
+  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=(x-x0)/half*8192;pb(smooth);ticks(rb,x0)}else{x0=x-(bend/8192)*half;smooth=tgtV=bend;ticks(rb,x0)}
+  y0=y;rb.classList.add('on');moveDot(rb,x,y)});
+ rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const half=rb.clientWidth/2*RS.sens;
+  evs.forEach(ev=>{const[x,y]=pos(ev);tgtV=(x-x0)/half*8192;if(RS.smo<=0){smooth=tgtV;pb(smooth)}else if(!smoI)smoI=setInterval(()=>{const a=1/(1+RS.smo);smooth+=(tgtV-smooth)*a;if(Math.abs(tgtV-smooth)<2){smooth=tgtV;clearInterval(smoI);smoI=0}pb(smooth)},4);
+   if(RS.vib){const dy=Math.abs(y-y0)/(rb.clientHeight/2);modv=Math.max(0,Math.min(127,Math.round(dy*127)))}});
+  const[x,y]=pos(e);moveDot(rb,x,y)});
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;rb.classList.remove('on');if(smoI){clearInterval(smoI);smoI=0;if(locked){smooth=tgtV;pb(smooth)}}
+  if(!locked&&$('spring').checked)retTo0();else if(RS.vib&&!locked){modv=0;sched()}};
  rb.addEventListener('pointerup',up);rb.addEventListener('pointercancel',up);
+ new ResizeObserver(()=>{if(RS.mode==='abs')ticks(rb,rb.clientWidth/2)}).observe(rb);
 }
+function moveDot(rb,x,y){rb.querySelectorAll('.rdot').forEach(d=>{d.style.left=x+'px';d.style.top=y+'px'})}
+function lockSet(v){locked=v;['rlock','rlock2'].forEach(id=>{const b=$(id);if(b){b.classList.toggle('act',locked);b.textContent=locked?'🔒 مثبّت':'🔓 تثبيت'}});if(!locked&&pid===null&&$('spring').checked)retTo0()}
+function rsUI(){const m=$('rsmode');if(!m)return;m.value=RS.mode;$('rssens').value=RS.sens;$('rsret').value=RS.ret;$('rssmo').value=RS.smo;$('rssnap').value=RS.snap;$('rssnaps').value=RS.snapS;$('rsvib').checked=RS.vib;$('rshap').checked=RS.hap;$('rsretv').textContent=RS.ret+' ms';$('rssensv').textContent='×'+RS.sens;$('rssnapsv').textContent=RS.snapS+'%';$('rssmov').textContent=RS.smo?RS.smo:'بدون'}
 bindRibbon($('ribbon2'));
+$('ribbon2').insertAdjacentHTML('afterbegin','');
+function rsBind(){['rsmode','rssens','rsret','rssmo','rssnap','rssnaps','rsvib','rshap'].forEach(id=>$(id).addEventListener('input',e=>{const t=e.target,k={rsmode:'mode',rssens:'sens',rsret:'ret',rssmo:'smo',rssnap:'snap',rssnaps:'snapS',rsvib:'vib',rshap:'hap'}[id];RS[k]=t.type==='checkbox'?t.checked:(['mode','snap'].includes(k)?t.value:+t.value);saveRS();rsUI();ticks($('ribbon2'),$('ribbon2').clientWidth/2)}));['rlock','rlock2'].forEach(id=>$(id).addEventListener('click',()=>lockSet(!locked)))}
+rsBind();rsUI();$('brange').addEventListener('change',()=>{ticks($('ribbon2'),$('ribbon2').clientWidth/2);pb(bend,1)});
 function rmode(on){$('rmode').hidden=!on;document.body.style.overflow=on?'hidden':'';
  try{if(on&&!document.fullscreenElement)$('rmode').requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
- if(on){$('rch2').textContent=+$('bch').value+1;$('rrng2').textContent=$('brange').selectedOptions[0].textContent;$('spring2').checked=$('spring').checked}}
+ if(on){$('rch2').textContent=+$('bch').value+1;$('rrng2').textContent=$('brange').selectedOptions[0].textContent;$('spring2').checked=$('spring').checked;if($('rsauto').checked)$('setrange').click();setTimeout(()=>ticks($('ribbon2'),$('ribbon2').clientWidth/2),60)}}
 $('rmodeOn').addEventListener('click',()=>rmode(true));
 $('rmodeOff').addEventListener('click',()=>rmode(false));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('rmode').hidden)rmode(false)});
@@ -943,7 +997,7 @@ $('connect').addEventListener('click',async()=>{
  if(!navigator.requestMIDIAccess){$('status').textContent='هالمتصفح ما يدعم MIDI. افتحه في Chrome أو Edge.';return}
  try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent='رفض الإذن: لازم توافق على MIDI والـ SysEx'}
 });
-window.SCALES={TR,ARQ,SAQ,EGQ,WEQ,WOQ,get q(){return q}};window.ST={raw:(m,q)=>raw(m,q),get out(){return out},ch:()=>+$('bch').value,log,get acc(){return acc}};
+window.SCALES={TR,ARQ,SAQ,EGQ,WEQ,WOQ,get q(){return q}};window.ST={tune:arr=>{t=arr.map(v=>Math.max(-64,Math.min(63,Math.round(v))));draw();send(true)},raw:(m,q)=>raw(m,q),get out(){return out},ch:()=>+$('bch').value,log,get acc(){return acc}};
 try{const m=localStorage.getItem("model");if(m&&location.pathname.indexOf("xps10")<0)$("model").value=m}catch(e){}
 $("model").dispatchEvent(new Event("change"));draw();
 }
@@ -1559,8 +1613,8 @@ function drawC(){document.querySelectorAll('#csub button').forEach(b=>b.classLis
  if(cTab==='song')drawSongs();if(cTab==='dict'){drawDict();drawDView()}if(cTab==='prog')drawProg();if(cTab==='cof')drawCof()}
 $('csub').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cTab=b.dataset.c;drawC()}};
 let page='tune';try{page=localStorage.getItem('page')||'tune'}catch(e){}
-function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';
- try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw()}
+function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';
+ try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 window.CH={keySig,KEYS,Q,blank,tones,notesOf,symHtml,symTxt,why,parse,play,tone,stopAll,nm,pc,clone,formula};
 drawPage();
@@ -1593,11 +1647,12 @@ let evT=[];
 function stopEv(){evT.forEach(clearTimeout);evT=[];C.stopAll()}
 function playEvents(ev,{bpm=90,src:s='web',cents={},onStep,onEnd}={}){
  stopEv();const beat=60/bpm;let t=0.12;
- const P=(ns,tt,d)=>{const arr=Array.isArray(ns)?ns:[ns];if(s==='kb'&&window.ST&&ST.out)C.play(arr,tt,d,'kb');else arr.forEach(n=>C.tone(n,tt,d,.62,cents[pc(n)]||0))};
- ev.forEach((e,k)=>{evT.push(setTimeout(()=>onStep&&onStep(k),t*1000));
+ let ce=null;const P=(ns,tt,d)=>{const arr=Array.isArray(ns)?ns:[ns];if(s==='kb'&&window.ST&&ST.out)C.play(arr,tt,d,'kb');else arr.forEach(n=>C.tone(n,tt,d,.62,ce!=null?ce:(cents[pc(n)]||0)))};
+ ev.forEach((e,k)=>{ce=e.c!=null?e.c:null;evT.push(setTimeout(()=>onStep&&onStep(k),t*1000));
+  if(e.r){t+=(e.d||.5)*beat;return}
   if(e.g){P(e.n,t,.09);t+=.055;return}
   const d=(e.d||.5)*beat;
-  if(e.tr){const step=Math.max(.045,beat/8);let x=0,q=0;while(x<d-.01){P(e.tr[q%2],t+x,step*1.1);x+=step;q++}}
+  if(e.tr){const step=Math.max(.045,beat/8);let x=0,q=0;const c0=ce;while(x<d-.01){if(e.cc)ce=e.cc[q%2];P(e.tr[q%2],t+x,step*1.1);x+=step;q++}ce=c0;}
   else if(e.gl){const [a,b]=e.gl,dir=b>a?1:-1,ws=[];for(let m=a;dir>0?m<=b:m>=b;m+=dir)if(e.blk?isBlack(m):!isBlack(m))ws.push(m);const st=Math.min(d,.6)/ws.length;ws.forEach((m,i)=>P(m,t+i*st,st*1.6))}
   else if(e.roll){const arr=e.n;arr.forEach((m,i)=>P(m,t+i*.045,d-i*.045))}
   else P(e.n,t,e.st?Math.min(d*.45,.15):d*1.02);
@@ -2455,6 +2510,104 @@ $('ptool').addEventListener('click',e=>{if(!$('ptool').querySelector('[data-rt]'
  if(id==='rhPrev'){if(EX>1)EX--;else if(L>1){L--;EX=LVL[L].c;bpm=null}save();draw()}});
 $('ptool').addEventListener('pointerdown',e=>{if(e.target.id==='rhy-pad'){e.preventDefault();tap(ac().currentTime)}});
 window.RH_draw=draw;window.RH_stop=stop;window.RH_test={gen,road,roadTxt,LVL,FORMS,timeline,total,clen};
+}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=window.TRN,RFL=T.RFL,pc=n=>((n%12)+12)%12;
+// ---- maqamat: base midi of tonic, base cents offset of tonic, 7 degrees (cents from tonic), g = ghammaz index, alt = {name, deg:{index:cents}} ----
+const MQ=[
+ {n:'راست',b:60,bc:0,sc:[0,200,350,500,700,900,1050],g:4,alt:{n:'نهاوند على الصول (سي بيمول كاملة)',d:{6:1000}},txt:'جنس راست على دو، والغماز صول. فوقه جنس راست على صول في الطلوع، ونهاوند على صول في النزول (سي بيمول كاملة).'},
+ {n:'بياتي',b:62,bc:0,sc:[0,150,300,500,700,800,1000],g:3,alt:{n:'راست على الصول (سي نص بيمول)',d:{5:850}},txt:'جنس بياتي على ري (مي نص بيمول)، والغماز صول. فوقه نهاوند أو راست على صول.'},
+ {n:'حجاز',b:62,bc:0,sc:[0,100,400,500,700,800,1000],g:3,alt:{n:'راست على الصول (سي نص بيمول)',d:{5:850}},txt:'جنس حجاز على ري (مي بيمول وفا#)، والغماز صول. فوقه نهاوند أو راست على صول.'},
+ {n:'صبا',b:62,bc:0,sc:[0,150,300,400,700,800,1000],g:2,alt:null,txt:'جنس صبا على ري (مي نص بيمول، فا، صول بيمول)، والغماز فا وعليه جنس حجاز.'},
+ {n:'سيكاه',b:64,bc:-50,sc:[0,150,350,550,700,850,1050],g:2,alt:{n:'حجاز على الصول (لون الهزام)',d:{3:450,4:750}},txt:'القرار مي نص بيمول، والغماز صول وعليه جنس راست.'},
+ {n:'هزام',b:64,bc:-50,sc:[0,150,350,450,750,850,1050],g:2,alt:{n:'راست على الصول (لون السيكاه)',d:{3:550,4:700}},txt:'جنس سيكاه على مي نص بيمول، وفوقه حجاز على صول.'},
+ {n:'نهاوند',b:60,bc:0,sc:[0,200,300,500,700,800,1100],g:4,alt:{n:'كرد على الصول (سي بيمول)',d:{6:1000}},txt:'جنس نهاوند على دو، والغماز صول. فوقه حجاز على صول (سي طبيعي) أو كرد (سي بيمول).'},
+ {n:'كرد',b:62,bc:0,sc:[0,100,300,500,700,800,1000],g:3,alt:null,txt:'جنس كرد على ري (مي بيمول)، والغماز صول وعليه نهاوند.'},
+ {n:'عجم',b:60,bc:0,sc:[0,200,400,500,700,900,1100],g:4,alt:null,txt:'جنس عجم (ماجور) على القرار والغماز.'},
+ {n:'حجازكار',b:60,bc:0,sc:[0,100,400,500,700,800,1100],g:4,alt:null,txt:'حجاز على دو وحجاز على صول: مسافتين كبار.'},
+ {n:'نوأثر',b:60,bc:0,sc:[0,200,300,600,700,800,1100],g:4,alt:null,txt:'جنس نكريز على دو (فا#)، وحجاز على صول.'},
+ {n:'بياتي شوري',b:62,bc:0,sc:[0,150,300,500,600,900,1000],g:3,alt:{n:'نهاوند على الصول (البياتي العادي)',d:{4:700,5:800}},txt:'بياتي على ري، وحجاز على صول (لا بيمول وسي).'},
+ {n:'حسيني',b:62,bc:0,sc:[0,150,300,500,700,850,1000],g:4,alt:{n:'نهاوند على الصول',d:{5:800}},txt:'بياتي على ري وبياتي على لا، والغماز الخامسة (لا).'},
+ {n:'عشاق مصري',b:62,bc:0,sc:[0,200,300,500,700,850,1000],g:4,alt:null,txt:'نهاوند على ري (مي طبيعي)، وبياتي على لا.'},
+ {n:'صبا زمزم',b:62,bc:0,sc:[0,100,300,400,700,800,1000],g:2,alt:null,txt:'صبا بدون أرباع: مي بيمول كاملة.'},
+ {n:'سوزناك',b:60,bc:0,sc:[0,200,350,500,700,800,1100],g:4,alt:{n:'راست على الصول',d:{5:900,6:1050}},txt:'جنس راست على دو، وحجاز على صول (لا بيمول وسي).'},
+ {n:'نكريز',b:60,bc:0,sc:[0,200,300,600,700,900,1000],g:4,alt:null,txt:'جنس نكريز على دو (مي بيمول وفا#)، وفوقه نهاوند على صول.'},
+ {n:'شد عربان',b:55,bc:0,sc:[0,100,400,500,700,800,1100],g:4,alt:null,txt:'حجازكار على صول.'},
+ {n:'سوزدل',b:57,bc:0,sc:[0,100,400,500,700,800,1100],g:4,alt:null,txt:'حجازكار على لا.'},
+ {n:'راحة الأرواح',b:59,bc:-50,sc:[0,150,350,450,750,850,1050],g:2,alt:null,txt:'هزام منقول على سي نص بيمول.'},
+];
+const WQ=[
+ {n:'بلوز',b:60,sc:[0,300,500,600,700,1000],g:4,txt:'سلم البلوز على دو: البلو نوت فا#.'},
+ {n:'دوريان',b:62,sc:[0,200,300,500,700,900,1000],g:4,txt:'دوريان على ري: سي الطبيعية لونه.'},
+ {n:'ميكسوليديان',b:67,sc:[0,200,400,500,700,900,1000],g:4,txt:'ميكسوليديان على صول.'},
+ {n:'مينور هارموني',b:57,sc:[0,200,300,500,700,800,1100],g:4,txt:'مينور هارموني على لا.'},
+ {n:'فريجيان دومينانت (فلامنكو)',b:64,sc:[0,100,400,500,700,800,1000],g:4,txt:'الإسباني على مي.'},
+ {n:'بنتاتونيك ماجور',b:60,sc:[0,200,400,700,900],g:3,txt:'خماسي ماجور على دو.'},
+ {n:'ليديان',b:65,sc:[0,200,400,600,700,900,1100],g:4,txt:'ليديان على فا.'},
+];
+const STY=[['قصير هادي',[['o',2],['g',1],['q']]],['متوسط',[['o',2],['g',2],['q']]],['مع الجواب',[['o',2],['g',2],['j',2],['d',1],['q']]],['مع التلوين',[['o',2],['g',2],['a',2],['g',1],['q']]],['حماسي كامل',[['o',2],['g',2],['j',2],['a',1],['d',1],['q']]]];
+const WSTY=[['هادي',[['o',2],['g',1],['q']]],['تطوير',[['o',2],['g',2],['j',1],['q']]],['ذروة',[['o',1],['g',2],['j',2],['d',1],['q']]]];
+const SN={o:'الافتتاح حول القرار',g:'التطوير على الغماز',j:'الصعود للجواب',a:'التلوين',d:'النزول',q:'القفلة على القرار'};
+const WSN={o:'الموتيف حول القرار',g:'التطوير',j:'الذروة',a:'تلوين',d:'الرجوع',q:'القفلة'};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function degC(m,i,alt){const L=m.sc.length,o=Math.floor(i/L),k=((i%L)+L)%L;let c=m.sc[k];if(alt&&alt.d[k]!=null&&k>=m.g)c=alt.d[k];return o*1200+c}
+function note(m,i,alt){const c=degC(m,i,alt)+(m.bc||0);let mi=m.b+Math.floor(c/100),r=c-Math.floor(c/100)*100;if(r>=50){mi+=1;r-=100}return{n:mi,c:r}}
+function gen(m,k,west){const R=rng((west?7000:0)+MQ.concat(WQ).indexOf(m)*131+k*977+11),L=m.sc.length,sty=(west?WSTY:STY)[k],fast=!west&&k===4||west&&k===2;
+ const u=fast?.22:.32,ev=[],stages=[];let alt=null;
+ const push=(i,d,x={})=>{const nn=note(m,i,alt);ev.push({n:nn.n,c:nn.c,d,f:'',...x})};
+ const orn=(i)=>{const r=R();if(r<.18){const a=note(m,i,alt),b=note(m,i+1,alt);ev.push({tr:[a.n,b.n],d:u*4,f:'',c:a.c,cc:[a.c,b.c]});return true}if(r<.32){[i+1,i,i-1].forEach(j=>push(j,u*.6));return false}if(r<.42){for(let q=0;q<3;q++)push(i,u*.45);return false}return false};
+ const phrase=(lo,hi,target,len)=>{let i=lo+Math.floor(R()*(hi-lo+1));const n=len||5+Math.floor(R()*7);
+  for(let s=0;s<n;s++){const d=[u,u,u*2,u*1.5,u][Math.floor(R()*5)];push(i,d);if(R()<.25)orn(i);
+   const st=R();let step=st<.38?1:st<.76?-1:st<.86?2:st<.94?-2:st<.97?3:0;i=Math.max(lo,Math.min(hi,i+step))}
+  // approach target stepwise
+  let guard=0;while(i!==target&&guard++<12){i+=i<target?1:-1;push(i,u)}
+  if(R()<.5){const a=note(m,target,alt),b=note(m,target+1,alt);ev.push({tr:[a.n,b.n],d:u*3,f:'',c:a.c,cc:[a.c,b.c]})}
+  push(target,1.6+R()*1.6);ev.push({r:1,d:.5+R()*.6})};
+ const g=m.g,top=L;
+ sty[1].forEach(([s,cnt])=>{stages.push({s,at:ev.length});
+  if(s==='a'){alt=m.alt||null}
+  if(s==='g'&&alt&&sty[1].findIndex(x=>x[0]==='a')<stages.length-1)alt=null;
+  for(let c=0;c<(cnt||1);c++){
+   if(s==='o')phrase(-1,Math.min(3,g),c===cnt-1?0:Math.min(2,g),null);
+   if(s==='g')phrase(Math.max(0,g-2),g+2,g,null);
+   if(s==='a')phrase(Math.max(0,g-1),g+3,g,null);
+   if(s==='j')phrase(g,top+2,c===cnt-1?top:g+1,null);
+   if(s==='d')phrase(1,top,g,6);
+   if(s==='q'){alt=null;for(let i=g;i>=1;i--)push(i,i===1?u*2:u*1.2);[1,0,-1].forEach(j=>push(j,u*.7));push(0,3.5)}
+  }});
+ return{ev,stages,sty:sty[0]}}
+const LIST=[];
+MQ.forEach((m,mi)=>STY.forEach((s,k)=>LIST.push({w:0,m,k,mi,name:`تقسيم ${m.n} ${k+1}`,style:s[0]})));
+WQ.forEach((m,mi)=>WSTY.forEach((s,k)=>LIST.push({w:1,m,k,mi,name:`ارتجال ${m.n} ${k+1}`,style:s[0]})));
+let sec=0,fm=-1,act=-1,sp=1;
+const tuneOf=(ev)=>{const t=Array(12).fill(0);ev.forEach(e=>{if(e.n!=null&&e.c)t[pc(e.n)]=e.c;if(e.tr&&e.cc)e.tr.forEach((n,j)=>{if(e.cc[j])t[pc(n)]=e.cc[j]})});return t};
+const nm=e=>{if(e.r)return '…';if(e.tr)return '~'+RFL[pc(e.tr[0])]+(e.c?'𝄳':'');return RFL[pc(e.n)]+(e.c<0?'𝄳':'')};
+function path(it,g){return g.stages.map(s=>`${(it.w?WSN:SN)[s.s]}${s.s==='a'&&it.m.alt?' ('+it.m.alt.n+')':''}`).join(' ← ')}
+function card(i){const it=LIST[i],g=gen(it.m,it.k,it.w),dur=Math.round(g.ev.reduce((a,e)=>a+(e.d||0),0)*60/84);
+ return `<div class="run" id="tq${i}"><div class="row" style="margin:0;justify-content:space-between"><b>${esc(it.name)} <span class="small">· ${esc(it.style)} · حوالي ${dur} ثانية</span></b><span><button data-tp="${i}">▶ اسمع</button></span></div>
+ <p class="small" style="margin:4px 0"><b>السير:</b> ${esc(path(it,g))}</p><div class="small tqst" style="color:var(--acc);font-weight:700;min-height:1.3em"></div><div class="tqkb"></div></div>`}
+function draw(){const L=LIST.map((x,i)=>[x,i]).filter(([x])=>x.w===sec&&(fm<0||x.mi===fm));const ms=sec?WQ:MQ;
+ $('tqbody').innerHTML=`<div class="sub"><button data-ts="0" class="${sec===0?'act':''}">شرقي (${MQ.length*5})</button><button data-ts="1" class="${sec===1?'act':''}">غربي (${WQ.length*3})</button></div>
+ <div class="chips" style="margin:6px 0"><button data-tm="-1" class="${fm<0?'on':''}">الكل</button>${ms.map((m,i)=>`<button data-tm="${i}" class="${fm===i?'on':''}">${m.n}</button>`).join('')}</div>
+ ${fm>=0?`<div class="infobox"><b>${ms[fm].n}:</b> ${esc(ms[fm].txt)}</div>`:''}
+ <div class="row"><span>السرعة</span><select id="tqsp"><option value="0.8">بطيء بإحساس</option><option value="1" selected>طبيعي</option><option value="1.25">أسرع</option></select><select id="tqsrc"><option value="web">الصوت من الجهاز (بالأرباع)</option><option value="kb">من الكيبورد (يغيّر السكيل تيون تلقائي)</option></select><button id="tqstop">■ وقف</button></div>`+
+ L.map(([x,i])=>card(i)).join('')}
+function play(i){T.stopEv();const it=LIST[i],g=gen(it.m,it.k,it.w),el=$('tq'+i),src=$('tqsrc').value;
+ if(src==='kb'&&window.ST){if(!ST.out){el.querySelector('.tqst').textContent='الكيبورد مو متصل: اتصل من صفحة السكيل تيون، أو اختار الصوت من الجهاز.';return}ST.tune(tuneOf(g.ev.slice(0,g.stages.find(s=>s.s==='a')?.at??g.ev.length)))}
+ const lo=Math.min(...g.ev.filter(e=>e.n!=null).map(e=>e.n)),hi=Math.max(...g.ev.filter(e=>e.n!=null).map(e=>e.n));const L0=lo-pc(lo),H0=hi+(11-pc(hi));
+ let stg=-1;
+ T.playEvents(g.ev,{bpm:84*(+$('tqsp').value),src,onStep:k=>{if(k<0){el.querySelector('.tqst').textContent='انتهى ✓';el.querySelector('.tqkb').innerHTML='';return}
+  const si=g.stages.filter(s=>s.at<=k).length-1;if(si!==stg){stg=si;const s=g.stages[si];el.querySelector('.tqst').textContent='الحين: '+(it.w?WSN:SN)[s.s]+(s.s==='a'&&it.m.alt?' – '+it.m.alt.n:'');
+   if(src==='kb'&&window.ST){const nx=g.stages[si+1];ST.tune(tuneOf(g.ev.slice(s.at,nx?nx.at:g.ev.length)))}}
+  const e=g.ev[k];const marks={};if(e&&!e.r){const ns=e.tr?e.tr:[e.n];ns.forEach(n=>marks[n]={c:'u now',l:nm(e)})}el.querySelector('.tqkb').innerHTML=T.kbHTML(L0,H0,marks)}})}
+$('tqbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ts!=null){sec=+d.ts;fm=-1;draw()}if(d.tm!=null){fm=+d.tm;draw()}if(d.tp!=null)play(+d.tp);if(b.id==='tqstop')T.stopEv()});
+window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ};
 }
 
 </script>
