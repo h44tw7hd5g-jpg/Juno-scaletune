@@ -39,7 +39,7 @@ header p{margin:0;color:#b9bec4}
 <div id="conn">
 <button id="connect">اتصل بالكيبورد</button>
 <select id="out" aria-label="منفذ MIDI"><option>— ما فيه اتصال —</option></select>
-<select id="model" aria-label="الجهاز"><option value="xps">XPS-10</option><option value="juno">JUNO-DS</option></select>
+<select id="model" aria-label="الجهاز"><option value="xps">XPS-10</option><option value="juno">JUNO-DS</option><option value="other">أورج ثاني</option></select>
 <span id="status"></span>
 </div>
 </div></header>
@@ -215,11 +215,22 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <button id="reset">رجّع الكل 0</button>
 </div>
 <div class="row">
-<span>الطريقة:</span>
+<span>نوع الأورج:</span>
 <select id="method">
-<option value="mts">Universal – Scale/Octave Tuning (الجهازين)</option>
-<option value="gs">Roland GS – Part 1 (40 11 40)</option>
+<option value="all">تلقائي: كل الطرق مع بعض (لو ما تعرف)</option>
+<option value="roland">رولاند (JUNO، XPS، BK، E-A7، FA، Fantom…)</option>
+<option value="yamaha">ياماها (PSR-SX، PSR-S، Genos، Tyros…)</option>
+<option value="mts">أي جهاز يدعم MIDI Tuning Standard</option>
+<option value="gs">رولاند GS بس (Part 1)</option>
+<option value="learn">كورج Pa، كيترون، كاسيو وغيرها: التقاط من الأورج</option>
 </select>
+</div>
+<div class="row" id="xgrow"><span>أجزاء ياماها:</span><select id="xgpart"><option value="all">كل الـ 16 جزء</option></select></div>
+<p class="small" id="mhelp"></p>
+<div id="learn" hidden>
+<div class="row"><button id="lstart" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">● ابدأ الالتقاط</button><button id="lstop" disabled>■ وقف</button><span id="lcount" class="small"></span></div>
+<div class="row"><input class="tx" id="lname" placeholder="اسم البريست (مثلاً: راست على كورج)" style="flex:1 1 200px"><button id="lsave" disabled>حفظ</button></div>
+<div id="llist"></div>
 </div>
 <p class="small">الرسائل اللي تنرسل (للتأكد):</p>
 <div id="log"></div>
@@ -797,20 +808,27 @@ function drawMaq(){
  <div class="src">${SRCS[tab]}</div>`;
 }
 function lcd(){}
-function theme(){const x=$('model').value;document.documentElement.dataset.model=x;$('mname').innerHTML=x==='xps'?'<span class="w">XPS</span><span class="r">-10</span>':'<span class="ln">JUNO-DS</span>'}
+function theme(){const x=$('model').value;document.documentElement.dataset.model=x==='other'?'juno':x;$('mname').innerHTML=x==='xps'?'<span class="w">XPS</span><span class="r">-10</span>':x==='other'?'':'<span class="ln">JUNO-DS</span>';try{localStorage.setItem('model',x)}catch(e){}}
 function draw(){drawKb();drawSel();drawMaq();drawMine();save();lcd()}
 
 const hex=a=>a.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
 const v7=c=>Math.max(0,Math.min(127,c+64));
+function mGS(d){const body=[0x40,0x11,0x40,...d];const cs=(128-body.reduce((a,b)=>a+b,0)%128)%128;return[0xF0,0x41,0x10,0x42,0x12,...body,cs,0xF7]}
+function mMTS(d){return[0xF0,0x7E,0x7F,0x08,0x08,0x03,0x7F,0x7F,...d,0xF7]}
+function mXG(d){const parts=$('xgpart').value==='all'?[...Array(16).keys()]:[+$('xgpart').value],o=[];parts.forEach(p=>d.forEach((v,i)=>o.push([0xF0,0x43,0x10,0x4C,0x08,p,0x41+i,v,0xF7])));return o}
 function build(){
- const d=t.map(v7);
- if($('method').value==='gs'){const body=[0x40,0x11,0x40,...d];const cs=(128-body.reduce((a,b)=>a+b,0)%128)%128;return[0xF0,0x41,0x10,0x42,0x12,...body,cs,0xF7]}
- return[0xF0,0x7E,0x7F,0x08,0x08,0x03,0x7F,0x7F,...d,0xF7];
+ const d=t.map(v7),m=$('method').value,xps=$('model').value==='xps';
+ if(m==='gs')return[mGS(d)];
+ if(m==='mts')return[mMTS(d)];
+ if(m==='roland')return xps?[mMTS(d)]:[mMTS(d),mGS(d)];
+ if(m==='yamaha')return[...mXG(d),mMTS(d)];
+ if(m==='learn')return[];
+ return[mMTS(d),...(xps?[]:[mGS(d)]),...mXG(d)];
 }
 function log(s){const l=$('log');l.textContent=(new Date().toLocaleTimeString()+'  '+s+'\n'+l.textContent).slice(0,4000)}
 function raw(m,quiet){if(!out){if(!quiet)log('(ما فيه اتصال) '+hex(m));return}try{out.send(m);if(!quiet)log(hex(m))}catch(e){log('خطأ: '+e.message)}}
 let tm;
-function send(force){if(!force&&!$('live').checked)return;clearTimeout(tm);tm=setTimeout(()=>raw(build()),60)}
+function send(force){if(!force&&!$('live').checked)return;clearTimeout(tm);tm=setTimeout(()=>{const ms=build();if(!ms.length){log('نوع "التقاط": الأرباع تنرسل من البريستات الملتقطة تحت');return}ms.forEach((m,i)=>raw(m,i>0&&ms.length>3));if(ms.length>3)log(`(+${ms.length-1} رسالة ثانية)`)},60)}
 function setT(v){if(!sel.length)return;sel.forEach(n=>t[n]=v);draw();send()}
 function applyMaq(){const m=list()[cur],r=curRoot();t=arr(m,r);const k=Object.keys(m.rel).map(x=>(r+ +x)%12).sort((a,b)=>a-b);sel=k.length?k:[curDu()];draw();send()}
 
@@ -864,8 +882,29 @@ $('mine').addEventListener('click',e=>{const u=e.target.closest('[data-m]'),d=e.
  if(d){const i=+d.dataset.d;if(d.dataset.sure){mine.splice(i,1);draw()}else{d.dataset.sure=1;d.textContent='متأكد؟';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕'}},3000)}}});
 $('send').addEventListener('click',()=>send(true));
 $('reset').addEventListener('click',()=>{t=t.map(()=>0);draw();send()});
-$('method').addEventListener('change',()=>send());
-$('model').addEventListener('change',()=>{theme();if($('model').value==='xps'&&$('method').value==='gs')$('method').value='mts';$('method').querySelector('[value=gs]').disabled=$('model').value==='xps'});
+const MH={all:'يرسل المعيار العالمي (MTS) + صيغة رولاند (GS) + صيغة ياماها (XG) مع بعض. كل أورج ياخذ اللي يفهمه ويتجاهل الباقي.',
+ roland:'المعيار العالمي + صيغة رولاند GS (للـ XPS-10 المعيار العالمي بس).',
+ yamaha:'صيغة ياماها XG (Scale Tuning لكل جزء، ±64 سنت) + المعيار العالمي. لو صوت اليد اليمين ما تغيّر، تأكد إن الأورج يستقبل MIDI على أجزاء الكيبورد، أو استخدم الالتقاط.',
+ mts:'رسالة Scale/Octave Tuning من مواصفات MIDI الرسمية.',gs:'صيغة رولاند GS على Part 1 بس.',
+ learn:'كورج Pa تستخدم صيغة خاصة ما نشرتها، وبعض الشركات كذلك. الحل: شغّل الالتقاط، وغيّر السكيل أو الربع تون من الأورج نفسه، والتطبيق يسجّل اللي يرسله الأورج ويحفظه بريست. بعدين تضغط البريست ويرسله للأورج. لازم الأورج يرسل إعدادات السكيل على MIDI OUT (كورج Pa4X وما بعده تسوي كذا حسب كورج)، وفلتر الـ SysEx يكون مطفي.'};
+function mUI(){const m=$('method').value;$('mhelp').textContent=MH[m]||'';$('xgrow').hidden=!(m==='yamaha'||m==='all');$('learn').hidden=m!=='learn';try{localStorage.setItem('method',m)}catch(e){}drawLearned()}
+$('xgpart').innerHTML='<option value="all">كل الـ 16 جزء</option>'+Array.from({length:16},(_,i)=>`<option value="${i}">جزء ${i+1}</option>`).join('');
+try{const m=localStorage.getItem('method');if(m&&$('method').querySelector(`[value="${m}"]`))$('method').value=m;else $('method').value='roland'}catch(e){}
+$('method').addEventListener('change',()=>{mUI();send()});
+$('xgpart').addEventListener('change',()=>send());
+$('model').addEventListener('change',()=>{theme();if($('model').value==='xps'&&$('method').value==='gs')$('method').value='roland';$('method').querySelector('[value=gs]').disabled=$('model').value==='xps';mUI()});
+// ---- MIDI learn (capture from keyboard) ----
+let learned=[];try{learned=JSON.parse(localStorage.getItem('learned')||'[]')}catch(e){}
+let cap=null;
+function capH(e){if(!cap)return;const d=[...e.data];const st=d[0];if(st===0xF0){cap.push(d)}else if((st&0xF0)===0xB0&&[98,99,100,101,6,38].includes(d[1])){cap.push(d)}else return;$('lcount').textContent=`التقطت ${cap.length} رسالة`;$('lsave').disabled=false}
+function capBind(on){if(!acc)return;acc.inputs.forEach(i=>{i.removeEventListener('midimessage',capH);if(on)i.addEventListener('midimessage',capH)})}
+function drawLearned(){const L=$('llist');if(!L)return;L.innerHTML=learned.length?learned.map((p,i)=>`<div class="row" style="margin:4px 0"><button data-lp="${i}" style="flex:1;text-align:start">▶ ${esc(p.n)} <span class="small">(${p.m.length} رسالة)</span></button><button data-ld="${i}">✕</button></div>`).join(''):'<p class="small">ما فيه بريستات ملتقطة لين الحين.</p>'}
+$('lstart').addEventListener('click',()=>{if(!acc){$('lcount').textContent='اضغط "اتصل بالكيبورد" فوق أول';return}if(![...acc.inputs.values()].length){$('lcount').textContent='ما فيه مدخل MIDI من الأورج';return}cap=[];capBind(true);$('lstart').disabled=true;$('lstop').disabled=false;$('lsave').disabled=true;$('lcount').textContent='جاهز… غيّر السكيل من الأورج الحين'});
+$('lstop').addEventListener('click',()=>{capBind(false);$('lstart').disabled=false;$('lstop').disabled=true;if(cap&&!cap.length)$('lcount').textContent='ما وصل شي. تأكد إن الأورج يرسل SysEx وإن الفلتر مطفي.'});
+$('lsave').addEventListener('click',()=>{if(!cap||!cap.length)return;capBind(false);learned.push({n:$('lname').value.trim()||('بريست '+(learned.length+1)),m:cap});cap=null;try{localStorage.setItem('learned',JSON.stringify(learned))}catch(e){}$('lname').value='';$('lstart').disabled=false;$('lstop').disabled=true;$('lsave').disabled=true;$('lcount').textContent='انحفظ ✓';drawLearned()});
+$('llist').addEventListener('click',e=>{const p=e.target.closest('[data-lp]'),d=e.target.closest('[data-ld]');if(p){const P=learned[+p.dataset.lp];P.m.forEach((m,i)=>setTimeout(()=>raw(m,i>0),i*15));log(`أرسلت "${P.n}"`)}
+ if(d){const i=+d.dataset.ld;if(d.dataset.sure){learned.splice(i,1);try{localStorage.setItem('learned',JSON.stringify(learned))}catch(x){}drawLearned()}else{d.dataset.sure=1;d.textContent='متأكد؟';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕'}},3000)}}});
+mUI();
 
 $('bch').innerHTML=Array.from({length:16},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');
 let x0=null,bend=0,raf=0,last=null,pid=null,act=null;
@@ -895,7 +934,7 @@ $('setrange').addEventListener('click',()=>{const ch=+$('bch').value,r=+$('brang
 function fill(){
  const o=$('out');const outs=[...acc.outputs.values()];
  o.innerHTML=outs.length?outs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''):'<option>— ما فيه منافذ —</option>';
- const pick=outs.find(p=>/juno|xps|roland/i.test(p.name))||outs[0];
+ const pick=outs.find(p=>/juno|xps|roland|yamaha|genos|psr|tyros|korg|casio|ketron|kurzweil|digital keyboard/i.test(p.name))||outs[0];
  if(pick){o.value=pick.id;out=pick;$('status').textContent='متصل: '+pick.name}else{out=null;$('status').textContent='ما لقيت كيبورد موصل'}
  lcd();
 }
@@ -905,6 +944,7 @@ $('connect').addEventListener('click',async()=>{
  try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent='رفض الإذن: لازم توافق على MIDI والـ SysEx'}
 });
 window.SCALES={TR,ARQ,SAQ,EGQ,WEQ,WOQ,get q(){return q}};window.ST={raw:(m,q)=>raw(m,q),get out(){return out},ch:()=>+$('bch').value,log,get acc(){return acc}};
+try{const m=localStorage.getItem("model");if(m&&location.pathname.indexOf("xps10")<0)$("model").value=m}catch(e){}
 $("model").dispatchEvent(new Event("change"));draw();
 }
 </script>
