@@ -996,7 +996,7 @@ function pb(v,raw2){let b=Math.max(-8192,Math.min(8191,v));
  bend=Math.max(-8192,Math.min(8191,Math.round(b)));
  const semi=bend/8192*rng(),pc=(semi>=0?'+':'')+semi.toFixed(2);$('rval').textContent=pc;$('rval2').textContent=pc;
  if(RS.hap&&navigator.vibrate){const k=Math.round(semi*(RS.snap==='q'?2:1));if(lastSemi!==null&&k!==lastSemi)try{navigator.vibrate(6)}catch(e){}lastSemi=k}
- const wpx=act?act.clientWidth:1;dots().forEach(d=>{const px=RS.mode==='abs'||x0===null?(50+bend/8192*48)+'%':null;if(px)d.style.left=px});
+ if(x0===null)document.querySelectorAll('.rib').forEach(rb=>{const W=rb.clientWidth;if(!W)return;const x=W/2+Math.max(-1,Math.min(1,uOf(bend)))*HALF(rb);rb.querySelectorAll('.rdot').forEach(d=>d.style.left=x+'px')});// وإصبعك على الريبون: الدايرة مع إصبعك بس
  sched()}
 function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.createElement('div');t.className='ticks';rb.prepend(t)}const W=rb.clientWidth,half=HALF(rb),step=RS.snap==='q'?.5:1;let h='';
  for(let k=-DNr();k<=UPr()+1e-9;k+=step){const x=zeroX+(k>=0?k/UPr():k/DNr())*half;if(x<0||x>W)continue;const big=Math.abs(k-Math.round(k))<1e-9;h+=`<i style="left:${x}px;height:${k===0?100:big?60:30}%;opacity:${k===0?.9:big?.55:.3}"></i>${big&&k!==0?`<b style="left:${x}px">${k>0?'+':''}${k}</b>`:''}`}
@@ -1005,11 +1005,11 @@ function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.crea
 function retTo0(){cancelAnimationFrame(retRaf);const s0=bend,t0=performance.now(),T=RS.ret;if(T<=0){pb(0,1);if(RS.vib){modv=0;sched()}return}
  const step=n=>{const k=Math.min(1,(n-t0)/T),e=1-Math.pow(1-k,3);pb(s0*(1-e),1);if(k<1)retRaf=requestAnimationFrame(step)};retRaf=requestAnimationFrame(step);if(RS.vib){modv=0;sched()}}
 // اهتزاز خفيف: أندرويد عن طريق vibrate، والآيفون/الآيباد عن طريق زر switch المخفي (يشتغل في بعض نسخ iOS بس)
-const HAP=(()=>{let lb=null;return()=>{try{if(navigator.vibrate){navigator.vibrate(18);return}if(!lb){const i=document.createElement('input');i.type='checkbox';i.id='hapsw';i.setAttribute('switch','');i.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';lb=document.createElement('label');lb.htmlFor='hapsw';lb.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';document.body.append(i,lb)}lb.click()}catch(e){}}})();
+const HAP=(()=>{let lb=null,lt=0;return()=>{const n=performance.now();if(n-lt<300)return;lt=n;try{if(navigator.vibrate){navigator.vibrate(18);return}if(!lb){lb=document.createElement('label');lb.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.tabIndex=-1;i.setAttribute('switch','');lb.append(i);document.body.append(lb)}lb.click()}catch(e){}}})();
 function bindRibbon(rb){
  const posXY=(cx,cy)=>{const r=rb.getBoundingClientRect();return[cx-r.left,cy-r.top]};
  let atEdge=false;
- const edgeChk=u=>{const e=u>=.999||u<=-.999;if(e!==atEdge){atEdge=e;rb.classList.toggle('edge',e);if(e&&RS.hap!==false)HAP()}};
+ const edgeChk=u=>{const a=Math.abs(u),e=atEdge?a>=.97:a>=.999;if(e!==atEdge){atEdge=e;rb.classList.toggle('edge',e);if(e&&RS.hap!==false)HAP()}};
  const start=(cx,cy)=>{cancelAnimationFrame(retRaf);act=rb;const[x,y]=posXY(cx,cy),half=HALF(rb);
   if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=bendOf((x-x0)/half);pb(smooth)}else{x0=x-uOf(bend)*half;smooth=tgtV=bend}
   y0=y;rb.classList.add('on');moveDot(rb,x,y);edgeChk((x-x0)/half)};
@@ -2771,7 +2771,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v13 · 26 ديسمبر';
+window.APPV='v14 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
