@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Badr Scale Pro">
 <meta name="application-name" content="Badr Scale Pro">
 <meta name="theme-color" content="#16181b">
-<style>#fab{position:fixed;z-index:40;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;border:2px solid #fff3;background:var(--hd);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transition:left .18s,top .18s}#fab.drag{transition:none;opacity:.85}#fab i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e3342a;border:2px solid var(--hd)}#fab.on i{background:#2bd46b}#fabtip{position:fixed;z-index:41;background:#000c;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;max-width:70vw;pointer-events:none}</style>
+<style>#fab{position:fixed;z-index:40;-webkit-touch-callout:none;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;border:2px solid #fff3;background:var(--hd);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transition:left .18s,top .18s}#fab.drag{transition:none;opacity:.85}#fab i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e3342a;border:2px solid var(--hd)}#fab.on i{background:#2bd46b}#fabmenu{position:fixed;z-index:42;display:flex;flex-direction:column;gap:8px}#fabmenu button{min-height:46px;border-radius:23px;background:var(--hd);color:#fff;border:1px solid var(--hd3);box-shadow:0 4px 14px rgba(0,0,0,.35);font-weight:700;white-space:nowrap;padding:0 16px}#fabmenu button.mono{background:#4fc3ff;color:#03050a}#fabtip{position:fixed;z-index:41;background:#000c;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;max-width:70vw;pointer-events:none}</style>
 <meta name="claude:search" content="أداة لضبط السكيل تيون (ربع التون) في كيبورد رولاند JUNO-DS و XPS-10 عبر MIDI، فيها بريستات جاهزة للمقامات التركية والعربية مع نصائح العزف، وبريستات خاصة، وريبون لسحب النغمة مثل الكمنجة. شكلها لوحة تحكم بمفاتيح بيانو لأوكتاف واحد.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121417);--panel:light-dark(#ffffff,#1c2025);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5d636b,#9aa2ab);--acc:#e0242c;--acc2:light-dark(#0f6b5c,#3fc7ae);--line:light-dark(#ddd8cc,#2c3138);--soft:light-dark(#f1eee6,#15181c);--on:#fff}
@@ -1302,7 +1302,7 @@ function rsUI(){const m=$('rsmode');if(!m)return;m.value=RS.mode;$('rssens').val
 bindRibbon($('ribbon2'));
 $('ribbon2').insertAdjacentHTML('afterbegin','');
 function rsBind(){['rsmode','rssens','rsret','rssmo','rssnap','rssnaps','rsvib','rshap'].forEach(id=>$(id).addEventListener('input',e=>{const t=e.target,k={rsmode:'mode',rssens:'sens',rsret:'ret',rssmo:'smo',rssnap:'snap',rssnaps:'snapS',rsvib:'vib',rshap:'hap'}[id];RS[k]=t.type==='checkbox'?t.checked:(['mode','snap'].includes(k)?t.value:+t.value);saveRS();rsUI();ticks($('ribbon2'),$('ribbon2').clientWidth/2)}));['rlock','rlock2'].forEach(id=>$(id).addEventListener('click',()=>lockSet(!locked)))}
-rsBind();rsUI();drawPresets();
+rsBind();rsUI();drawPresets();window.RS_get=()=>RS;
 (()=>{const chn=()=>+$('bch').value,ui=()=>{document.querySelectorAll('[data-mp]').forEach(b=>{b.textContent=RS.mono?'MONO':'POLY';b.classList.toggle('mono',!!RS.mono)});$('porta').checked=!!RS.porta;$('portat').value=RS.portaT??40;$('portatv').textContent=RS.portaT??40};
  const sendMP=()=>{const c=0xB0|chn();raw(RS.mono?[c,126,1]:[c,127,0]);log(RS.mono?'MONO (نوتة وحدة)':'POLY (عادي)')};
  document.addEventListener('click',e=>{if(!e.target.closest('[data-mp]'))return;RS.mono=!RS.mono;saveRS();ui();sendMP()});
@@ -3038,7 +3038,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v23 · 26 ديسمبر';
+window.APPV='v24 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
@@ -3054,18 +3054,29 @@ let _chk=0;async function checkNew(){if(location.protocol!=='https:'||Date.now()
 setTimeout(checkNew,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});addEventListener('pageshow',e=>{if(e.persisted){_chk=0;checkNew()}});
 document.addEventListener('click',e=>{if(e.target.closest('.forceupd'))forceUpdate()});
 // زر الاتصال العائم: تضغطه يتصل، وتسحبه وين ما تبي (ينحفظ مكانه)
-addEventListener('load',()=>{const f=document.createElement('button');f.id='fab';f.setAttribute('aria-label','اتصل بالكيبورد');f.title='اتصل بالكيبورد';f.innerHTML='🎹<i></i>';document.body.append(f);
+addEventListener('load',()=>{const f=document.createElement('button');f.id='fab';f.setAttribute('aria-label','اتصل بالكيبورد');f.title='اضغط: اتصل بالكيبورد · اضغط مطوّل: اختصارات · اسحب: غيّر مكانه';f.innerHTML='🎹<i></i>';document.body.append(f);
  const tip=document.createElement('div');tip.id='fabtip';tip.hidden=true;document.body.append(tip);
  let pos={x:1,y:.72};try{pos=JSON.parse(localStorage.getItem('fabpos'))||pos}catch(e){}
  const place=()=>{const W=innerWidth,H=innerHeight,s=58,m=10;f.style.left=(m+pos.x*(W-s-2*m))+'px';f.style.top=Math.max(m,Math.min(H-s-m,pos.y*H))+'px'};place();addEventListener('resize',place);
  const say=(t)=>{tip.textContent=t;tip.hidden=false;const r=f.getBoundingClientRect();tip.style.top=Math.max(8,r.top-44)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+29-tip.offsetWidth/2))+'px';clearTimeout(say.t);say.t=setTimeout(()=>tip.hidden=true,2600)};
- let d=null;f.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,l:f.offsetLeft,t:f.offsetTop,mv:false};f.setPointerCapture(e.pointerId)});
- f.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.mv&&Math.hypot(dx,dy)<8)return;d.mv=true;f.classList.add('drag');f.style.left=(d.l+dx)+'px';f.style.top=(d.t+dy)+'px'});
- f.addEventListener('pointerup',e=>{if(!d)return;const moved=d.mv;d=null;f.classList.remove('drag');
+ const menu=document.createElement('div');menu.id='fabmenu';menu.hidden=true;document.body.append(menu);
+ const closeM=()=>{menu.hidden=true};
+ const openM=()=>{const mono=window.RS_get?RS_get().mono:false;menu.innerHTML=`<button data-fa="reset">رجّع الكل 0</button><button data-fa="mp" class="${mono?'mono':''}">${mono?'MONO → POLY':'POLY → MONO'}</button><button data-fa="rib">⛶ شاشة الريبون</button><button data-fa="conn">🎹 اتصل بالكيبورد</button>`;menu.hidden=false;
+  const r=f.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let left=r.left<innerWidth/2?r.right+10:r.left-mw-10;left=Math.max(8,Math.min(innerWidth-mw-8,left));let top=Math.max(8,Math.min(innerHeight-mh-8,r.top+29-mh/2));menu.style.left=left+'px';menu.style.top=top+'px'};
+ menu.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b)return;const a=b.dataset.fa;closeM();
+  if(a==='reset'){document.getElementById('reset').click();say('رجّعت كل النوتات 0 وأرسلتها')}
+  if(a==='mp'){const x=document.querySelector('.card [data-mp]');if(x){x.click();say(x.textContent==='MONO'?'MONO: نوتة وحدة':'POLY: عادي')}}
+  if(a==='rib'){document.getElementById('rmodeOn').click()}
+  if(a==='conn'){say('جاري الاتصال…');document.getElementById('connect').click();setTimeout(()=>say(window.ST&&ST.out?'متصل ✓':(document.getElementById('status').textContent||'ما لقيت كيبورد')),1500)}});
+ document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#fabmenu,#fab'))closeM()},true);
+ let d=null,lpT=0,lp=false;f.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,l:f.offsetLeft,t:f.offsetTop,mv:false};lp=false;f.setPointerCapture(e.pointerId);clearTimeout(lpT);lpT=setTimeout(()=>{if(d&&!d.mv){lp=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}openM()}},480)});
+ f.addEventListener('contextmenu',e=>e.preventDefault());
+ f.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.mv&&Math.hypot(dx,dy)<8)return;d.mv=true;clearTimeout(lpT);closeM();f.classList.add('drag');f.style.left=(d.l+dx)+'px';f.style.top=(d.t+dy)+'px'});
+ f.addEventListener('pointerup',e=>{clearTimeout(lpT);if(!d)return;const moved=d.mv;d=null;f.classList.remove('drag');if(lp){lp=false;return}if(!menu.hidden){closeM();return}
   if(moved){const W=innerWidth,H=innerHeight,cx=f.offsetLeft+29;pos={x:cx<W/2?0:1,y:Math.max(0,Math.min(1,f.offsetTop/H))};try{localStorage.setItem('fabpos',JSON.stringify(pos))}catch(_){}place();return}
   if(window.ST&&ST.out){say('متصل ✓ '+(document.getElementById('out').selectedOptions[0]||{}).textContent);return}
   say('جاري الاتصال…');document.getElementById('connect').click();setTimeout(()=>say(window.ST&&ST.out?'متصل ✓ '+(document.getElementById('out').selectedOptions[0]||{}).textContent:(document.getElementById('status').textContent||'ما لقيت كيبورد. تأكد من الكيبل وإن الأورج شغّال.')),1500)});
- f.addEventListener('pointercancel',()=>{d=null;f.classList.remove('drag');place()});
+  f.addEventListener('pointercancel',()=>{clearTimeout(lpT);d=null;f.classList.remove('drag');place()});
  setInterval(()=>f.classList.toggle('on',!!(window.ST&&ST.out)),700)});
 </script>
 </body>
