@@ -29,6 +29,11 @@ bdi.n{direction:ltr;unicode-bidi:isolate}
 :root[data-skin=emerald]{--acc:#14a874;--acc2:light-dark(#0b7a55,#3fd9a4);--hd:#06201a;--hd2:#0d3329;--hd3:#1d5a48;--hdbg:linear-gradient(135deg,#06201a,#0c3d2f 70%,#d4a53722)}
 :root[data-skin=synth]{--acc:#ff3d8b;--acc2:light-dark(#c2185b,#00e5ff);--hd:#1a0b2e;--hd2:#2c1248;--hd3:#5a2a80;--hdbg:repeating-linear-gradient(0deg,rgba(0,229,255,.22) 0 1px,transparent 1px 14px) bottom/100% 45% no-repeat,linear-gradient(180deg,#1a0b2e 0%,#3a0f4f 62%,#ff3d8b55 100%)}
 :root[data-skin=gold]{--acc:#b8901c;--acc2:light-dark(#8a6a10,#e0b84a);--hd:#14120e;--hd2:#221e16;--hd3:#4a3f26}
+.mi-regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.mi-regions button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px;padding:8px 10px;font-weight:700;font-size:13px}.mi-regions button span{font-size:24px}.mi-regions button.act{background:var(--acc);border-color:var(--acc);color:#fff}
+.mi-countries{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.mi-countries button{border-radius:20px;min-height:38px;font-weight:700}.mi-countries button.act{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.mi-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.mi-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.mi-img{position:relative;line-height:0}.mi-img svg{width:100%;height:auto;display:block}.mi-ill{position:absolute;bottom:6px;left:8px;background:#0009;color:#fff;font-size:10px;padding:2px 7px;border-radius:8px;line-height:1.6}
+.mi-body{padding:12px 14px 14px}.mi-body h3{margin:6px 0 6px;font-size:17px}.mi-body p{margin:0 0 8px;line-height:1.75}.mi-tag{display:inline-block;color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:10px}.mi-src{font-size:11.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px;margin-top:4px}.mi-ins .ist{width:80px}.mi-ins .ist svg{width:58px;height:58px}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .themes button{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 8px;min-height:72px;padding:10px 12px;text-align:start}
 .themes button em{grid-column:1/-1;height:26px;border-radius:8px;border:1px solid var(--line)}.themes button i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
@@ -61,7 +66,7 @@ header p{margin:0;color:#b9bec4}
 <span id="status"></span>
 </div>
 </div></header>
-<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button data-p="set" title="الإعدادات">⚙️ الإعدادات</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
+<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button data-p="info">📚 معلومات موسيقية</button><button data-p="set" title="الإعدادات">⚙️ الإعدادات</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
 
 
 <style>
@@ -143,7 +148,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .notes span.m{border-color:var(--acc);color:var(--acc)}
 .src{font-size:13px;color:var(--mute);margin-top:10px}
 #demo{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-.insts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.ist{margin:0;width:92px;background:#fff;border:2px solid #fff;border-radius:16px;padding:6px 4px 4px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.14);transform:rotate(-2deg)}.ist:nth-child(2n){transform:rotate(2deg)}.ist svg{width:72px;height:72px;display:block;margin:0 auto}.ist figcaption{font-size:13px;font-weight:700;color:#16181b;line-height:1.2}
+.insts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.ist{margin:0;width:92px;background:#fff;border:2px solid #fff;border-radius:16px;padding:6px 4px 4px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.14);transform:rotate(-2deg)}.ist:nth-child(2n){transform:rotate(2deg)}.ist svg{width:72px;height:72px;display:block;margin:0 auto}.ist figcaption{font-size:12px;font-weight:700;color:#16181b;line-height:1.2}.ist figcaption small{display:block;font-size:10px;font-weight:500;color:#6b6f76;direction:ltr;letter-spacing:.2px}
 .heart{min-height:40px;min-width:44px;padding:0 8px;font-size:22px;vertical-align:middle;margin-inline-end:6px}
 .bulb{min-height:36px;padding:0 10px;font-size:18px;vertical-align:middle;margin-inline-start:6px}
 .infobox{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid #e8b400;border-radius:10px;padding:10px 12px;margin:4px 0 10px}
@@ -264,6 +269,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #send{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
 </style>
 
+</main>
+<main id="pg-info" hidden>
+<section class="card"><h2>معلومات موسيقية</h2><p class="small">معلومات وطقوس وغرائب من موسيقى العالم، مقسّمة على 10 أقسام وكل قسم فيه بلدان. كل معلومة تحتها مصدرها. الرسومات تمثيلية (مو صور حقيقية).</p><div id="minfo"></div></section>
 </main>
 <main id="pg-set" hidden>
 <section class="card">
@@ -408,7 +416,7 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 .ans button.wrong{background:var(--acc);border-color:var(--acc);color:#fff}
 .score{font-size:15px;color:var(--mute)}
 #staff svg{direction:ltr;width:100%;max-width:420px;display:block;margin:0 auto;background:#fffdf7;border-radius:12px;border:1px solid var(--line)}
-@media print{body{background:#fff}header,#pages,#tools,.noprint,#pg-tune,#pg-tr,#pg-lk,#pg-tq,#pg-set,#csub{display:none!important}main{padding:0}.page{box-shadow:none;margin:0;page-break-after:always;max-width:none}}
+@media print{body{background:#fff}header,#pages,#tools,.noprint,#pg-tune,#pg-tr,#pg-lk,#pg-tq,#pg-set,#pg-info,#csub{display:none!important}main{padding:0}.page{box-shadow:none;margin:0;page-break-after:always;max-width:none}}
 </style>
 
 <main id="pg-ch" hidden>
@@ -854,18 +862,19 @@ const WEQ=[
  {n:'هول تون',t:'Whole tone',root:0,du:0,rel:{},sc:[0,2,4,6,8,10],gd:4,
   tips:['كله تون كامل، ست نوتات.','يركب على الكورد 7♯5.'],
   info:'لون الانطباعيين مثل ديبوسي، حالم وغامض. ويستخدم في الجاز وموسيقى الأفلام لمشاهد الحلم.'},
+ {"n": "كروماتيك", "t": "Chromatic", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "gd": 5, "tips": ["كل النوتات الاثنعشر."]},
  {n:'ديمنشد (نص-تون)',t:'Diminished half-whole',root:7,du:7,rel:{},sc:[0,1,3,4,6,7,9,10],gd:5,
   tips:['نص تون ثم تون بالتناوب، 8 نوتات.','يركب على الكورد 7♭9 و 13♭9.'],
   info:'سلم متماثل يستخدم في الجاز على الدومينانت، وعند الملحن أوليفييه ميسيان (المود الثاني).'},
  {n:'ليديان دومينانت',t:'Lydian dominant',root:0,du:0,rel:{},sc:[0,2,4,6,7,9,10],gd:5,
   tips:['ميكسوليديان بس الرابعة مرفوعة.','يركب على الكورد 7♯11.'],
   info:'السلم الرابع من المينور الملودي. يستخدم في الجاز وفي موسيقى شمال شرق البرازيل (البايون والفورو).'},
- {n:'ألترد',t:'Altered (Super Locrian)',root:7,du:7,rel:{},sc:[0,1,3,4,6,8,10],gd:5,
+ {n:'ألترد (سوبر لوكريان)',t:'Altered (Super Locrian)',root:7,du:7,rel:{},sc:[0,1,3,4,6,8,10],gd:5,
   tips:['فيه كل التوترات المعدّلة: ♭9 ♯9 ♭5 ♯5.','يركب على الكورد 7alt.'],
   info:'السلم السابع من المينور الملودي. من أهم سلالم الجاز على الدومينانت اللي يحل لمينور أو ماجور.'},
  {"n": "هارمونيك ماجور", "t": "Harmonic major", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 4, 5, 7, 8, 11], "gd": 5, "tips": ["ماجور بس السادسة منزّلة. نفس نوتات شوق أفزا."]},
  {"n": "دبل هارمونيك (بيزنطي)", "t": "Double harmonic major", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 4, 5, 7, 8, 11], "gd": 5, "tips": ["نفس نوتات الحجازكار."]},
- {"n": "لوكريان ♮2", "t": "Locrian ♮2", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 3, 5, 6, 8, 10], "gd": 4, "tips": ["الوضع السادس من المينور الملودي. على كورد m7b5."]},
+ {"n": "لوكريان ♮2 (نص ديمنشد)", "t": "Locrian ♮2", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 3, 5, 6, 8, 10], "gd": 4, "tips": ["الوضع السادس من المينور الملودي. على كورد m7b5."]},
  {"n": "ليديان أوغمنتد", "t": "Lydian augmented", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 4, 6, 8, 9, 11], "gd": 4, "tips": ["الوضع الثالث من المينور الملودي. على كورد maj7#5."]},
  {"n": "ميكسوليديان ♭6", "t": "Mixolydian ♭6 (Aeolian dominant)", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 4, 5, 7, 8, 10], "gd": 5, "tips": ["الوضع الخامس من المينور الملودي. نفس نوتات راغ تشاروكيشي."]},
  {"n": "دوريان ♭2", "t": "Dorian ♭2 (Phrygian ♮6)", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 3, 5, 7, 9, 10], "gd": 5, "tips": ["الوضع الثاني من المينور الملودي."]},
@@ -886,12 +895,15 @@ const WEQ=[
  {"n": "بنتاتونيك مينور 6", "t": "Minor 6 pentatonic", "root": 0, "du": 0, "rel": {}, "sc": [0, 3, 5, 7, 9], "gd": 5, "tips": ["بنتاتونيك مينور بس السابعة صارت سادسة كبيرة."]},
  {"n": "بنتاتونيك دومينانت", "t": "Dominant pentatonic", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 4, 7, 10], "gd": 5, "tips": ["على كورد 7."]},
  {"n": "إسباني 8 نوتات (فلامنكو)", "t": "Spanish 8-tone", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 3, 4, 5, 6, 8, 10], "gd": 4, "tips": ["فريجيان مع الثالثة الكبيرة والصغيرة."]},
- {"n": "كروماتيك", "t": "Chromatic", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "gd": 5, "tips": ["كل النوتات الاثنعشر."]},
  {"n": "مسيان مود 3", "t": "Messiaen mode 3", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 3, 4, 6, 7, 8, 10, 11], "gd": 5, "tips": ["من أوضاع التحويل المحدود لأوليفييه مسيان."]},
  {"n": "مسيان مود 4", "t": "Messiaen mode 4", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 2, 5, 6, 7, 8, 11], "gd": 5, "tips": ["من أوضاع التحويل المحدود لمسيان."]},
  {"n": "مسيان مود 5", "t": "Messiaen mode 5", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 5, 6, 7, 11], "gd": 5, "tips": ["من أوضاع التحويل المحدود لمسيان."]},
  {"n": "مسيان مود 6", "t": "Messiaen mode 6", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 4, 5, 6, 8, 10, 11], "gd": 4, "tips": ["من أوضاع التحويل المحدود لمسيان."]},
- {"n": "مسيان مود 7", "t": "Messiaen mode 7", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 2, 3, 5, 6, 7, 8, 9, 11], "gd": 5, "tips": ["من أوضاع التحويل المحدود لمسيان."]}
+ {"n": "مسيان مود 7", "t": "Messiaen mode 7", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 2, 3, 5, 6, 7, 8, 9, 11], "gd": 5, "tips": ["من أوضاع التحويل المحدود لمسيان."]},
+ {"n": "بيبوب ملودي مينور", "t": "Bebop melodic minor", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 3, 5, 7, 8, 9, 11], "gd": 5, "tips": ["مينور ملودي مع نوتة عابرة بين الخامسة والسادسة."], "info": "من سلالم البيبوب في كتب الجاز (مثل The Jazz Theory Book لمارك ليفين): ثمان نوتات عشان نوتات الكورد تجي على الضربات القوية."},
+ {"n": "بيبوب هارمونيك مينور", "t": "Bebop harmonic minor", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 3, 5, 7, 8, 10, 11], "gd": 5, "tips": ["مينور هارموني مع السابعة الصغيرة كنوتة عابرة."], "info": "نسخة البيبوب من المينور الهارموني، مستخدمة على كورد المينور اللي يحل من دومينانت."},
+ {"n": "ليديان مينور", "t": "Lydian minor", "root": 0, "du": 0, "rel": {}, "sc": [0, 2, 4, 6, 7, 8, 10], "gd": 5, "tips": ["ليديان تحت ومينور فوق."], "info": "سلم سباعي: نص الأول ليديان (رابعة مرفوعة) والنص الثاني فيه سادسة وسابعة صغيرة."},
+ {"n": "سداسي متناظر", "t": "Six-tone symmetrical", "root": 0, "du": 0, "rel": {}, "sc": [0, 1, 4, 5, 8, 9], "gd": 4, "tips": ["نص تون وثالثة صغيرة بالتبادل... وفيه كوردين أوغمنتد."], "info": "سلم متناظر ست نوتات، يتكون من كوردين ماجور بينهم ثالثة كبيرة."}
 ];
 const INFO={Rast:'يسمّونه أبو المقامات لأن ريبرتوار كبير مبني عليه. معنى اسمه "المستقيم". لونه وقور وفخم.',
  Bayati:'أكثر مقام منتشر في الغناء الشعبي العربي، وهو المقام المفضّل للأذان في المدينة المنورة. لونه دافي وحنون.',
@@ -1189,6 +1201,7 @@ gamelan:['قاملان',`<rect x="6" y="40" width="52" height="10" rx="2" fill="
 marwas:['مرواس',`<rect x="14" y="20" width="36" height="24" rx="4" fill="${IW}" stroke="${ID}" stroke-width="2"/><ellipse cx="14" cy="32" rx="3" ry="12" fill="#f3ead6" stroke="${ID}"/><ellipse cx="50" cy="32" rx="3" ry="12" fill="#f3ead6" stroke="${ID}"/>`],
 organ:['أورغن',`<rect x="6" y="36" width="52" height="16" fill="${IW2}"/>${[10,16,22,28,34,40,46,52].map((x,i)=>`<rect x="${x-2}" y="${10+Math.abs(i-3.5)*4}" width="4.5" height="${26-Math.abs(i-3.5)*4}" fill="${IM}" stroke="#777" stroke-width=".7"/>`).join('')}<rect x="10" y="40" width="44" height="5" fill="#fff"/>`],
 };
+const IEN={oud:'Oud',qanun:'Qanun',ney:'Ney',violin:'Violin',riq:'Riq',tar:'Tar (frame drum)',darbuka:'Darbuka',tanbur:'Tanbur',kemence:'Kemençe',baglama:'Bağlama',piano:'Piano',guitar:'Guitar',sax:'Saxophone',trumpet:'Trumpet',harmonica:'Harmonica',cimbalom:'Santur / Cimbalom',clarinet:'Clarinet',accordion:'Accordion',guzheng:'Guzheng',erhu:'Erhu',pipa:'Pipa',dizi:'Dizi',koto:'Koto',shamisen:'Shamisen',shakuhachi:'Shakuhachi',sitar:'Sitar',tabla:'Tabla',bansuri:'Bansuri',veena:'Veena',mridangam:'Mridangam',harmonium:'Harmonium',tarp:'Tar (Persian)',kamancheh:'Kamancheh',krar:'Krar',masenqo:'Masenqo',gamelan:'Gamelan',marwas:'Marwas',organ:'Organ'};
 const ISVG=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${IC[k][1]}</svg>`;
 function instFor(m,tb){const t=(m.t||'')+' '+(m.n||'');const has=r=>r.test(t);
  if(tb==='tr'){return has(/Kürd|Hicaz|Hümâyun|Uzzâl|Nikr|Neveser|Karcığar/)?['tanbur','oud','qanun','ney','kemence','baglama','clarinet']:['tanbur','oud','qanun','ney','kemence','baglama']}
@@ -1215,7 +1228,7 @@ function instFor(m,tb){const t=(m.t||'')+' '+(m.n||'');const has=r=>r.test(t);
   if(has(/Egyptian|مصري/))return['ney','oud','darbuka'];
   return['piano','organ','violin']}
  return[]}
-function instHTML(m,tb){const L=instFor(m,tb);if(!L.length)return'';return `<div class="small" style="margin-top:10px"><b>أشهر الآلات اللي تعزف هالسلم:</b></div><div class="insts">${L.map(k=>`<figure class="ist">${ISVG(k)}<figcaption>${IC[k][0]}</figcaption></figure>`).join('')}</div>`}
+function instHTML(m,tb){const L=instFor(m,tb);if(!L.length)return'';return `<div class="small" style="margin-top:10px"><b>أشهر الآلات اللي تعزف هالسلم:</b></div><div class="insts">${L.map(k=>`<figure class="ist">${ISVG(k)}<figcaption>${IC[k][0]}<small>${IEN[k]||''}</small></figcaption></figure>`).join('')}</div>`}
 
 function drawMaq(){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.t===tab));
@@ -2053,7 +2066,7 @@ function drawC(){document.querySelectorAll('#csub button').forEach(b=>b.classLis
  if(cTab==='song')drawSongs();if(cTab==='dict'){drawDict();drawDView()}if(cTab==='prog')drawProg();if(cTab==='cof')drawCof()}
 $('csub').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cTab=b.dataset.c;drawC()}};
 let page='tune';try{page=localStorage.getItem('page')||'tune'}catch(e){}
-function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';$('pg-set').hidden=page!=='set';
+function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';$('pg-set').hidden=page!=='set';$('pg-info').hidden=page!=='info';if(page==='info')window.MI_draw&&MI_draw();
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
@@ -3146,7 +3159,101 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v27 · 26 ديسمبر';
+// ===== معلومات موسيقية: 10 أقسام عالمية، كل قسم فيه بلدان، وكل معلومة لها مصدر =====
+(()=>{
+const SC={ // رسومات تمثيلية (مو صور حقيقية)
+ardah:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c76b"/><stop offset="1" stop-color="#e07b39"/></linearGradient></defs><rect width="320" height="180" fill="url(#g1)"/><rect y="138" width="320" height="42" fill="#c8823e"/>${[40,90,140,190,240,290].map((x,i)=>`<g transform="translate(${x} 70)"><circle cx="0" cy="0" r="9" fill="#3b2414"/><path d="M-12 12 L12 12 L16 70 L-16 70 Z" fill="#fff8ec"/><path d="M-10 6 Q0 -6 10 6" fill="#e8e1d2"/><path d="M8 18 L${i%2?28:-28} -14" stroke="#cfd4da" stroke-width="3"/></g>`).join('')}<g transform="translate(160 22)"><path d="M0 0 V60" stroke="#3b2414" stroke-width="3"/><path d="M0 2 H40 V26 H0 Z" fill="#1f7a3a"/></g><ellipse cx="110" cy="150" rx="18" ry="7" fill="#7a4520"/><ellipse cx="210" cy="150" rx="18" ry="7" fill="#7a4520"/></svg>`,
+sema:`<svg viewBox="0 0 320 180"><defs><radialGradient id="g2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#3a2a5e"/><stop offset="1" stop-color="#120c22"/></radialGradient></defs><rect width="320" height="180" fill="url(#g2)"/>${[80,160,240].map((x,i)=>`<g transform="translate(${x} 40)"><rect x="-7" y="-26" width="14" height="22" rx="3" fill="#a5714a"/><circle cx="0" cy="0" r="8" fill="#f0d9c0"/><path d="M-4 8 L-40 40 M4 8 L38 ${i===1?-2:0}" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M0 8 L-${46+i*4} 120 Q0 ${108+i*4} ${46+i*4} 120 Z" fill="#fff" opacity=".95"/><path d="M-30 100 Q0 92 30 100" stroke="#ddd" fill="none"/></g>`).join('')}<path d="M10 160 L310 160" stroke="#6b5a9a" stroke-dasharray="2 6"/></svg>`,
+gnawa:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#1b0f2e"/>${[30,290].map(x=>`<g transform="translate(${x} 40)"><rect x="-4" y="0" width="8" height="40" fill="#f3e2b0"/><path d="M0 -14 Q8 -4 0 0 Q-8 -4 0 -14" fill="#ffb238"/></g>`).join('')}<g transform="translate(120 70)"><circle r="10" fill="#6b3b1d"/><path d="M-14 12 H14 L18 80 H-18 Z" fill="#1565c0"/><path d="M-30 30 L40 20" stroke="#c9802f" stroke-width="6"/><rect x="28" y="10" width="26" height="20" rx="4" fill="#c9802f"/></g><g transform="translate(210 70)"><circle r="10" fill="#6b3b1d"/><path d="M-14 12 H14 L18 80 H-18 Z" fill="#c62828"/><path d="M-16 30 h-14 M16 30 h14" stroke="#cfd4da" stroke-width="7" stroke-linecap="round"/></g><path d="M0 160 H320" stroke="#3b2a55"/></svg>`,
+komuso:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f0"/><stop offset="1" stop-color="#a9bccc"/></linearGradient></defs><rect width="320" height="180" fill="url(#g3)"/><path d="M0 140 Q80 120 160 140 T320 135 V180 H0 Z" fill="#7d9469"/><circle cx="260" cy="40" r="18" fill="#f2f2ee"/><g transform="translate(150 40)"><path d="M-22 0 Q0 -10 22 0 L18 34 Q0 40 -18 34 Z" fill="#c8a165"/>${[6,12,18,24,30].map(y=>`<path d="M-20 ${y} Q0 ${y+4} 20 ${y}" stroke="#a98546" fill="none"/>`).join('')}<path d="M-20 36 L-34 120 H34 L20 36 Z" fill="#f4f4f0"/><path d="M-8 40 L-8 100" stroke="#3b2414" stroke-width="5"/><path d="M-18 60 L-8 64 M2 70 L-8 74" stroke="#f0d9c0" stroke-width="5" stroke-linecap="round"/></g></svg>`,
+gamelan:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#3b1f12"/><path d="M0 130 H320 V180 H0 Z" fill="#5a2f18"/>${[0,1,2].map(r=>`<g transform="translate(${30+r*95} 100)"><rect width="80" height="14" rx="3" fill="#b5562a"/>${[0,1,2,3,4,5].map(i=>`<rect x="${4+i*12.5}" y="-12" width="10" height="13" rx="2" fill="#e0b84a"/>`).join('')}</g>`).join('')}<g transform="translate(250 50)"><path d="M-30 -30 H30" stroke="#b5562a" stroke-width="6"/><path d="M-26 -30 V60 M26 -30 V60" stroke="#b5562a" stroke-width="6"/><circle cy="4" r="24" fill="#d9a92e" stroke="#8a6a10" stroke-width="3"/><circle cy="4" r="7" fill="#b58a1e"/></g><g transform="translate(70 40)"><circle r="16" fill="#d9a92e" stroke="#8a6a10" stroke-width="3"/><circle r="5" fill="#b58a1e"/></g></svg>`,
+griot:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#c0392b"/></linearGradient></defs><rect width="320" height="180" fill="url(#g4)"/><circle cx="250" cy="60" r="26" fill="#ffd27a"/><path d="M0 140 H320 V180 H0 Z" fill="#6b3b1d"/><g transform="translate(70 120)"><path d="M0 0 C-30 -10 -30 -60 0 -70 C10 -90 30 -90 40 -60" fill="#2b1a10"/></g><g transform="translate(150 60)"><circle r="11" fill="#4a2a16"/><path d="M-16 14 H16 L22 80 H-22 Z" fill="#f2c94c"/><circle cx="0" cy="62" r="22" fill="#c9802f" stroke="#7a4520" stroke-width="3"/><path d="M0 40 V-30" stroke="#7a4520" stroke-width="4"/>${[-8,-4,0,4,8].map(x=>`<path d="M${x} 50 L${x/3} -26" stroke="#fff8" stroke-width=".8"/>`).join('')}</g></svg>`,
+guqin:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#efe6d2"/><path d="M0 0 C60 40 40 90 0 120 Z" fill="#c9d6c2" opacity=".7"/><path d="M320 10 C260 60 300 110 320 130 Z" fill="#c9d6c2" opacity=".7"/><g transform="translate(40 110) rotate(-8)"><path d="M0 0 Q120 -16 240 -6 L240 12 Q120 6 0 18 Z" fill="#5a2f18" stroke="#2b160a" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M6 ${3+i*2} Q120 ${-12+i*2.4} 236 ${-2+i*2}" stroke="#e8d8b8" stroke-width=".8" fill="none"/>`).join('')}${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<circle cx="${40+i*15}" cy="${-6+i*.2}" r="1.6" fill="#f5efe2"/>`).join('')}</g><text x="270" y="40" font-size="26" fill="#9e1b32" font-family="serif">琴</text></svg>`,
+raga:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a2a6c"/><stop offset=".5" stop-color="#b21f1f"/><stop offset="1" stop-color="#fdbb2d"/></linearGradient></defs><rect width="320" height="180" fill="url(#g5)"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=(i/8)*Math.PI*2-Math.PI/2;return `<g transform="translate(${160+70*Math.cos(a)} ${95+70*Math.sin(a)})"><circle r="13" fill="#fff3" stroke="#fff" stroke-width="1.5"/><text y="5" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text></g>`}).join('')}<circle cx="160" cy="95" r="28" fill="#fff" opacity=".9"/><path d="M160 95 L160 73 M160 95 L176 103" stroke="#1a2a6c" stroke-width="3" stroke-linecap="round"/></svg>`,
+tango:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#1a1012"/><circle cx="160" cy="50" r="90" fill="#7a1022" opacity=".55"/><g transform="translate(140 40)"><circle r="10" fill="#f0d9c0"/><path d="M-10 12 H10 L14 70 L4 120 M-6 70 L-12 120" stroke="#111" stroke-width="10" fill="none"/></g><g transform="translate(176 44)"><circle r="9" fill="#f0d9c0"/><path d="M-4 10 C10 30 14 50 -2 70 L30 118 M-2 70 L-20 120" stroke="#c0262d" stroke-width="9" fill="none"/></g><path d="M150 60 L170 62" stroke="#f0d9c0" stroke-width="4"/><path d="M0 160 H320" stroke="#3a2a2a"/></svg>`,
+solfa:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#f7f0e1"/>${[60,72,84,96].map(y=>`<path d="M20 ${y} H300" stroke="#9e1b32" stroke-width="1"/>`).join('')}${[['UT',50,96],['RE',95,90],['MI',140,84],['FA',185,78],['SOL',230,72],['LA',275,66]].map(([t,x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#16181b"/><text x="${x}" y="130" text-anchor="middle" font-size="18" font-weight="800" fill="#9e1b32" font-family="serif">${t}</text>`).join('')}<text x="160" y="160" text-anchor="middle" font-size="11" fill="#5a4632" font-style="italic" font-family="serif">Ut queant laxis · Resonare fibris · Mira gestorum · Famuli tuorum · Solve polluti · Labii reatum</text></svg>`,
+};
+const D=[
+{k:'gulf',n:'الخليج والجزيرة العربية',e:'🕌',c:[
+ {n:'السعودية',f:[
+  {t:'العرضة: رقصة حرب صارت فرحة',tag:'طقس',img:'ardah',ins:['tar','marwas'],x:'العرضة النجدية تجمع الرقص والطبول والشعر. يصطف الرجال صفين متقابلين كتف بكتف وبأيديهم سيوف خفيفة، والطبّالة في النص، وواحد بلبس كامل شايل العَلَم. الشاعر يقول البيت بصوت عالي والصفوف تردّ عليه، وفي النهاية يتجمعون حول العلم.',s:'UNESCO – Alardah Alnajdiyah (2015)'},
+  {t:'الشاعر اللي ينشال على الأكتاف',tag:'غريبة',x:'في العرضة زمان كان الشاعر يرتفع على أكتاف الناس وهو يلقي. ولو ما وفّق في أبياته، ينزّلونه ويرفعون شاعر ثاني مكانه!',s:'UNESCO – قرار اللجنة 9.COM 10.38'},
+  {t:'متى تنعزف؟',tag:'متى يعزفونها',x:'العرضة تعلن بداية ونهاية المناسبات الكبيرة: الأعياد، والأعراس، والمواليد، والتخرّج، والمناسبات الوطنية. وكانت قديماً لجمع الناس للدفاع والاحتفال بالانتصار.',s:'UNESCO – Alardah Alnajdiyah'}]},
+ {n:'اليمن',f:[
+  {t:'الغناء الصنعاني: شعر من القرن الرابع عشر',tag:'تاريخ',ins:['oud'],x:'الغناء الصنعاني مجموعة أغاني من تقليد موسيقي يمني غني، وأصله الشعري يرجع للقرن الرابع عشر. ورغم اسمه، يُسمع في مدن وأرياف اليمن كلها، وشعره ياخذ من لهجات مختلفة.',s:'UNESCO – Song of Sana’a'},
+  {t:'السمرة والمقيل',tag:'طقس',x:'الغناء الصنعاني جزء من مناسبتين: سهرات الأعراس اللي اسمها "السمرة"، والمقيل، وهو جلسة العصر اليومية بين الأصحاب والزملاء.',s:'UNESCO – Song of Sana’a'}]}]},
+{k:'levant',n:'الشام والعراق',e:'🏛️',c:[
+ {n:'سوريا',f:[
+  {t:'القدود الحلبية: لحن واحد وكلام يتغيّر',tag:'غريبة',ins:['oud','qanun','riq'],x:'القدود الحلبية لها لحن ثابت، والكلام هو اللي يتغيّر حسب المناسبة، دينية أو للفرح. المغنّي الشاطر يرتجل كلام على اللي يصير حوله، والحلبيون للحين يغنونها في أزقة وأسواق المدينة القديمة.',s:'UNESCO – Al-Qudoud al-Halabiya (2021)'},
+  {t:'من الأندلس لحلب',tag:'تاريخ',x:'حسب ويكيبيديا أصل القدود من الأندلس، وطوّرها موسيقيو حلب. ومن أشهر من نشرها في القرن العشرين صباح فخري.',s:'Wikipedia – Qudud Halabiya'}]},
+ {n:'العراق',f:[
+  {t:'المقام العراقي ما تغرّب',tag:'تاريخ',ins:['cimbalom','oud','ney'],x:'في وقت اختفت فيه أنماط عربية كثيرة أو تغرّبت، بقي المقام العراقي محافظ على أسلوبه الصوتي المزخرف وطابعه الارتجالي. وجذوره ترجع لزمن الخلافة العباسية لما كانت بغداد عاصمتها.',s:'UNESCO – Iraqi Maqam · Wikipedia'},
+  {t:'الفصل وآلاته',tag:'طقس',x:'الحفلة الكاملة اسمها "فصل"، وتاخذ اسم أول مقام فيها: بيات أو حجاز أو رست أو نوى أو حسيني. ومن آلاته السنطور والجوزة والعود والناي.',s:'Wikipedia – Iraqi maqam'}]}]},
+{k:'maghreb',n:'المغرب العربي',e:'🌴',c:[
+ {n:'المغرب',f:[
+  {t:'ليلة كناوة: موسيقى للعلاج',tag:'طقس',img:'gnawa',x:'كناوة يسوّون طقس علاجي في "الليلة"، سهرة طول الليل كلها إيقاع وجذبة، تجمع بين ممارسات أفريقية قديمة وتأثيرات عربية إسلامية وأمازيغية. يقودها "المعلّم".',s:'UNESCO – Gnawa (2019) · Wikipedia'},
+  {t:'آلات كناوة',tag:'آلات',x:'عندهم آلات وترية بالقوس مثل "الكوكو"، وآلات نقر مثل "الهجهوج"، وطبول كبيرة اسمها "الطبل"، وصنوج حديد اسمها "القراقب".',s:'Wikipedia – Gnawa music'}]}]},
+{k:'turkey',n:'تركيا وإيران',e:'🌙',c:[
+ {n:'تركيا',f:[
+  {t:'المهتر: أول فرقة عسكرية مسجّلة',tag:'تاريخ',x:'فرق المهتر العثمانية هي أول فرق موسيقى عسكرية مسجّلة في التاريخ، وفكرة الفرقة العسكرية اللي نعرفها اليوم انتقلت لأوروبا منها من القرن السادس عشر.',s:'Wikipedia – Ottoman military band'},
+  {t:'السماع المولوي يبدأ بالناي',tag:'طقس',img:'sema',ins:['ney','kemence'],x:'الحفل يبدأ بنعت شريف في مدح النبي ﷺ، وبعده تقسيم ناي منفرد، ولما يخلص الناي يبدأ الدراويش يدورون. والطريقة تأسست سنة 1273 في قونية.',s:'وزارة الثقافة التركية · UNESCO'},
+  {t:'1001 يوم تدريب',tag:'غريبة',x:'الراقص المولوي زمان كان يتدرّب 1001 يوم في عزلة داخل "المولوي خانة"، يتعلم الأخلاق والسلوك والصلاة والموسيقى والشعر والرقص.',s:'UNESCO – Mevlevi Sema ceremony (2008)'}]},
+ {n:'إيران',f:[
+  {t:'الرديف: كنز يحفظونه بالسماع',tag:'تاريخ',ins:['tarp','cimbalom','kamancheh'],x:'الرديف هو المخزون التقليدي للموسيقى الإيرانية الكلاسيكية: ألحان قديمة يحفظها التلميذ من أستاذه جيل بعد جيل. والعازف يقضي سنين يتقن الرديف قبل ما يرتجل.',s:'UNESCO – Radif (2009) · Wikipedia'},
+  {t:'الارتجال حسب مزاج الجمهور',tag:'متى يعزفونها',x:'العزف الإيراني التقليدي أغلبه ارتجال، يمشي حسب مزاج العازف وتجاوب الجمهور معه.',s:'UNESCO – Radif of Iranian music'}]}]},
+{k:'india',n:'الهند',e:'🪷',c:[
+ {n:'الشمال (هندوستاني)',f:[
+  {t:'ساعة الراغ: لكل وقت لحنه',tag:'متى يعزفونها',img:'raga',ins:['sitar','tabla','bansuri'],x:'يقسّمون اليوم 8 أجزاء اسمها "براهار"، كل واحد 3 ساعات، ولكل جزء راغات تناسبه. مثلاً راغ بهيرو للفجر وبداية الصبح.',s:'Swarganga · Wikipedia – Prahar'},
+  {t:'تحذير من 1000 سنة',tag:'غريبة',x:'من أقدم النصوص اللي تربط الراغ بالوقت كتاب "سنغيتا مكرندا" لنارادا (بين القرن السابع والحادي عشر)، ويحذّر العازفين من عزف الراغ في غير وقته!',s:'Wikipedia – Prahar'},
+  {t:'راغات للفصول',tag:'متى يعزفونها',x:'النصوص القديمة ربطت بعض الراغات بالفصول بعد، مثل مالكونس وهندول للربيع.',s:'University of Delhi e-journal'}]},
+ {n:'الجنوب (كارناتك)',f:[
+  {t:'الجنوب ما يهتم بالساعة',tag:'غريبة',ins:['veena','mridangam'],x:'على عكس الشمال، الموسيقى الكارناتكية ما فيها راغات صباحية ومسائية بالمعنى هذا.',s:'Scroll.in'}]}]},
+{k:'eastasia',n:'شرق آسيا',e:'🏯',c:[
+ {n:'الصين',f:[
+  {t:'الگوتشين سافر للفضاء',tag:'غريبة',img:'guqin',x:'سنة 1977 حطّت ناسا على مركبتي فوياجر أسطوانة ذهبية فيها موسيقى من الأرض، ومنها مقطوعة "الماء الجاري" على الگوتشين بعزف گوان پينغهو، مدتها 7 دقايق و37 ثانية.',s:'NASA – Golden Record · Wikipedia'},
+  {t:'سبعة أوتار بدون فرسات',tag:'آلات',x:'الگوتشين فيه 7 أوتار بدون فرسات، فيقدر العازف يسحب ويهمس بالصوت. وهو أول الفنون الأربعة للمثقف الصيني: الگوتشين، والشطرنج، والخط، والرسم. واليونسكو أعلنته تراث إنساني سنة 2003.',s:'UNESCO · LCSD Hong Kong'}]},
+ {n:'اليابان',f:[
+  {t:'رهبان السلّة',tag:'طقس',img:'komuso',ins:['shakuhachi'],x:'رهبان "الكوموسو" كانوا يمشون في اليابان لابسين سلّة قش تغطي الراس كله، ويعزفون الشاكوهاتشي كتأمل بدل قراءة النصوص. السلّة ترمز لإلغاء الأنا.',s:'Atlas Obscura · Japan House (Illinois)'},
+  {t:'تصريح سفر بالناي',tag:'غريبة',x:'الحكومة أعطت رهبان الكوموسو تصاريح يتنقلون فيها بين المقاطعات بحرية في زمن كان السفر ممنوع، فانضم لهم ساموراي كثير عشان التخفي! والطائفة انمنعت في عصر ميجي.',s:'UCLA Ethnomusicology Review'},
+  {t:'الغاغاكو: موسيقى القصر',tag:'تاريخ',x:'الغاغاكو أقدم فنون الأداء اليابانية التقليدية، وأول أكاديمية موسيقى إمبراطورية له تأسست سنة 701. وللحين يعزفه موسيقيو القصر الإمبراطوري، وكثير منهم من عائلات توارثته.',s:'UNESCO – Gagaku (2009) · Wikipedia'}]}]},
+{k:'sea',n:'جنوب شرق آسيا',e:'🌋',c:[
+ {n:'إندونيسيا',f:[
+  {t:'لا تتخطّى الآلة!',tag:'طقس',img:'gamelan',ins:['gamelan'],x:'في الگاملان تشيل حذاءك وما تتخطّى أي آلة احتراماً لها، وبعض الناس يعتقدون إن فيها روح وقوة. وموسيقيو القصر يسلّمون على الآلات قبل ما يجلسون وبعد ما يقومون.',s:'Anthropology News · Grinnell College · Roots.sg'},
+  {t:'وش معنى گاملان؟',tag:'غريبة',x:'كلمة "گاملان" تعني فعل الطَّرق على آلات البرونز، والفرقة أغلبها آلات نحاسية مطروقة باليد: گونغات وزايلوفونات وطبول، ومعها آلات وترية وناي قصب.',s:'Roots.sg · UNESCO – Gamelan (2021)'},
+  {t:'الگاملان غيّر موسيقى ديبوسي',tag:'تاريخ',x:'في معرض باريس العالمي سنة 1889 سمع المؤلف الفرنسي ديبوسي الگاملان الجاوي لأول مرة، وأثّرت سلالمه وإيقاعاته في موسيقاه بعدين.',s:'Wikipedia – Debussy · UC Irvine'}]}]},
+{k:'africa',n:'أفريقيا',e:'🌍',c:[
+ {n:'غرب أفريقيا',f:[
+  {t:'الجالي: تاريخ القبيلة بصوت مغنّي',tag:'طقس',img:'griot',x:'"الجالي" أو الغريو هم مؤرخين وشعراء وموسيقيين، ومهنتهم وراثية. كلمة "جالي" جايّة من "الدم". هم اللي يحفظون قصص العائلات والقبائل ويغنونها، ويحترمونهم لدرجة إنهم كانوا يتوسطون بين المتخاصمين.',s:'Wikipedia – Griot · Met Museum'},
+  {t:'الكورا: 21 وتر',tag:'آلات',x:'الكورا فيها 21 وتر بالعادة: 11 تعزفها اليد اليسرى و10 اليمنى. تجمع بين العود والهارب، وحسب متحف المتروبوليتان أول من صنعها جالي مادي وولنغ في القرن الثامن عشر.',s:'Wikipedia – Kora · Met Museum'}]},
+ {n:'إثيوبيا',f:[
+  {t:'القنت: سلالم المزاج',tag:'متى يعزفونها',ins:['krar','masenqo'],x:'الموسيقى الإثيوبية مبنية على 4 قنت رئيسية: تزيتا، وباتي، وأمباسل، وأنشيهوي. "تزيتا" يعني الحنين، وفيه أغاني كثيرة باسمه. وأمباسل يستخدمونه للأغاني اللي مواضيعها تاريخية.',s:'Wikipedia – Qenet · Ambassel scale'}]}]},
+{k:'europe',n:'أوروبا',e:'🎻',c:[
+ {n:'إيطاليا',f:[
+  {t:'دو ري مي جاية من ترنيمة!',tag:'غريبة',img:'solfa',x:'أسماء النوتات طلعت من ترنيمة لاتينية للقديس يوحنا: كل شطر يبدأ بنوتة أعلى من اللي قبله، فأخذ الراهب گيدو الأريتسوي (القرن الحادي عشر) أول مقطع من كل شطر: Ut, Re, Mi, Fa, Sol, La.',s:'Wikipedia – Ut queant laxis · Larousse'},
+  {t:'وين راحت Ut؟ ومن وين جت Si؟',tag:'تاريخ',x:'"Ut" تبدّلت بعدين بـ "Do"، بس للحين يسمّون فيها مفتاح دو. و"Si" ما كانت موجودة، انضافت في القرن الثامن عشر من أول حرفين في "Sancte Iohannes".',s:'Wikipedia · Larousse'}]},
+ {n:'إسبانيا',f:[
+  {t:'الفلامنكو تراث إنساني',tag:'تاريخ',ins:['guitar'],x:'اليونسكو سجّلت الفلامنكو في قائمة التراث الثقافي غير المادي للإنسانية سنة 2009.',s:'UNESCO – Flamenco (2009)'}]}]},
+{k:'americas',n:'الأمريكتان',e:'🌎',c:[
+ {n:'الأرجنتين والأوروغواي',f:[
+  {t:'التانغو وُلد في الأحياء الشعبية',tag:'تاريخ',img:'tango',ins:['accordion','violin','piano'],x:'التانغو وُلد في حوض نهر "ريو دي لا بلاتا" بين الطبقات الشعبية في بوينس آيرس ومونتيفيديو، وصار موسيقى ورقص وشعر. واليونسكو سجّلته باسم البلدين سنة 2009.',s:'UNESCO – Tango (2009)'}]},
+ {n:'جامايكا',f:[
+  {t:'الريغي: صوت المهمّشين',tag:'تاريخ',ins:['guitar'],x:'الريغي طلع من غرب كينغستون من مجتمعات مهمّشة، وصار خليط من أشكال جامايكية أقدم ومؤثرات كاريبية وأمريكية. واليونسكو سجّلته سنة 2018.',s:'UNESCO – Reggae music of Jamaica (2018)'}]}]},
+];
+const TAGC={'طقس':'#7b3fe4','غريبة':'#e0242c','متى يعزفونها':'#0f8a5f','تاريخ':'#b8901c','آلات':'#1f8fff'};
+let R=0,C=0;try{const s=JSON.parse(localStorage.getItem('minfo')||'{}');R=s.R||0;C=s.C||0}catch(e){}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function draw(){const el=document.getElementById('minfo');if(!el)return;const r=D[R]||D[0];if(C>=r.c.length)C=0;const c=r.c[C];
+ el.innerHTML=`<div class="mi-regions">${D.map((x,i)=>`<button data-mr="${i}" class="${i===R?'act':''}"><span>${x.e}</span>${x.n}</button>`).join('')}</div>
+ <div class="mi-countries">${r.c.map((x,i)=>`<button data-mc="${i}" class="${i===C?'act':''}">${x.n}</button>`).join('')}</div>
+ <div class="mi-cards">${c.f.map(f=>`<article class="mi-card">${f.img&&SC[f.img]?`<div class="mi-img">${SC[f.img]}<span class="mi-ill">رسم تمثيلي</span></div>`:''}<div class="mi-body"><span class="mi-tag" style="background:${TAGC[f.tag]||'#666'}">${f.tag}</span><h3>${esc(f.t)}</h3><p>${esc(f.x)}</p>${(f.ins||[]).length&&typeof IC!=='undefined'?`<div class="insts mi-ins">${f.ins.filter(k=>IC[k]).map(k=>`<figure class="ist">${ISVG(k)}<figcaption>${IC[k][0]}<small>${IEN[k]||''}</small></figcaption></figure>`).join('')}</div>`:''}<div class="mi-src">📖 المصدر: ${esc(f.s)}</div></div></article>`).join('')}</div>`;
+ try{localStorage.setItem('minfo',JSON.stringify({R,C}))}catch(e){}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mr]');if(a){R=+a.dataset.mr;C=0;draw();return}const b=e.target.closest('[data-mc]');if(b){C=+b.dataset.mc;draw()}});
+window.MI_draw=draw;window.MI_DATA=D;
+})();
+
+</script>
+<script>
+window.APPV='v29 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
