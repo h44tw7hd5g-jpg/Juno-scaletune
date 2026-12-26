@@ -168,6 +168,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#4fc3ff66}
 .rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#4fc3ffaa}
 .rib .ticks{position:absolute;inset:0;pointer-events:none}
+.mpbtn{min-height:38px;min-width:86px;font-weight:800;letter-spacing:1px;font-family:ui-monospace,Menlo,monospace}.mpbtn.mono{background:#4fc3ff;border-color:#4fc3ff;color:#03050a}
 .rpres{display:inline-flex;flex-wrap:wrap;gap:6px}.rpres button{min-height:38px;padding:0 12px;direction:ltr}.rpres button.act{background:var(--acc);border-color:var(--acc);color:#fff}
 #rpre2 button{background:#0a1a2f;border-color:#4fc3ff;color:#4fc3ff}#rpre2 button.act{background:#4fc3ff;color:#03050a}
 .rib .ticks i{position:absolute;bottom:0;width:1px;background:#4fc3ff;transform:translateX(-.5px)}
@@ -198,7 +199,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
 <button id="rlock2" style="background:#0a1a2f;border-color:#4fc3ff;color:#4fc3ff;font-weight:700">🔓 تثبيت</button>
 </div>
-<div class="bar" style="justify-content:flex-start;gap:8px"><b>بريستات المدى:</b><span class="rpres" id="rpre2"></span></div>
+<div class="bar" style="justify-content:flex-start;gap:8px"><b>بريستات المدى:</b><span class="rpres" id="rpre2"></span><button class="mpbtn" data-mp>POLY</button></div>
 <div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
 </div>
 <section class="card">
@@ -206,6 +207,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك واسحب يمين ويسار، وحرّكه بخفة وإنت ماسك عشان يطلع فيبراتو مثل الكمنجة. الخطوط على الريبون هي النص تونات.</p>
 <button id="rmodeOn" style="background:#0f4c9e;border-color:#0f4c9e;color:#4fc3ff;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
 <div class="infobox" style="margin-top:10px"><div class="row" style="margin:0"><b>بريستات المدى (تحت / فوق):</b><span class="rpres" id="rpre"></span></div>
+<div class="row"><b>مونو / بولي:</b><button class="mpbtn" data-mp>POLY</button><label class="tg"><input type="checkbox" id="porta"> بورتامنتو (انزلاق بين النوتات)</label><label>سرعة الانزلاق <input type="range" id="portat" min="0" max="127" value="40" style="width:110px"> <b id="portatv">40</b></label></div>
+<div class="small">مونو = نوتة وحدة بس في نفس الوقت (للسولو والصفير والسنث ليد)، بولي = عادي. يرسل على نفس قناة الريبون. الجونو DS يستقبل رسايل MONO (CC126) و POLY (CC127) والبورتامنتو (CC65 و CC5) حسب دليل الميدي حقه.</div>
 <div class="row"><label>المسافة من طرف الشاشة لين الـ 100%: <input type="range" id="rsedge" min="1" max="6" step="0.5" style="width:150px"> <b id="rsedgev"></b></label></div>
 <div class="small">المنطقة المخططة على الريبون هي اللي بعد الـ 100% (أمان لإصبعك). نسخة التطبيق: <b class="appv"></b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث التطبيق</button></div></div>
 <div class="row" style="justify-content:space-between">
@@ -1273,6 +1276,12 @@ bindRibbon($('ribbon2'));
 $('ribbon2').insertAdjacentHTML('afterbegin','');
 function rsBind(){['rsmode','rssens','rsret','rssmo','rssnap','rssnaps','rsvib','rshap'].forEach(id=>$(id).addEventListener('input',e=>{const t=e.target,k={rsmode:'mode',rssens:'sens',rsret:'ret',rssmo:'smo',rssnap:'snap',rssnaps:'snapS',rsvib:'vib',rshap:'hap'}[id];RS[k]=t.type==='checkbox'?t.checked:(['mode','snap'].includes(k)?t.value:+t.value);saveRS();rsUI();ticks($('ribbon2'),$('ribbon2').clientWidth/2)}));['rlock','rlock2'].forEach(id=>$(id).addEventListener('click',()=>lockSet(!locked)))}
 rsBind();rsUI();drawPresets();
+(()=>{const chn=()=>+$('bch').value,ui=()=>{document.querySelectorAll('[data-mp]').forEach(b=>{b.textContent=RS.mono?'MONO':'POLY';b.classList.toggle('mono',!!RS.mono)});$('porta').checked=!!RS.porta;$('portat').value=RS.portaT??40;$('portatv').textContent=RS.portaT??40};
+ const sendMP=()=>{const c=0xB0|chn();raw(RS.mono?[c,126,1]:[c,127,0]);log(RS.mono?'MONO (نوتة وحدة)':'POLY (عادي)')};
+ document.addEventListener('click',e=>{if(!e.target.closest('[data-mp]'))return;RS.mono=!RS.mono;saveRS();ui();sendMP()});
+ $('porta').addEventListener('change',e=>{RS.porta=e.target.checked;saveRS();raw([0xB0|chn(),65,RS.porta?127:0])});
+ $('portat').addEventListener('input',e=>{RS.portaT=+e.target.value;$('portatv').textContent=RS.portaT;saveRS();raw([0xB0|chn(),5,RS.portaT],true)});
+ ui()})();
 (()=>{const e=$('rsedge');e.value=RS.edge;$('rsedgev').textContent=RS.edge+' سم';e.addEventListener('input',()=>{RS.edge=+e.value;$('rsedgev').textContent=RS.edge+' سم';saveRS();document.querySelectorAll('.rib').forEach(rb=>{if(rb.querySelector('.ticks'))ticks(rb,rb.clientWidth/2)})})})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b&&b.closest('.rpres')){const[d,u]=RS.presets[+b.dataset.rp];applyPreset(d,u)}});
 $('rpadd').addEventListener('click',()=>{const d=Math.max(0,Math.min(24,Math.round(+$('rpdn').value||0))),u=Math.max(0,Math.min(24,Math.round(+$('rpup').value||0)));if(!d&&!u)return;if(!RS.presets.some(p=>p[0]===d&&p[1]===u))RS.presets.push([d||u,u||d]);applyPreset(d||u,u||d)});
@@ -3002,7 +3011,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v20 · 26 ديسمبر';
+window.APPV='v21 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
