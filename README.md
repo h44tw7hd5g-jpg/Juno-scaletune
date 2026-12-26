@@ -1,1 +1,1 @@
-# Juno-scaletune
+# Badr Scale Pro
