@@ -1385,7 +1385,7 @@ function rsUI(){const m=$('rsmode');if(!m)return;m.value=RS.mode;$('rssens').val
 bindRibbon($('ribbon2'));
 $('ribbon2').insertAdjacentHTML('afterbegin','');
 function rsBind(){['rsmode','rssens','rsret','rssmo','rssnap','rssnaps','rsvib','rshap'].forEach(id=>$(id).addEventListener('input',e=>{const t=e.target,k={rsmode:'mode',rssens:'sens',rsret:'ret',rssmo:'smo',rssnap:'snap',rssnaps:'snapS',rsvib:'vib',rshap:'hap'}[id];RS[k]=t.type==='checkbox'?t.checked:(['mode','snap'].includes(k)?t.value:+t.value);saveRS();rsUI();ticks($('ribbon2'),$('ribbon2').clientWidth/2)}));['rlock','rlock2'].forEach(id=>$(id).addEventListener('click',()=>lockSet(!locked)))}
-rsBind();rsUI();drawPresets();window.RS_get=()=>RS;
+rsBind();rsUI();drawPresets();window.RS_get=()=>RS;document.body.appendChild($('rmode'));// شاشة الريبون تفتح من أي صفحة
 (()=>{const chn=()=>+$('bch').value,ui=()=>{document.querySelectorAll('[data-mp]').forEach(b=>{b.textContent=RS.mono?'MONO':'POLY';b.classList.toggle('mono',!!RS.mono)});$('porta').checked=!!RS.porta;$('portat').value=RS.portaT??40;$('portatv').textContent=RS.portaT??40};
  const sendMP=()=>{const c=0xB0|chn();raw(RS.mono?[c,126,1]:[c,127,0]);log(RS.mono?'MONO (نوتة وحدة)':'POLY (عادي)')};
  document.addEventListener('click',e=>{if(!e.target.closest('[data-mp]'))return;RS.mono=!RS.mono;saveRS();ui();sendMP()});
@@ -3121,7 +3121,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v25 · 26 ديسمبر';
+window.APPV='v26 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
