@@ -320,6 +320,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <section class="card">
 <h2>التطبيق</h2>
 <div class="row">نسخة التطبيق: <b class="appv"></b> <button class="forceupd">⟳ تحديث التطبيق</button></div>
+<p class="small"><b>حقوق الأصوات:</b> عينات البيانو والكمان والشاكوهاتشي (الناي) والفلوت والوتريات والطبول والوود بلوك مأخوذة من MusyngKite soundfont، تحويل Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts)، برخصة <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. الملفات مقصوصة على مدى النوتات اللي يستخدمها التطبيق.</p>
 </section>
 </main>
 <style>
@@ -3057,9 +3058,11 @@ const tuneOf=(ev)=>{const t=Array(12).fill(0);ev.forEach(e=>{if(e.n!=null&&e.c)t
 const nm=e=>{if(e.r)return '…';if(e.tr)return '~'+RFL[pc(e.tr[0])]+(e.c?'𝄳':'');return RFL[pc(e.n)]+(e.c<0?'𝄳':'')};
 function path(it,g){return g.stages.map(s=>`${(it.w?WSN:SN)[s.s]}${s.s==='a'&&it.m.alt?' ('+it.m.alt.n+')':''}`).join(' ← ')}
 // ---------- player settings ----------
-const S={sp:1,vol:.8,inst:'violin',src:'web',only:false};try{Object.assign(S,JSON.parse(localStorage.getItem('tqset')||'{}'))}catch(e){}
+const S={sp:1,vol:.8,inst:'auto',src:'web',only:false};try{Object.assign(S,JSON.parse(localStorage.getItem('tqset')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('tqset',JSON.stringify(S))}catch(e){}};
-const INST=[['violin','كمان (عينات حقيقية)'],['ney','ناي/قصب (عينات شاكوهاتشي)'],['flute','فلوت (عينات حقيقية)'],['strings','وتريات فرقة (عينات حقيقية)'],['piano','بيانو جراند']];
+const INST=[['auto','تلقائي حسب جو المقام'],['violin','كمان (عينات حقيقية)'],['ney','ناي/قصب (عينات شاكوهاتشي)'],['flute','فلوت (عينات حقيقية)'],['strings','وتريات فرقة (عينات حقيقية)'],['piano','بيانو جراند']];
+// تلقائي: الحزين والصوفي ناي، الطربي كمان، الهادي الغربي بيانو، الفلامنكو والبلوز فلوت/كمان
+function autoInst(it){const n=it.m.n||'';if(it.w)return /بلوز|دوريان|ميكسو|بنتاتونيك|ليديان|ماجور/.test(n)?'piano':'violin';return /صبا|حجاز|كرد|بياتي|حسيني|عشاق|شد عربان|سوزدل|نكريز|نوأثر/.test(n)?'ney':/نهاوند|راحة/.test(n)?'strings':'violin'}
 const SCFG={violin:{att:.035,rel:.22,lg:.07,v:.8},ney:{att:.05,rel:.25,lg:.08,v:.85},flute:{att:.04,rel:.2,lg:.06,v:.8},strings:{att:.14,rel:.45,lg:.16,v:.75}};
 function sampVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const cf=SCFG[kind],g=a.createGain();g.gain.value=S.vol;g.connect(out);let dead=false;
  return{note(t,n,c,d){if(dead)return;SAMP.note(kind,n,t-a.currentTime,d+cf.lg,cf.v,c||0,{att:cf.att,rel:cf.rel,dest:g})},
@@ -3093,13 +3096,13 @@ function makeVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null
 // ---------- the taqsim player: pause / resume / speed / parts ----------
 let P=null;
 const stRange=(g,si)=>[g.stages[si].at,g.stages[si+1]?g.stages[si+1].at:g.ev.length];
-function startAt(i,from,to,si){stopPlayer(true);const it=LIST[i],g=gen(it.m,it.k,it.w),src=S.src,a=AUD.ctx();if(!a)return;
+function startAt(i,from,to,si){stopPlayer(true);const it=LIST[i],g=gen(it.m,it.k,it.w),src=S.src,a=AUD.ctx();if(!a)return;const INS=S.inst==='auto'?autoInst(it):S.inst;
  const el=$('tq'+i);if(src==='kb'&&window.ST&&!ST.out){if(el)el.querySelector('.tqst').textContent='الكيبورد مو متصل: اتصل من صفحة السكيل تيون، أو اختار الصوت من الجهاز.';return}
  const lo=Math.min(...g.ev.filter(e=>e.n!=null).map(e=>e.n)),hi=Math.max(...g.ev.filter(e=>e.n!=null).map(e=>e.n));
- P={i,it,g,el,idx:from,from,to,si,next:a.currentTime+.1,starts:{},src,inst:S.inst,uiT:[],stg:-1,L0:lo-pc(lo),H0:hi+(11-pc(hi)),paused:false,done:false};
- P.voice=null;const go=()=>{if(!P||P.i!==i)return;P.next=AUD.ctx().currentTime+.1;P.voice=src==='web'&&S.inst!=='piano'?(SAMP.has(S.inst)?sampVoice(S.inst):makeVoice(S.inst==='flute'?'ney':S.inst)):null;P.timer=setInterval(tick,25);tick();ui()};
- if(src==='web'&&S.inst!=='piano'){const ns=[];g.ev.slice(from,to).forEach(e=>{if(e.n!=null)ns.push(e.n);if(e.tr)ns.push(...e.tr)});if(el)el.querySelector('.tqst').textContent='جاري تحميل صوت الآلة…';P.timer=0;
-  SAMP.prep(S.inst,ns).then(go).catch(go)}else go()}
+ P={i,it,g,el,idx:from,from,to,si,next:a.currentTime+.1,starts:{},src,inst:INS,uiT:[],stg:-1,L0:lo-pc(lo),H0:hi+(11-pc(hi)),paused:false,done:false};
+ P.voice=null;const go=()=>{if(!P||P.i!==i)return;P.next=AUD.ctx().currentTime+.1;P.voice=src==='web'&&INS!=='piano'?(SAMP.has(INS)?sampVoice(INS):makeVoice(INS==='flute'?'ney':INS)):null;P.timer=setInterval(tick,25);tick();ui()};
+ if(src==='web'&&INS!=='piano'){const ns=[];g.ev.slice(from,to).forEach(e=>{if(e.n!=null)ns.push(e.n);if(e.tr)ns.push(...e.tr)});if(el)el.querySelector('.tqst').textContent='جاري تحميل صوت '+((INST.find(x=>x[0]===INS)||[,''])[1])+'…';P.timer=0;
+  SAMP.prep(INS,ns).then(go).catch(go)}else go()}
 function sched(e,t,beat){const d=(e.d||.5)*beat,a=AUD.ctx(),rel=Math.max(0,t-a.currentTime);
  if(P.src==='kb'&&window.ST&&ST.out){if(e.r)return d;if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){CH.play([e.tr[q%2]],rel+x,st*1.05,'kb');x+=st;q++}}else CH.play([e.n],rel,d*1.02,'kb');return d}
  if(P.voice){if(e.r)P.voice.rest(t);else if(e.tr)P.voice.trill(t,e.tr,e.cc||[e.c||0,e.c||0],d);else P.voice.note(t,e.n,e.c,d);return d}
@@ -3253,7 +3256,7 @@ window.MI_draw=draw;window.MI_DATA=D;
 
 </script>
 <script>
-window.APPV='v29 · 26 ديسمبر';
+window.APPV='v30 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
