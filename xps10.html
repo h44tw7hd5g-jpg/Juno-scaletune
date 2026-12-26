@@ -599,9 +599,24 @@ window.AUD=(()=>{let ctx=null,bus=null,comp=null,unl=false;const SIL='data:audio
  ['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx)ctx.resume().catch(()=>{})});
  return{ctx:get,out,cut,unlock,get state(){return ctx?ctx.state:'none'}}})();
-window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let mode='piano';try{mode=localStorage.getItem('snd')||'piano'}catch(e){}
+// ===== real instrument samples (MusyngKite soundfont, CC BY-SA 3.0) =====
+window.SAMP=(()=>{const D={},buf={},pend={},load={};const NM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],nm=m=>NM[m%12]+(Math.floor(m/12)-1);
+ const get=k=>{if(load[k])return load[k];load[k]=new Promise((res,rej)=>{if(window.SF_DATA&&SF_DATA[k])return res();const sc=document.createElement('script');sc.src='sf-'+k+'.js';sc.onload=()=>window.SF_DATA&&SF_DATA[k]?res():rej();sc.onerror=rej;document.head.append(sc)}).then(()=>{D[k]=SF_DATA[k];buf[k]=buf[k]||{};pend[k]=pend[k]||{}}).catch(()=>{delete load[k];throw 0});return load[k]};
+ const near=(k,m)=>{const d=D[k];if(!d)return null;if(d[nm(m)])return m;for(let i=1;i<48;i++){if(d[nm(m-i)])return m-i;if(d[nm(m+i)])return m+i}return null};
+ const dec=(k,m)=>new Promise(res=>{const a=AUD.ctx(),s=near(k,m);if(!a||s==null)return res(null);if(buf[k][s])return res(s);if(pend[k][s])return pend[k][s].then(()=>res(s));
+  const raw=D[k][nm(s)],bin=atob(raw.slice(raw.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  pend[k][s]=new Promise(r2=>a.decodeAudioData(u.buffer,x=>{const c=x.getChannelData(0);let pk=0;for(let i=0;i<c.length;i+=3){const v=c[i]<0?-c[i]:c[i];if(v>pk)pk=v}x._g=Math.min(30,.42/Math.max(.005,pk));buf[k][s]=x;r2()},()=>r2()));pend[k][s].then(()=>res(s))});
+ async function prep(k,notes){await get(k);await Promise.all([...new Set(notes.map(Math.round))].map(m=>dec(k,m)));return true}
+ const ready=(k,m)=>{const s=near(k,Math.round(m));return s!=null&&buf[k]&&buf[k][s]?s:null};
+ function note(k,m,t0,dur,v,cents,o={}){const a=AUD.ctx(),dest=o.dest||AUD.out();if(!a||!dest)return null;m=Math.round(m);const s=ready(k,m);if(s==null){if(D[k])dec(k,m);return null}
+  const b=buf[k][s],src=a.createBufferSource(),g=a.createGain(),now=a.currentTime+Math.max(0,t0),att=o.att??.01,rel=o.rel??.15,len=Math.max(.05,dur);
+  src.buffer=b;src.playbackRate.value=Math.pow(2,((m-s)*100+(cents||0))/1200);const pk=Math.max(.03,Math.min(1,v))*(b._g||10);
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+att);g.gain.setValueAtTime(pk,now+Math.max(att,len));g.gain.setTargetAtTime(0,now+Math.max(att,len),rel/3);
+  src.connect(g);g.connect(dest);src.start(now);src.stop(now+len+rel*2+.1);return{src,g,s}}
+ return{get,prep,note,ready,has:k=>!!D[k]}})();
+window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let mode='piano';
  const NM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],name=m=>NM[m%12]+(Math.floor(m/12)-1);
- const load=()=>{if(raw||fail)return Promise.resolve();if(loading)return loading;loading=new Promise((res,rej)=>{if(window.PIANO_DATA)return res(window.PIANO_DATA);const sc=document.createElement('script');sc.src='piano.js';sc.onload=()=>window.PIANO_DATA?res(window.PIANO_DATA):rej();sc.onerror=rej;document.head.append(sc)}).then(j=>{raw=j;let m=48;const step=()=>{if(m>84)return;dec(m++);setTimeout(step,25)};step()}).catch(()=>{fail=true});return loading};
+ const load=()=>{if(raw||fail)return Promise.resolve();if(loading)return loading;loading=new Promise((res,rej)=>{if(window.PIANO_DATA)return res(window.PIANO_DATA);const sc=document.createElement('script');sc.src='piano.js';sc.onload=()=>window.PIANO_DATA?res(window.PIANO_DATA):rej();sc.onerror=rej;document.head.append(sc)}).then(j=>{raw=j;const ord=[];for(let x=48;x<=84;x++)ord.push(x);for(let x=47;x>=21;x--)ord.push(x);for(let x=85;x<=108;x++)ord.push(x);let i=0;const step=()=>{if(i>=ord.length)return;dec(ord[i++]);setTimeout(step,15)};step()}).catch(()=>{fail=true});return loading};
  const dec=m=>{if(buf[m]||pend[m]||!raw)return;const k=name(m);if(!raw[k])return;const c=AUD.ctx();if(!c)return;try{const b64=raw[k].slice(raw[k].indexOf(',')+1),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   pend[m]=1;c.decodeAudioData(u.buffer,x=>{const d=x.getChannelData(0);let pk=0;for(let i=0;i<d.length;i+=3){const v=d[i]<0?-d[i]:d[i];if(v>pk)pk=v}x._g=Math.min(30,.42/Math.max(.005,pk));buf[m]=x;delete pend[m]},()=>{delete pend[m]})}catch(e){delete pend[m]}};
  function synth(m,t0,dur,v,cents){const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;const f=440*2**((m-69+cents/100)/12),g=a.createGain(),x=a.createOscillator(),x2=a.createOscillator(),g2=a.createGain(),lp=a.createBiquadFilter();
@@ -609,8 +624,8 @@ window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let
   const pk=.22*v,now=a.currentTime+t0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.012);g.gain.exponentialRampToValueAtTime(pk*.35,now+Math.min(1.2,dur*.8)+.02);g.gain.setTargetAtTime(0,now+dur,.09);
   x.connect(lp);x2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(o);[x,x2].forEach(y=>{y.start(now);y.stop(now+dur+.6)})}
  function note(m,t0=0,dur=1,v=.7,cents=0){m=Math.round(m);if(!Number.isFinite(m))return;while(m<21)m+=12;while(m>108)m-=12;const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;
-  if(mode==='synth'||!raw){load();return synth(m,t0,dur,v,cents||0)}
-  const b=buf[m];if(!b){dec(m);return synth(m,t0,dur,v,cents||0)}
+  if(!raw){load();if(fail)synth(m,t0,dur,v,cents||0);return}
+  const b=buf[m];if(!b){dec(m);return}
   const s=a.createBufferSource(),g=a.createGain(),now=a.currentTime+Math.max(0,t0);s.buffer=b;s.playbackRate.value=Math.pow(2,(cents||0)/1200);
   const pk=Math.max(.05,Math.min(1,v))*(b._g||10);g.gain.setValueAtTime(pk,now);g.gain.setValueAtTime(pk,now+Math.max(.05,dur));g.gain.setTargetAtTime(0,now+Math.max(.05,dur),.12);
   s.connect(g);g.connect(o);s.start(now);s.stop(now+Math.max(.05,dur)+.8)}
@@ -2042,9 +2057,9 @@ function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.clas
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
- p=document.createElement('div');p.id='sndpop';p.innerHTML=`<div class="small">نسخة التطبيق: <b>${window.APPV||''}</b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث</button></div><b>الصوت من الجهاز</b><label class="tg"><input type="radio" name="snd" value="piano" ${PIANO.mode==='piano'?'checked':''}> بيانو كلاسيكي (جراند)</label><label class="tg"><input type="radio" name="snd" value="synth" ${PIANO.mode==='synth'?'checked':''}> صوت بسيط (سنث)</label><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
+ p=document.createElement('div');p.id='sndpop';p.innerHTML=`<div class="small">نسخة التطبيق: <b>${window.APPV||''}</b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث</button></div><b>الصوت من الجهاز</b><label class="tg"><input type="radio" name="snd" value="piano" ${PIANO.mode==='piano'?'checked':''}> بيانو كلاسيكي (جراند)</label><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
  p.addEventListener('change',x=>{if(x.target.name==='snd')PIANO.setMode(x.target.value)});
- p.querySelector('#sndtest').addEventListener('click',()=>{AUD.unlock();const st=p.querySelector('#sndst');PIANO.load().then(()=>{[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.12,1.6,.7));setTimeout(()=>{st.textContent=`حالة الصوت: ${AUD.state==='running'?'شغّال ✓':AUD.state} · البيانو: ${PIANO.ready?'جاهز ✓':PIANO.failed?'ما نزل (يشتغل السنث)':'ينزل…'}`},300)})})});
+ p.querySelector('#sndtest').addEventListener('click',()=>{AUD.unlock();const st=p.querySelector('#sndst');PIANO.load().then(()=>{[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.12,1.6,.7));setTimeout(()=>{st.textContent=`حالة الصوت: ${AUD.state==='running'?'شغّال ✓':AUD.state} · البيانو: ${PIANO.ready?'جاهز ✓':PIANO.failed?'ما نزل، سوي تحديث':'ينزل…'}`},300)})})});
 document.addEventListener('click',e=>{const p=document.getElementById('sndpop');if(p&&!p.contains(e.target)&&e.target.id!=='sndbtn')p.remove()});
 window.CH={keySig,KEYS,Q,blank,tones,notesOf,symHtml,symTxt,why,parse,play,tone,stopAll,nm,pc,clone,formula};
 drawPage();
@@ -2378,12 +2393,15 @@ const RHY={w:{click:{n:'كليك عادي',sig:null},rock:{n:'روك 4/4',sig:4,
  a:{maqsum:{n:'مقسوم',sig:4,st:8,p:{D:'x-----x-',T:'-x-x---x'.replace(/./g,(c,i)=>[1,3,6].includes(i)?'x':'-')}},baladi:{n:'بلدي (مقسوم بلدي)',sig:4,st:8,p:{D:'xx--x---',T:'---x--x-'}},saidi:{n:'سعيدي',sig:4,st:8,p:{D:'x--xx---',T:'-x----x-'}},malfuf:{n:'ملفوف',sig:2,st:8,p:{D:'x-------',T:'---x--x-'}}}};
 let mT=null,mStep=0,mNext=0;
 function drumHit(t,kind,acc){const a=C.tone&&(window.AudioContext||window.webkitAudioContext)?mAC():null;if(!a)return;const now=t;
+ if((kind==='D'||kind==='b')&&SAMP.ready('taiko',kind==='D'?41:38)!=null){SAMP.note('taiko',kind==='D'?41:38,now-a.currentTime,.5,acc?1:.85,0,{rel:.3});return}
+ if(kind==='T'&&SAMP.ready('tom',64)!=null){SAMP.note('tom',64,now-a.currentTime,.25,acc?.9:.75,0,{rel:.12});return}
+ if(kind==='k'&&SAMP.ready('wood',76)!=null){SAMP.note('wood',76,now-a.currentTime,.2,.8,0,{rel:.08});return}
  if(kind==='D'||kind==='b'){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(kind==='D'?110:90,now);o.frequency.exponentialRampToValueAtTime(45,now+.18);g.gain.setValueAtTime(kind==='D'?.9:.8,now);g.gain.exponentialRampToValueAtTime(.001,now+.35);o.connect(g);g.connect(AUD.out());o.start(now);o.stop(now+.4);return}
  if(kind==='click'){const o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.001,now+.05);o.connect(g);g.connect(AUD.out());o.start(now);o.stop(now+.06);return}
  const len={T:.09,s:.16,h:.04,hp:.05,r:.12,k:.03}[kind]||.05,buf=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kind==='r'?1.5:3);
  const sN=a.createBufferSource();sN.buffer=buf;const f=a.createBiquadFilter();f.type=kind==='T'?'bandpass':'highpass';f.frequency.value={T:2200,s:1500,h:7000,hp:6000,r:5000,k:3000}[kind]||4000;const g=a.createGain();g.gain.value={T:.9,s:.7,h:.25,hp:.35,r:.3,k:.6}[kind]||.4;sN.connect(f);f.connect(g);g.connect(AUD.out());sN.start(now)}
 const mAC=()=>AUD.ctx();
-function mStart(){mStop();const a=mAC();if(!a)return;mOn=true;mStep=0;mNext=a.currentTime+.08;const S2=secOf(),R=RHY[S2][mPat]||RHY.w.click;
+function mStart(){SAMP.prep('taiko',[38,41]).catch(()=>{});SAMP.prep('tom',[64]).catch(()=>{});SAMP.prep('wood',[76]).catch(()=>{});mStop();const a=mAC();if(!a)return;mOn=true;mStep=0;mNext=a.currentTime+.08;const S2=secOf(),R=RHY[S2][mPat]||RHY.w.click;
  const steps=R.sig?R.st:mSig*mSub,stepDur=R.sig?(60/mBpm)*R.sig/R.st:(60/mBpm)/mSub;
  mT=setInterval(()=>{while(mNext<a.currentTime+.12){const s=mStep%steps;
    if(R.sig){for(const[k,pat]of Object.entries(R.p))if(pat[s]==='x')drumHit(mNext,k)}
@@ -2851,7 +2869,7 @@ function render(ex,res,W0){const W=Math.max(320,Math.min(980,W0||700)),P=!!ex.pi
 // ---------------- audio / judging ----------------
 let AC=null;const ac=()=>(AC=AUD.ctx());
 function click(t,acc){const a=ac(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1700:1150;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(AUD.out());o.start(t);o.stop(t+.06)}
-function wood(t,dur,midi){const a=ac();if(midi){PIANO.note(midi,t-a.currentTime,dur,.75,0);return;const f=440*2**((midi-69)/12),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.01);g.gain.exponentialRampToValueAtTime(.04,t+Math.max(.08,dur*.9));g.gain.linearRampToValueAtTime(0,t+dur+.02);o.connect(g);g.connect(AUD.out());o.start(t);o.stop(t+dur+.06);return}
+function wood(t,dur,midi){const a=ac();if(midi){PIANO.note(midi,t-a.currentTime,dur,.75,0);return;}if(SAMP.ready('wood',72)!=null){SAMP.note('wood',72,t-a.currentTime,.2,.85,0,{rel:.08});return}SAMP.prep('wood',[72]).catch(()=>{});
  const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='square';o.frequency.value=620;f.type='bandpass';f.frequency.value=900;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(f);f.connect(g);g.connect(AUD.out());o.start(t);o.stop(t+.1)}
 function timeline(ex,ord){const ids=[];let id=0;ex.M.forEach(b=>{const a=[];b.notes.forEach(c=>c.forEach(n=>{if(!n[1])a.push(id++)}));ids.push(a)});
  const o=[];let T=0;ord.forEach(bi=>{let t=0,k=0;ex.M[bi].notes.forEach(c=>c.forEach(n=>{if(!n[1])o.push({t:T+t,d:n[0],m:n[3]!=null?midiOf(n[3]):null,id:ids[bi][k++],bi});t+=n[0]}));T+=ex.barT});return{o,total:T,nIds:id}}
@@ -3028,7 +3046,12 @@ function path(it,g){return g.stages.map(s=>`${(it.w?WSN:SN)[s.s]}${s.s==='a'&&it
 // ---------- player settings ----------
 const S={sp:1,vol:.8,inst:'violin',src:'web',only:false};try{Object.assign(S,JSON.parse(localStorage.getItem('tqset')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('tqset',JSON.stringify(S))}catch(e){}};
-const INST=[['violin','كمان سولو (للتقسيم)'],['ney','ناي'],['strings','وتريات (فرقة)'],['piano','بيانو']];
+const INST=[['violin','كمان (عينات حقيقية)'],['ney','ناي/قصب (عينات شاكوهاتشي)'],['flute','فلوت (عينات حقيقية)'],['strings','وتريات فرقة (عينات حقيقية)'],['piano','بيانو جراند']];
+const SCFG={violin:{att:.035,rel:.22,lg:.07,v:.8},ney:{att:.05,rel:.25,lg:.08,v:.85},flute:{att:.04,rel:.2,lg:.06,v:.8},strings:{att:.14,rel:.45,lg:.16,v:.75}};
+function sampVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const cf=SCFG[kind],g=a.createGain();g.gain.value=S.vol;g.connect(out);let dead=false;
+ return{note(t,n,c,d){if(dead)return;SAMP.note(kind,n,t-a.currentTime,d+cf.lg,cf.v,c||0,{att:cf.att,rel:cf.rel,dest:g})},
+  trill(t,ns,cs,d){if(dead)return;const st=Math.max(.06,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){SAMP.note(kind,ns[q%2],t+x-a.currentTime,st+.03,cf.v*.9,(cs||[])[q%2]||0,{att:.008,rel:.06,dest:g});x+=st;q++}},
+  rest(){},vol(v){g.gain.setTargetAtTime(v,a.currentTime,.03)},kill(){if(dead)return;dead=true;g.gain.setTargetAtTime(0,a.currentTime,.03);setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}}}
 const hz=(n,c)=>440*Math.pow(2,(n-69+(c||0)/100)/12);
 let NOISE=null;
 function makeVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const t0=a.currentTime;
@@ -3061,7 +3084,9 @@ function startAt(i,from,to,si){stopPlayer(true);const it=LIST[i],g=gen(it.m,it.k
  const el=$('tq'+i);if(src==='kb'&&window.ST&&!ST.out){if(el)el.querySelector('.tqst').textContent='الكيبورد مو متصل: اتصل من صفحة السكيل تيون، أو اختار الصوت من الجهاز.';return}
  const lo=Math.min(...g.ev.filter(e=>e.n!=null).map(e=>e.n)),hi=Math.max(...g.ev.filter(e=>e.n!=null).map(e=>e.n));
  P={i,it,g,el,idx:from,from,to,si,next:a.currentTime+.1,starts:{},src,inst:S.inst,uiT:[],stg:-1,L0:lo-pc(lo),H0:hi+(11-pc(hi)),paused:false,done:false};
- P.voice=src==='web'&&S.inst!=='piano'?makeVoice(S.inst):null;P.timer=setInterval(tick,25);tick();ui()}
+ P.voice=null;const go=()=>{if(!P||P.i!==i)return;P.next=AUD.ctx().currentTime+.1;P.voice=src==='web'&&S.inst!=='piano'?(SAMP.has(S.inst)?sampVoice(S.inst):makeVoice(S.inst==='flute'?'ney':S.inst)):null;P.timer=setInterval(tick,25);tick();ui()};
+ if(src==='web'&&S.inst!=='piano'){const ns=[];g.ev.slice(from,to).forEach(e=>{if(e.n!=null)ns.push(e.n);if(e.tr)ns.push(...e.tr)});if(el)el.querySelector('.tqst').textContent='جاري تحميل صوت الآلة…';P.timer=0;
+  SAMP.prep(S.inst,ns).then(go).catch(go)}else go()}
 function sched(e,t,beat){const d=(e.d||.5)*beat,a=AUD.ctx(),rel=Math.max(0,t-a.currentTime);
  if(P.src==='kb'&&window.ST&&ST.out){if(e.r)return d;if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){CH.play([e.tr[q%2]],rel+x,st*1.05,'kb');x+=st;q++}}else CH.play([e.n],rel,d*1.02,'kb');return d}
  if(P.voice){if(e.r)P.voice.rest(t);else if(e.tr)P.voice.trill(t,e.tr,e.cc||[e.c||0,e.c||0],d);else P.voice.note(t,e.n,e.c,d);return d}
@@ -3121,7 +3146,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v26 · 26 ديسمبر';
+window.APPV='v27 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
