@@ -669,6 +669,7 @@ window.VRV=(()=>{let tk=null,pr=null;const jobs={};let seq=0;
  const box=(xml,o={})=>{const id='vb'+(++seq);jobs[id]={xml,o};requestAnimationFrame(fill);return `<div class="vrvbox" id="${id}" style="min-height:${o.minH||120}px;background:#fff;border-radius:10px;direction:ltr;overflow:hidden"><div class="small" style="padding:20px;color:#888;text-align:center">⏳ يجهّز النوتة…</div></div>`};
  function fill(){const ids=Object.keys(jobs).filter(id=>document.getElementById(id));if(!ids.length)return;load().then(()=>{ids.forEach(id=>{const el=document.getElementById(id),j=jobs[id];if(!el||!j)return;delete jobs[id];
    try{const W=Math.max(300,el.clientWidth||el.parentElement.clientWidth||600);el.innerHTML=svg(j.xml,W,j.o);el.style.minHeight='';el.querySelectorAll('svg').forEach(s=>{s.style.width='100%';s.style.height='auto';s.style.display='block'});if(j.o.after)j.o.after(el)}catch(e){el.innerHTML='<p class="small" style="padding:12px">ما قدرت أرسم النوتة</p>'}})}).catch(()=>ids.forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<p class="small" style="padding:12px">محرك النوتة ما نزل، سوي تحديث</p>'}))}
+ try{let pend=0;new MutationObserver(()=>{if(pend||!Object.keys(jobs).length)return;pend=1;requestAnimationFrame(()=>{pend=0;fill()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
  return{load,svg,box,fill,get tk(){return tk}}})();
 window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let mode='piano';
  const NM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],name=m=>NM[m%12]+(Math.floor(m/12)-1);
@@ -2139,6 +2140,120 @@ drawPage();
 
 </script>
 <script>
+// ===== NTN: كتابة النوتة الصحيحة (تهجئة نظرية + MusicXML لمحرك Verovio) =====
+window.NTN=(()=>{
+const LET='CDEFGAB',SEMI=[0,2,4,5,7,9,11],pc=x=>((x%12)+12)%12;
+const AN={'-2':'flat-flat','-1.5':'three-quarters-flat','-1':'flat','-0.5':'slash-flat','0':'natural','0.5':'quarter-sharp','1':'sharp','1.5':'three-quarters-sharp','2':'double-sharp'};
+const ASYM={'-2':'𝄫','-1':'♭','-0.5':'𝄳','0':'','0.5':'𝄲','1':'♯','2':'𝄪'};
+// نوتة = {s: رقم الحرف 0-6 (C..B), a: التحويل (−2..2، و±0.5 للربع), o: الأوكتاف}
+const midi=n=>12*(n.o+1)+SEMI[n.s]+n.a;
+function at(s,m){s=((s%7)+7)%7;let o=Math.floor(m/12)-1,a=m-(12*(o+1)+SEMI[s]);while(a>6){o++;a-=12}while(a<-6){o--;a+=12}return{s,a:Math.round(a*2)/2,o}}
+const name=n=>LET[n.s]+(ASYM[n.a]??'')+n.o, nameNo=n=>LET[n.s]+(ASYM[n.a]??'');
+// تهجئة القرار حسب نوع الكورد / المفتاح
+const SHP=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]];
+const FLP=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+const ROOT={maj:[0,'b',2,'b',4,5,'#',7,'b',9,'b',11],min:[0,'#',2,'b',4,5,'#',7,'#',9,'b',11],dim:[0,'#',2,'#',4,5,'#',7,'#',9,'#',11],aug:[0,'b',2,'b',4,5,'b',7,'b',9,'b',11]};
+function rootLetter(p,fam='maj'){p=pc(p);const t=ROOT[fam]||ROOT.maj;const k=t[p];return k==='#'?SHP[p][0]:k==='b'?FLP[p][0]:SHP[p][0]}
+function fam(iv,q){const S=new Set(iv.map(x=>x%12));if(q==='dim'||q==='dim7'||q==='m7b5')return'dim';if(q==='aug'||(S.has(4)&&S.has(8)&&!S.has(7)&&q!=='alt'))return'aug';if(S.has(3)&&!S.has(4))return'min';return'maj'}
+// درجة المسافة (كم حرف فوق القرار) حسب سياق الكورد
+function deg(i,S,q){const has=x=>S.has(x);
+ switch(i){case 0:case 12:case 24:return 0;case 1:case 13:return 1;case 2:case 14:return 1;
+  case 3:return 2;case 15:return has(4)||has(16)?1:2;case 4:case 16:return 2;case 5:case 17:return 3;
+  case 6:return(q==='dim'||q==='dim7'||q==='m7b5'||!has(7))&&!has(17)&&q!=='alt'?4:3;case 18:return 3;case 7:case 19:return 4;
+  case 8:return(q==='aug'||!has(7))&&q!=='alt'&&!has(20)?4:5;case 20:return 5;
+  case 9:return q==='dim7'?6:5;case 21:return 5;case 10:case 11:case 22:case 23:return 6;default:return Math.round(i*7/12)%7}}
+// كورد: قرار (pc) + مسافات بالنص تون + نوتات midi تنعزف → نوتات مهجّاة
+function spellChord(r,iv,mids,q,fm){const S=new Set(iv),rs=rootLetter(r,fm||fam(iv,q));
+ return mids.map(m=>{const i=iv.find(x=>pc(r+x)===pc(m));const d=i==null?Math.round(pc(m-r)*7/12):deg(i,S,q);return at(rs+d,m)})}
+// كورد بالجملة: قرار مهجّى مسبقاً (حرف) + مسافات
+function spellOn(rs,r,iv,mids,q){const S=new Set(iv);return mids.map(m=>{const i=iv.find(x=>pc(r+x)===pc(m));const d=i==null?Math.round(pc(m-r)*7/12):deg(i,S,q);return at(rs+d,m)})}
+// مسافة لحنية/هارمونية: [مسافة بالنص تون] → عدد الحروف
+const IVL=[0,1,1,2,2,3,3,4,5,5,6,6,7];
+function spellInterval(b,i){ // يختار تهجئة للنوتة السفلى بدون دبل علامات في الثانية
+ const cands=[SHP[pc(b)],FLP[pc(b)]];let best=null;
+ for(const[s]of cands){const lo=at(s,b),hi=at(s+IVL[Math.abs(i)]*(i<0?-1:1),b+i);const sc=Math.abs(lo.a)+Math.abs(hi.a)*1.01+(Math.abs(hi.a)>1?10:0);if(!best||sc<best.sc)best={lo,hi,sc}}
+ return[best.lo,best.hi]}
+// ربع تون (سنت): أقرب حرف مع تحويل ±0.5
+function spellCents(baseN,cents,degIdx){const m=midi(baseN)+cents/100;const s=baseN.s+degIdx;return at(s,m)}
+// ======= MusicXML =======
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const head=(parts)=>`<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">${parts}</part></score-partwise>`;
+const pitchX=n=>`<pitch><step>${LET[n.s]}</step>${n.a?`<alter>${n.a}</alter>`:''}<octave>${n.o}</octave></pitch>`;
+function staffOf(ns,layout){if(layout==='tr')return()=>1;if(layout==='bs')return()=>1;return n=>midi(n)>=60?1:2}
+function pickLayout(all){if(!all.length)return'tr';const ms=all.map(midi),lo=Math.min(...ms),hi=Math.max(...ms);if(lo>=55)return'tr';if(hi<=64)return'bs';return'gs'}
+const KSO=[3,0,4,1,5,2,6];const ksAlt=ks=>{const A=[0,0,0,0,0,0,0];for(let i=0;i<Math.abs(ks||0);i++)A[ks>0?KSO[i]:KSO[6-i]]=ks>0?1:-1;return A};
+const clefsX=(lay,ks,bt=4)=>`<attributes><divisions>12</divisions><key print-object="${ks?'yes':'no'}"><fifths>${ks||0}</fifths></key><time print-object="no"><beats>${bt}</beats><beat-type>4</beat-type></time>${lay==='gs'?'<staves>2</staves><part-symbol>brace</part-symbol><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef>':lay==='bs'?'<clef><sign>F</sign><line>4</line></clef>':'<clef><sign>G</sign><line>2</line></clef>'}</attributes>`;
+const word=(t,pl='above',st=1,o={})=>`<direction placement="${pl}"><direction-type><words${o.b?' font-weight="bold"':''}${o.i?' font-style="italic"':''}${o.sz?` font-size="${o.sz}"`:''}>${esc(t)}</words></direction-type>${st>1?`<staff>${st}</staff>`:''}</direction>`;
+// كتل: كل كتلة مازورة. seq=true يعني النوتات ورا بعض (لحني)، غير كذا كورد واحد
+// blocks: [{notes:[n...], seq?, top?, bot?, ks?, fing?:[...], color?}]
+function blocks(B,o={}){const all=B.flatMap(b=>b.notes);const lay=o.layout||pickLayout(all);const st=lay==='gs'?(n=>midi(n)>=60?1:2):()=>1;
+ let x='',PREV={},NEXT={};B.forEach((b,bi)=>{PREV=NEXT;NEXT={};const groups=b.seq?b.notes.map(n=>[n]):[b.notes];const N=groups.length;
+  let m=`<measure number="${bi+1}">`;
+  if(bi===0)m+=clefsX(lay,B[0].ks,4*N);
+  else m+=`<attributes><time print-object="no"><beats>${4*N}</beats><beat-type>4</beat-type></time></attributes>`;
+  if(b.top)m+=word(b.top,'above',1,{b:1});
+  if(b.bot)m+=word(b.bot,'below',lay==='gs'?2:1,{i:0});
+  const staves=lay==='gs'?[1,2]:[1];
+  staves.forEach((S,si)=>{if(si>0)m+=`<backup><duration>${48*N}</duration></backup>`;
+   const accSt={},KA=ksAlt(B[0].ks),PV=(PREV[S]||{}),CUR=(NEXT[S]={});
+   groups.forEach(g=>{const ns=g.filter(n=>st(n)===S).sort((a,c)=>midi(a)-midi(c));
+    if(!ns.length){m+=`<note><rest/><duration>48</duration><voice>${S}</voice><type>whole</type>${lay==='gs'?`<staff>${S}</staff>`:''}</note>`;return}
+    ns.forEach((n,k)=>{const key=n.s+'_'+n.o,prev=accSt[key];const base=prev!==undefined?prev:KA[n.s];const show=n.a!==base||n.cour||(prev===undefined&&PV[n.s]!==undefined&&PV[n.s]!==n.a);accSt[key]=n.a;CUR[n.s]=n.a;
+     m+=`<note${b.color?` color="${b.color}"`:''}>${k?'<chord/>':''}${pitchX(n)}<duration>48</duration><voice>${S}</voice><type>whole</type>${show?`<accidental>${AN[String(n.a)]}</accidental>`:''}${lay==='gs'?`<staff>${S}</staff>`:''}${n.f!=null?`<notations><technical><fingering placement="${S===2?'below':'above'}">${n.f}</fingering></technical></notations>`:''}</note>`})})});
+  m+=bi===B.length-1&&o.final!==false?'<barline location="right"><bar-style>light-heavy</bar-style></barline>':'';
+  x+=m+'</measure>'});
+ return head(x)}
+// ======= لحن بإيقاع حقيقي (divisions 12 للنوار) =======
+const TY={48:['whole',0],36:['half',1],24:['half',0],18:['quarter',1],12:['quarter',0],9:['eighth',1],6:['eighth',0],3:['16th',0]};
+const PIECES=[48,36,24,18,12,9,6,3];
+function splitDur(pos,d,barT){const out=[];while(d>0){const room=barT-(pos%barT);let take=Math.min(d,room);let p=PIECES.find(x=>x<=take&&(x<=12||pos%12===0)&&(x!==36||pos%barT===0)&&(x!==24||pos%24===0)&&(x!==18||pos%12===0));if(!p)p=3;out.push(p);pos+=p;d-=p}return out}
+// staves: [{ev:[{n:نوتة|null, d:ticks, tup?:true (تريوليه كروش=4), g?:true (نوتة زينة), f?:إصبع, fp?:'above'|'below'}], clef?:'G'|'F'}]
+function melody(staves,o={}){const barT=(o.beats||4)*12;const two=staves.length>1;
+ // نوزّع كل ستاف على مازورات
+ const perStaff=staves.map(sv=>{const ms=[[]];let pos=0;
+  sv.ev.forEach(e=>{if(e.g){ms[ms.length-1].push({...e,gr:1});return}
+   if(e.tup){ms[ms.length-1].push({...e,piece:4,ty:['eighth',0],tp:1,pos,first:1});pos+=4;if(pos%barT===0)ms.push([]);return}
+   const parts=splitDur(pos,e.d,barT);parts.forEach((p,k)=>{ms[ms.length-1].push({...e,piece:p,ty:TY[p],tieS:k<parts.length-1,tieE:k>0,pos,first:k===0});pos+=p;if(pos%barT===0)ms.push([])})});
+  if(!ms[ms.length-1].length)ms.pop();
+  // تكملة آخر مازورة بسكتات
+  const lastLen=pos%barT;if(lastLen){let p=pos;const end=pos+barT-lastLen;while(p<end){const room=end-p,b=p%barT;let q=b%48===0&&room>=48?48:b%24===0&&room>=24?24:b%12===0&&room>=12?12:b%6===0&&room>=6?6:3;ms[ms.length-1].push({n:null,piece:q,ty:TY[q],pos:p});p+=q}}
+  return ms});
+ const nM=Math.max(...perStaff.map(x=>x.length));
+ let x='';
+ for(let mi=0;mi<nM;mi++){let m=`<measure number="${mi+1}">`;
+  if(mi===0)m+=`<attributes><divisions>12</divisions><key><fifths>${o.ks||0}</fifths></key><time${o.hideTime?' print-object="no"':''}><beats>${o.beats||4}</beats><beat-type>4</beat-type></time>${two?'<staves>2</staves><part-symbol>brace</part-symbol>':''}${staves.map((sv,i)=>`<clef${two?` number="${i+1}"`:''}><sign>${sv.clef||'G'}</sign><line>${(sv.clef||'G')==='G'?2:4}</line></clef>`).join('')}</attributes>`;
+  if(mi===0&&o.top)m+=word(o.top,'above',1,{b:1,i:1});
+  perStaff.forEach((ms,si)=>{const S=si+1;const ev=ms[mi]||[{n:null,piece:barT,ty:['whole',0],whole:1}];if(si>0)m+=`<backup><duration>${barT}</duration></backup>`;
+   // البيم: داخل كل ضربة (12)، والتريوليه مجموعات
+   const beamable=ev.map(e=>!e.gr&&e.n&&e.piece<12);const beat=e=>Math.floor((e.pos%barT)/12);
+   const bm=ev.map(()=>({}));
+   for(let i=0;i<ev.length;){if(!beamable[i]){i++;continue}let j=i;while(j+1<ev.length&&beamable[j+1]&&beat(ev[j+1])===beat(ev[i]))j++;
+    if(j>i){const lv=k=>ev[k].piece<=3?2:1;for(let L=1;L<=2;L++)for(let k=i;k<=j;k++){if(lv(k)<L)continue;const pv=k>i&&lv(k-1)>=L,nx=k<j&&lv(k+1)>=L;bm[k][L]=pv&&nx?'continue':pv?'end':nx?'begin':(k<j?'forward hook':'backward hook')}}
+    i=j+1}
+   const acc={};
+   ev.forEach((e,i)=>{if(e.whole){m+=`<note><rest measure="yes"/><duration>${barT}</duration><voice>${S}</voice>${two?`<staff>${S}</staff>`:''}</note>`;return}
+    let nx='<note>';if(e.gr)nx+='<grace slash="yes"/>';
+    if(!e.n)nx+='<rest/>';else nx+=pitchX(e.n);
+    if(!e.gr)nx+=`<duration>${e.piece}</duration>`;
+    if(e.n&&e.tieS)nx+='<tie type="start"/>';if(e.n&&e.tieE)nx+='<tie type="stop"/>';
+    nx+=`<voice>${S}</voice><type>${e.gr?'eighth':e.ty[0]}</type>${!e.gr&&e.ty[1]?'<dot/>':''}`;
+    if(e.n){const key=e.n.s+'_'+e.n.o,prev=acc[key];let show;if(e.tieE){show=false;acc[key]='?'}else{show=e.n.a!==0?prev!==e.n.a:(prev!==undefined&&prev!==0);acc[key]=e.n.a}
+     if(show)nx+=`<accidental>${AN[String(e.n.a)]}</accidental>`}
+    if(e.tp)nx+='<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>';
+    if(two)nx+=`<staff>${S}</staff>`;
+    for(let L=1;L<=2;L++)if(bm[i][L])nx+=`<beam number="${L}">${bm[i][L]}</beam>`;
+    let nt='';if(e.n&&e.tieS)nt+='<tied type="start"/>';if(e.n&&e.tieE)nt+='<tied type="stop"/>';
+    if(e.tp){const p=e.pos%12;if(p===0)nt+=`<tuplet type="start" bracket="${beamable[i]?'no':'yes'}"/>`;if(p===8)nt+='<tuplet type="stop"/>'}
+    if(e.n&&e.f!=null&&(e.first||e.gr))nt+=`<technical><fingering placement="${e.fp||(S===2?'below':'above')}">${e.f}</fingering></technical>`;
+    if(nt)nx+=`<notations>${nt}</notations>`;
+    m+=nx+'</note>'})});
+  if(mi===nM-1)m+='<barline location="right"><bar-style>light-heavy</bar-style></barline>';
+  x+=m+'</measure>'}
+ return head(x)}
+// صندوق جاهز للعرض
+function show(xml,o={}){return window.VRV?VRV.box(xml,Object.assign({minH:o.minH||130,scale:o.scale||40},o)):''}
+return{LET,SEMI,midi,at,name,nameNo,rootLetter,fam,deg,spellChord,spellOn,spellInterval,spellCents,blocks,melody,show,pickLayout,SHP,FLP,AN}})();
+
 {
 const $=i=>document.getElementById(i);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -2224,7 +2339,7 @@ function make(){
   else if(S2==='oct'){const b=lv===2?rnd([36,48,60]):48;curQ={kind:'oct',notes:[b+p,b+p+12],ans:p}}
   else curQ={kind:'one',notes:[O()+p],ans:p};
   opts(pcs.map(p=>[p,`${SH[p]} <small>${ARN[p]}</small>`]))}
- if(mode==='chord'){const ids=(picks.ch&&picks.ch.length>=2?picks.ch:CDEF[lv]),id=rnd(ids),r=pc(Math.floor(Math.random()*12));const mk=x=>{const c=C.parse(x);c.r=r;c.rn=SH[r];return c};curQ={c:mk(id),ans:id,mk,ids};opts(ids.map(x=>[x,`<span class="sym">${esc(CTL.find(y=>y.id===x)?.n||x)}</span>`]))}
+ if(mode==='chord'){const ids=(picks.ch&&picks.ch.length>=2?picks.ch:CDEF[lv]),id=rnd(ids),r=pc(Math.floor(Math.random()*12));const mk=x=>{const c=C.parse(x);c.r=r;try{c.rn=rootName(r,C.tones(c),qOf(c))}catch(e){c.rn=SH[r]}return c};curQ={c:mk(id),ans:id,mk,ids};opts(ids.map(x=>[x,`<span class="sym">${esc(CTL.find(y=>y.id===x)?.n||x)}</span>`]))}
  if(mode==='int'){const b=55+Math.floor(Math.random()*8);
   if(S2==='a'){const L=AINTL[lv],i=rnd(L);curQ={ai:1,i,b,dir:'up',ans:i};opts(L.map(i=>[i,AINT[i]]))}
   else{const L=lv===0?[3,4,5,7,12]:[1,2,3,4,5,6,7,8,9,10,11,12];const i=rnd(L),dir=lv===2?rnd(['up','down','harm']):'up';curQ={i,b,dir,ans:i};opts(L.map(i=>[i,`${INT[i]} <small dir="ltr">${INTC[i]}</small>`]))}}
@@ -2245,7 +2360,7 @@ function make(){
 }
 function drawDictKb(){const m={};curQ.inp.forEach((x,i)=>m[x]={c:'u',l:i+1});$('xkb').innerHTML=`<p class="small">اعزف اللي سمعته (${curQ.mel.length} نوتات، أول وحدة دو): ${curQ.inp.map(x=>RFL[pc(x)]).join(' ')||'—'} <button id="xdel">مسح</button></p>`+kbHTML(60,83,m,'rkb dkb')}
 $('xkb').addEventListener('click',e=>{if(e.target.id==='xdel'){curQ.inp=[];drawDictKb();return}const k=e.target.closest('[data-m]');if(!k||answered||!curQ)return;const m=+k.dataset.m;C.tone(m,0,.5,.6);curQ.inp.push(m);drawDictKb();
- if(curQ.inp.length===curQ.mel.length){answered=true;const ok=curQ.inp.every((x,i)=>x===curQ.mel[i]);if(!curQ.tried)sc(ok);curQ.tried=1;if(!ok){curQ.exHTML=`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>`;$('xfb').innerHTML=`<div class="why"><b>غلط.</b> إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><div class="row" style="margin-top:8px"><button id="xretry" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">🔁 حاول نفس اللحن</button><button id="xreveal">👁 وريني الصح</button></div></div>`;return}$('xfb').innerHTML=ok?`<div class="ok"><b>صح ✓</b></div>`:`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>`}});
+ if(curQ.inp.length===curQ.mel.length){answered=true;const ok=curQ.inp.every((x,i)=>x===curQ.mel[i]);if(!curQ.tried)sc(ok);curQ.tried=1;if(!ok){curQ.exHTML=`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>${ntHTML(null,false)}`;$('xfb').innerHTML=`<div class="why"><b>غلط.</b> إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><div class="row" style="margin-top:8px"><button id="xretry" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">🔁 حاول نفس اللحن</button><button id="xreveal">👁 وريني الصح</button></div></div>`;return}$('xfb').innerHTML=ok?`<div class="ok"><b>صح ✓</b></div>${ntHTML(null,true)}`:`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>`}});
 function playQ(){if(!curQ)return;C.stopAll();const S2=secOf();
  if(mode==='note'){const N=curQ.notes;if(curQ.kind==='one')pl([N[0]],0,1.4);else if(curQ.kind==='oct'){pl([N[0]],0,.9);pl([N[1]],1,.9);pl(N,2,1.4)}else{pl([N[0]],0,1);pl([N[1]],1.15,1.2)}}
  if(mode==='chord'){const n=C.notesOf(curQ.c);pl(n,0,1.6);n.slice(1).forEach((x,i)=>pl([x],1.9+i*.32,.5))}
@@ -2259,6 +2374,58 @@ function playQ(){if(!curQ)return;C.stopAll();const S2=secOf();
 }
 function playScale(s,b,mel){const c=s.c;let seq;if(mel)seq=mel.map(i=>c[i]);else if(lv===0)seq=[...c,...c.slice(0,-1).reverse()];else seq=c;const sp=lv===0?.42:.36;
  seq.forEach((x,i)=>{const m=b+Math.floor(x/100),ce=x-Math.floor(x/100)*100;C.tone(m,i*sp,i===seq.length-1?.9:sp*.95,.6,ce)})}
+// ---------- النوتة الصحيحة على المدرج بعد الجواب ----------
+const NT=window.NTN,WR='#C0392B';
+const spS=(m,p)=>NT.at(NT.SHP[pc(p==null?m:p)][0],m),spF=(m,p)=>NT.at(NT.FLP[pc(p==null?m:p)][0],m);
+const nmL=ns=>ns.map(NT.name).join('  ');
+function qOf(c){return c.alt&&c.alt.includes('alt')?'alt':c.q}
+function chordNotes(c){const iv=C.tones(c),q=qOf(c);return NT.spellChord(c.r,iv,C.notesOf(c),q,NT.fam(iv,q))}
+function rootName(r,iv,q){const s=NT.rootLetter(r,NT.fam(iv,q));return NT.nameNo(NT.at(s,60+pc(r)))}
+function scaleNotes(b,cents){let cs=[...new Set(cents.map(x=>Math.round(x)))].sort((a,c)=>a-c);if(cs[cs.length-1]<1150)cs.push(1200);
+ const ms=cs.map(c=>b+c/100),n=cs.length-1;let best=null;
+ for(const cand of [NT.SHP[pc(b)],NT.FLP[pc(b)]]){const s0=cand[0];let out=[],sc=0;
+  if(n===7){out=ms.map((m,i)=>NT.at(s0+i,m))}
+  else{let prev=s0-1;out=ms.map((m,i)=>{if(i===0){prev=s0;return NT.at(s0,m)}let o=null;for(const d of [1,2,0]){const t=NT.at(prev+d,m);if(Math.abs(t.a)<=1&&(!o||Math.abs(t.a)<Math.abs(o.a)-0.01||(d===1&&Math.abs(t.a)<=Math.abs(o.a))))o={...t,d}}if(!o)o={...NT.at(prev+1,m),d:1};prev=prev+o.d;delete o.d;return o})}
+  out.forEach(x=>{sc+=Math.abs(x.a)+(Math.abs(x.a)>1?10:0)});if(!best||sc<best.sc)best={out,sc}}
+ return best.out}
+function keyTonicLetter(name){return 'CDEFGAB'.indexOf(name[0])}
+function keyScale(name,tpc,minor){const st=minor?[0,2,3,5,7,8,10,12]:[0,2,4,5,7,9,11,12];const s0=keyTonicLetter(name);const base=60+pc(tpc);return st.map((x,i)=>NT.at(s0+i,base+x))}
+function triadIn(name,tpc,deg,q,ks){ // ثلاثي على درجة من المفتاح (حروف السلم)
+ const s0=keyTonicLetter(name);const r=pc(tpc+[0,2,4,5,7,9,11][deg]);const iv=C.Q[q].iv;const rs=s0+deg;const base=55+((r-55)%12+12)%12;return NT.spellOn(rs,r,iv,iv.map(x=>base+x),q)}
+function ntBox(B,o){try{const X=NT.blocks(B,o||{});if(window.__ntx)window.__ntx.push(X);return NT.show(X,{minH:o&&o.h||140,scale:o&&o.sc||40})}catch(e){console.warn(e);return''}}
+function ntHTML(v,ok){if(!window.NTN||!window.VRV||!curQ)return'';try{
+ const B=[],pick=!ok&&v!=null;let cap='';
+ if(mode==='note'){const N=curQ.notes;let cor,pk;
+  if(curQ.kind==='pair'){cor=N.map(m=>spS(m));if(pick){const[a,b]=String(v).split('-').map(Number);pk=[spS(N[0]-pc(N[0])+a),spS(N[1]-pc(N[1])+b)]}}
+  else if(curQ.kind==='oct'){cor=N.map(m=>spS(m));if(pick)pk=N.map(m=>spS(m-pc(m)+ +v))}
+  else{cor=[spS(N[0])];if(pick)pk=[spS(N[0]-pc(N[0])+ +v)]}
+  B.push({notes:cor,seq:true,top:nmL(cor)});if(pk)B.push({notes:pk,seq:true,top:nmL(pk),color:WR})}
+ else if(mode==='chord'){const c=curQ.c;B.push({notes:chordNotes(c),top:C.symTxt(c)});if(pick){const p=curQ.mk(v);B.push({notes:chordNotes(p),top:C.symTxt(p),color:WR})}}
+ else if(mode==='int'){const b=curQ.b;
+  if(curQ.ai){const mk=i=>{const m2=b+i/100;let best=null;for(const[s]of[NT.SHP[pc(b)],NT.FLP[pc(b)]]){const lo=NT.at(s,b);const d=Math.max(0,Math.round(i/100*7/12));for(const dd of[d,d+1,d-1]){if(dd<0)continue;const hi=NT.at(s+dd,m2);const sc=Math.abs(lo.a)+Math.abs(hi.a)+(Math.abs(hi.a)>1?9:0);if(!best||sc<best.sc)best={lo,hi,sc}}}return[best.lo,best.hi]};
+   const c2=mk(curQ.i);B.push({notes:c2,seq:true,top:nmL(c2)});cap=`على المدرج: الأسود ${AINT[curQ.i]}`;if(pick){const p=mk(+v);B.push({notes:p,seq:true,top:nmL(p),color:WR});cap+=`، والأحمر اختيارك (${AINT[+v]})`}cap+='.'}
+  else{const mk=i=>{const[lo,hi]=NT.spellInterval(b,i);return curQ.dir==='down'?[hi,lo]:[lo,hi]};const c2=mk(curQ.i);B.push({notes:c2,seq:curQ.dir!=='harm',top:INTC[curQ.i]});if(pick){const p=mk(+v);B.push({notes:p,seq:curQ.dir!=='harm',top:INTC[+v],color:WR})}}}
+ else if(mode==='scale'){const c2=scaleNotes(curQ.b,curQ.s.c);B.push({notes:c2,seq:true});cap=`على المدرج: الأسود ${esc(curQ.s.n)}`;if(pick){const ps=curQ.P.find(x=>x.id===v);if(ps){B.push({notes:scaleNotes(curQ.b,ps.c),seq:true,color:WR});cap+=`، والأحمر اختيارك (${esc(ps.n)})`}}cap+='.'}
+ else if(mode==='prog'){const mkSeq=(seq,col)=>{const fam=curQ.S2==='w'?'maj':'min';const s0=NT.rootLetter(curQ.tonic,fam);
+   seq.forEach((rn,i)=>{const c=progChord(rn,curQ.tonic,curQ.S2);const deg='I II III IV V VI VII'.split(' ').indexOf(rn.replace(/[♭b#7]/g,'').toUpperCase());const iv=C.tones(c);const rs=s0+Math.max(0,deg);c.rn=NT.nameNo(NT.at(rs,60+c.r));const mids=C.notesOf(c).map((m,j)=>j===0&&m<43?m+12:m);B.push({notes:NT.spellOn(rs,c.r,iv,mids,c.q),top:C.symTxt(c),bot:rn,color:col})})};
+  mkSeq(curQ.seq);if(pick){cap='الصف الأول (أسود) الصح، والثاني (أحمر) اختيارك.';const out1=ntBox(B,{h:150,sc:32});B.length=0;mkSeq(String(v).split(' '),WR);return `<div class="ntans"><p class="small">${cap}</p>${out1}${ntBox(B,{h:150,sc:32})}</div>`}}
+ else if(mode==='inv'){const iv=C.Q[curQ.q].iv;const mk=inv=>{const ns=iv.map((x,i)=>curQ.r+x+(i<inv?12:0)).sort((a,b)=>a-b);const sp=NT.spellChord(curQ.r,iv,ns,curQ.q);const c=C.blank();c.r=pc(curQ.r);c.q=curQ.q;c.rn=rootName(curQ.r,iv,curQ.q);return{notes:sp,top:C.symTxt(c)+(inv?'/'+NT.nameNo(sp[0]):'')}};
+  B.push(mk(curQ.ans));if(pick)B.push({...mk(+v),color:WR})}
+ else if(mode==='dict'){const sp=m=>lv===2?spF(m):spS(m);B.push({notes:curQ.mel.map(sp),seq:true});if(!ok&&curQ.inp.length)B.push({notes:curQ.inp.map(sp),seq:true,color:WR})}
+ else if(mode==='keysig'){const k=curQ.k;const name=curQ.ans;B.push({notes:keyScale(name,curQ.tonic,curQ.minor),seq:true,ks:k[0],top:name+(curQ.minor?'':' ')})}
+ else if(mode==='cof'){const k=curQ.k,ti=curQ.ti;if(!k)return'';
+  if(ti===0)B.push({notes:keyScale(k[1],k[3],false),seq:true,ks:k[0],top:k[1]});
+  else if(ti===5)B.push({notes:keyScale(k[2],pc(k[3]+9),true),seq:true,ks:k[0],top:k[2]});
+  else if(ti===1)B.push({notes:triadIn(k[1],k[3],5,'m'),ks:k[0],top:k[2]});
+  else if(ti===2)B.push({notes:triadIn(k[1],k[3],4,'maj'),ks:k[0],top:'V'});
+  else if(ti===3)B.push({notes:triadIn(k[1],k[3],3,'maj'),ks:k[0],top:'IV'});
+  else if(ti===4){[[1,'m7','ii7'],[4,'7','V7'],[0,'maj7','Imaj7']].forEach(([d,q,l])=>B.push({notes:triadIn(k[1],k[3],d,q),ks:k[0],top:l}))}}
+ else return'';
+ if(!B.length)return'';
+ if(!cap)cap=B.some(b=>b.color)?'على المدرج: الأسود هو الصح، والأحمر اختيارك.':'على المدرج:';
+ return `<div class="ntans"><p class="small">${cap}</p>${ntBox(B,mode==='prog'?{h:150,sc:32}:{})}</div>`}catch(e){console.warn('ntHTML',e);return''}}
+
+window.__TR={q:()=>curQ,ntHTML:(v,o)=>ntHTML(v,o),RFL:()=>RFL,C:()=>C,RUNS:()=>RUNS,runXML:r=>runXML(r),setTr:x=>{rTr=x},scaleXML:(a,b,c,d,e)=>scaleXML(a,b,c,d,e),F:t=>t==='maj'?MAJF:MINF,voicings:(k,t)=>voicings(k,t),VT:()=>VT};
 function progChord(rn,tonic,S2){const[o,q]=RN[S2][rn];const c=C.blank();c.r=pc(tonic+o);c.q=q;return c}
 function playProg(seq,tonic,S2){seq.forEach((rn,i)=>{const c=progChord(rn,tonic,S2);let n=C.notesOf(c);pl(n,i*1.15,1.1)})}
 // ---------- staff & key signature ----------
@@ -2292,7 +2459,7 @@ function makeCof(){const max=[2,4,7][lv];const L=KS6.filter(k=>Math.abs(k[0])<=m
   ()=>({q:`إيش الـ IV في مفتاح ${k[1]}؟`,a:byPc(pc(k[3]+5)),o:KS6.map(x=>x[1])}),
   ()=>{const fl=k[0]<0;const n=p=>(fl?FL:SH)[pc(p)];const a=`${n(k[3]+2)}m7 – ${n(k[3]+7)}7 – ${n(k[3])}maj7`;const o=[a];[1,3,5,7,9,10].forEach(d=>o.push(`${n(k[3]+d+2)}m7 – ${n(k[3]+d+7)}7 – ${n(k[3]+d)}maj7`));return{q:`ii–V–I في ${k[1]} ماجور؟`,a,o}},
   ()=>({q:`مفتاح ${k[2]} المينور فيه كم علامة؟`,a:k[0]===0?'بدون':`${Math.abs(k[0])} ${k[0]>0?'دييز':'بيمول'}`,o:['بدون',...[1,2,3,4,5,6].flatMap(n=>[`${n} دييز`,`${n} بيمول`])]})];
- const T=rnd(types)();const others=shuffle([...new Set(T.o.filter(x=>x!==T.a))]).slice(0,3);curQ={ans:T.a,tonic:k[3]};$('staff').innerHTML=`<p class="big" style="text-align:center">${esc(T.q)}</p>`;opts(shuffle([T.a,...others]).map(x=>[x,`<span dir="ltr">${esc(x)}</span>`]))}
+ const ti=Math.floor(Math.random()*types.length),T=types[ti]();const others=shuffle([...new Set(T.o.filter(x=>x!==T.a))]).slice(0,3);curQ={ans:T.a,tonic:k[3],k,ti};$('staff').innerHTML=`<p class="big" style="text-align:center">${esc(T.q)}</p>`;opts(shuffle([T.a,...others]).map(x=>[x,`<span dir="ltr">${esc(x)}</span>`]))}
 $('staff').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b){clef=b.dataset.cl;save();make()}});
 $('xacc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;acc=+b.dataset.a;$('xacc').querySelectorAll('button').forEach(x=>x.classList.toggle('act',+x.dataset.a===acc))});
 // ---------- answering ----------
@@ -2327,6 +2494,7 @@ $('xans').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!
   if(['note','chord','int','scale','prog','inv'].includes(mode))ex+=`<br><button id="xcmp">اسمع الصح ثم اختيارك</button>`;
   ex+='</div>';curQ.pick=v}
  else ex=`<div class="ok"><b>صح ✓</b> ${esc(name())}${same?'<br>(اختيارك له نفس المسافات بالضبط، فحسبته صح.)':''}</div>`;
+ ex+=ntHTML(v,ok);
  if(ok){$('xfb').innerHTML=ex;if(mode==='staff')pl([curQ.midi],0,1)}
  else{curQ.exHTML=ex;const mine=mode==='note'&&curQ.kind==='pair'?String(v).split('-').map(x=>SH[+x]).join(' ثم '):b.textContent.trim();
   $('xfb').innerHTML=`<div class="why"><b>غلط.</b> اختيارك: <b dir="auto">${esc(mine)}</b><br>تقدر تحاول نفس السؤال مرة ثانية لين تتقنه، أو تشوف الجواب.<div class="row" style="margin-top:8px"><button id="xretry" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">🔁 حاول نفس السؤال</button><button id="xreveal">👁 وريني الصح</button></div></div>`}});
@@ -2402,10 +2570,33 @@ const trName=(s,d)=>s.replace(/([A-G])([♯♭#b]?)/g,(m,l,a)=>{const p=pc({C:0,
 function drawRuns(){const S2=secOf();const L=RUNS.map((r,i)=>[r,i]).filter(([r])=>r.s===S2);const gs=[...new Set(L.map(([r])=>r.g))];
  $('runs').innerHTML=`<h2>الرانز (اليد اليمين)</h2><p class="small">الرقم تحت النوتة هو الإصبع (1 إبهام … 5 خنصر). نفس الرقم مرتين ورا بعض = زلقة بنفس الإصبع، وتسمعها زلقة في الديمو. "انقل" يغيّر المفتاح، ولو الإبهام طاح على مفتاح أسود يطلع لك ⚠ عشان تعدّل.</p>
  <div class="row"><span>انقل:</span><select id="rtr">${[-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(d=>`<option value="${d}" ${d===rTr?'selected':''}>${d>0?'+'+d:d} ${d?'نص تون':'(الأصلي)'}</option>`).join('')}</select><span>السرعة</span><select id="rsp"><option value="0.6">بطيء جداً</option><option value="0.8" selected>بطيء</option><option value="1">متوسط</option><option value="1.4">سريع</option></select><label class="tg"><input type="checkbox" id="rloop"> تكرار</label><button id="rstop">■ وقف</button></div>`+
- gs.map(g=>`<h3>${g}</h3>`+L.filter(([r])=>r.g===g).map(([r,i])=>{const T=r.p.map(([m,f])=>[m+rTr,f]);const warn=T.some(([m,f])=>f===1&&isBlack(m));
+ gs.map(g=>`<h3>${g}</h3>`+L.filter(([r])=>r.g===g).map(([r,i])=>{const T=r.p.map(([m,f])=>[m+rTr,f]);let SPL=null;try{SPL=runSpell(r)}catch(e){}const warn=T.some(([m,f])=>f===1&&isBlack(m));
   return `<div class="run" id="run${i}"><div class="row" style="margin:0;justify-content:space-between"><b>${esc(r.n)} <span class="small">على <span class="sym">${esc(rTr?trName(r.ch,rTr):r.ch)}</span> · ${{'16':'سادس عشر','swing':'ثُمن سوينغ','trip':'تريبلت','str':'ثُمن مستقيم'}[r.st]}</span></b><button data-rp="${i}">▶ اسمع وشوف</button></div>
-  <div class="rn">${T.map(([m,f],k)=>`<span data-k="${k}">${rTr?RFL[pc(m)]+(Math.floor(m/12)-1):nName(m,r.sp)}<b>${f}${f===1&&isBlack(m)?'⚠':''}</b>${k>0&&T[k-1][1]===f&&T[k-1][0]!==m?'<i class="tag">زلقة</i>':''}</span>`).join('')}</div>
-  <div class="rkbw">${runKb(T)}</div><p class="small">${esc(r.t)}${warn?' <b style="color:var(--acc)">⚠ في هذا المفتاح الإبهام يطيح على مفتاح أسود؛ استخدم 2 بدال 1 هناك أو ارجع للأصلي.</b>':''}</p></div>`}).join('')).join('')}
+  <div class="rn">${T.map(([m,f],k)=>`<span data-k="${k}">${SPL?NT.name(SPL[k]):(rTr?RFL[pc(m)]+(Math.floor(m/12)-1):nName(m,r.sp))}<b>${f}${f===1&&isBlack(m)?'⚠':''}</b>${k>0&&T[k-1][1]===f&&T[k-1][0]!==m?'<i class="tag">زلقة</i>':''}</span>`).join('')}</div>
+  <div class="rstf">${(()=>{try{return NT.show(runXML(r),{minH:110,scale:52})}catch(e){return''}})()}</div><div class="rkbw">${runKb(T)}</div><p class="small">${esc(r.t)}${warn?' <b style="color:var(--acc)">⚠ في هذا المفتاح الإبهام يطيح على مفتاح أسود؛ استخدم 2 بدال 1 هناك أو ارجع للأصلي.</b>':''}</p></div>`}).join('')).join('')}
+// ---------- مدرج للرانز والسلالم والفويسنغ ----------
+const SPD={0:[0,0],1:[1,-1],2:[1,0],3:[2,-1],4:[2,0],5:[3,0],6:[3,1],7:[4,0],8:[5,-1],9:[5,0],10:[6,-1],11:[6,0]};
+function parseSp(s){const m=/^([A-G])(♯|#|♭|b|𝄳|𝄲)?(-?\d)$/.exec(s||'');if(!m)return null;const a={'♯':1,'#':1,'♭':-1,'b':-1,'𝄳':-.5,'𝄲':.5}[m[2]]||0;return{s:'CDEFGAB'.indexOf(m[1]),a,o:+m[3]}}
+function runRoot(r){const last=(r.ch.split(/→|->/).pop()||r.ch).trim();const m0=/^([A-G])([♯#♭b])?(m(?!aj))?/.exec(last)||['','C','',''];const os='CDEFGAB'.indexOf(m0[1]);return{os,opc:pc([0,2,4,5,7,9,11][os]+({'♯':1,'#':1,'♭':-1,'b':-1}[m0[2]]||0)),minor:!!m0[3]}}
+const RELL=[0,1,1,2,2,3,3,4,5,5,6,6];
+function runSpell(r){const tr=rTr||0;const RT=runRoot(r);const P=r.p.map(x=>x[0]);
+ const base=P.map((m,k)=>{const sp=r.sp&&r.sp[m]?parseSp(r.sp[m]):null;if(sp)return sp;let n=NT.at(RT.os+RELL[pc(m-RT.opc)],m);
+  const pv=P[k-1],nx=P[k+1];if(n.a<0&&pv===m-1&&nx===m+1){n=NT.at(NT.at(RT.os+RELL[pc(pv-RT.opc)],pv).s,m)}return n});
+ if(!tr)return base;const os=RT.os,opc=RT.opc;
+ const ns=NT.rootLetter(pc(opc+tr),RT.minor?'min':'maj');const d0=((ns-os)%7+7)%7,tg=tr*7/12;const dl=Math.abs(d0-tg)<=Math.abs(d0-7-tg)?d0:d0-7;
+ return base.map(n=>NT.at(n.s+dl,NT.midi(n)+tr))}
+function runXML(r){const sp=runSpell(r),T=r.p.map(([m,f])=>[m+(rTr||0),f]);const d0={str:6,'16':3,swing:6}[r.st];const ev=[];let pos=0;
+ T.forEach(([m,f],k)=>{const nx=T[k+1];const slide=nx&&nx[1]===f&&Math.abs(nx[0]-m)===1;const n=sp[k];
+  if(slide){ev.push({n,g:1,f});return}
+  if(k===T.length-1&&r.st!=='trip'){const d=(12-pos%12)||12;ev.push({n,d,f});pos+=d;return}
+  if(r.st==='trip'){ev.push({n,tup:1,f});pos+=4}else{ev.push({n,d:d0,f});pos+=d0}});
+ if(r.st==='trip'){while(pos%12){ev.push({n:null,tup:1});pos+=4}}
+ const avg=T.reduce((a,x)=>a+x[0],0)/T.length;
+ return NT.melody([{ev,clef:avg>=57?'G':'F'}],{top:r.st==='swing'?'Swing':''})}
+function scaleXML(rh,lh,F,s0,hand){const up=i=>i,seqI=[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0];
+ const mk=(ns,fs,fp)=>({clef:fp==='below'?'F':'G',ev:seqI.map((i,k)=>({n:NT.at(s0+i,ns[i]),d:k===seqI.length-1?24:12,f:fs[i],fp}))});
+ const st=[];if(hand!=='lh')st.push(mk(rh,F[0],'above'));if(hand!=='rh')st.push(mk(lh,F[1],'below'));return NT.melody(st,{beats:4})}
+
 function runKb(T,now){const marks={};T.forEach(([m,f])=>{marks[m]={c:'u',l:marks[m]?marks[m].l+'/'+f:''+f}});if(now!=null)marks[now]={...(marks[now]||{}),c:'u now'};const lo=Math.min(...T.map(x=>x[0])),hi=Math.max(...T.map(x=>x[0]));const L0=lo-((pc(lo)+12)%12),H0=hi+(11-pc(hi));return kbHTML(L0,H0,marks)}
 function runEvents(r){const T=r.p.map(([m,f])=>[m+rTr,f]),ev=[];const d0={str:.5,'16':.25,trip:1/3,swing:.5}[r.st];
  T.forEach(([m,f],k)=>{const nx=T[k+1];const slide=nx&&nx[1]===f&&Math.abs(nx[0]-m)===1;let d=d0;if(r.st==='swing')d=k%2===0?2/3:1/3;if(k===T.length-1)d=1.5;ev.push(slide?{n:m,g:1}:{n:m,d})});return ev}
@@ -2419,16 +2610,17 @@ const MINF={9:['12312345','54321321'],4:['12312345','54321321'],2:['12312345','5
 let sKey=0,sTy='maj',sHand='rh',vKey=0,vTy='a',mBpm=90,mOn=false,mSig=4,mSub=1,mPat='click';
 function drawScales(){const ty=sTy,F=(ty==='maj'?MAJF:MINF)[sKey];const iv=ty==='maj'?[0,2,4,5,7,9,11,12]:[0,2,3,5,7,8,11,12];const fl=[5,10,3,8,1,6].includes(sKey)&&ty==='maj'||[2,7,0,5].includes(sKey)&&ty!=='maj';
  const rh=iv.map(x=>60+sKey+x),lh=iv.map(x=>48+sKey+x);
- const nm=m=>(fl?FL:SH)[pc(m)];
+ const nm=m=>(fl?FL:SH)[pc(m)];const s0='CDEFGAB'.indexOf(nm(rh[0])[0]);const spN=(ns,i)=>NT.nameNo(NT.at(s0+i,ns[i]));
  let h=`<h2>السلالم بالأصابع</h2><p class="small">الأصابع الصحيحة المعتمدة في تدريس البيانو لكل السلالم الماجور، والمينور الهارموني للمفاتيح اللي أصابعها مشهورة وثابتة. اعزف كل يد لحالها ببطء، وبعدين مع بعض، وبعدين أوكتافين.</p>
  <div class="row"><select id="sty"><option value="maj" ${ty==='maj'?'selected':''}>ماجور</option><option value="hm" ${ty!=='maj'?'selected':''}>مينور هارموني</option></select>
  <select id="sky">${(ty==='maj'?Object.keys(MAJF):Object.keys(MINF)).map(Number).sort((a,b)=>a-b).map(k=>`<option value="${k}" ${k===sKey?'selected':''}>${(([5,10,3,8,1,6].includes(k)&&ty==='maj')?FL:SH)[k]}${ty==='maj'?'':'m'}</option>`).join('')}</select>
  <select id="shd"><option value="rh" ${sHand==='rh'?'selected':''}>اليد اليمين</option><option value="lh" ${sHand==='lh'?'selected':''}>اليد اليسار</option><option value="both" ${sHand==='both'?'selected':''}>اليدين</option></select>
  <select id="ssp"><option value="0.6">بطيء</option><option value="1" selected>متوسط</option><option value="1.5">سريع</option></select><button id="splay2">▶ اعزف طالع ونازل</button><button id="sstop2">■</button></div>`;
  if(!F){h+='<p>اختار مفتاح.</p>';$('ptool').innerHTML=h;return}
- const row=(ns,fs,lab)=>`<div class="small"><b>${lab}</b></div><div class="rn">${ns.map((m,i)=>`<span>${nm(m)}<b>${fs[i]}</b></span>`).join('')}</div>`;
+ const row=(ns,fs,lab)=>`<div class="small"><b>${lab}</b></div><div class="rn">${ns.map((m,i)=>`<span>${spN(ns,i)}<b>${fs[i]}</b></span>`).join('')}</div>`;
  if(sHand!=='lh')h+=row(rh,F[0],'اليمين (طالع):');if(sHand!=='rh')h+=row(lh,F[1],'اليسار (طالع):');
  const marks={};if(sHand!=='lh')rh.forEach((m,i)=>marks[m]={c:'u',l:F[0][i]});if(sHand!=='rh')lh.forEach((m,i)=>marks[m]={c:'u',l:F[1][i]});
+ try{h+=`<div class="small"><b>على المدرج (طالع ونازل، والأرقام أصابع):</b></div>`+NT.show(scaleXML(rh,lh,F,s0,sHand),{minH:sHand==='both'?200:120,scale:36})}catch(e){}
  h+=`<div id="skb">${kbHTML(sHand==='rh'?60:48,sHand==='lh'?71:84,marks)}</div><p class="small">القاعدة: الإبهام ما ينزل على مفتاح أسود، والعبور (الإبهام تحت أو الإصبع فوق) يصير بعد مفتاح أسود لما يكون ممكن. في النزول نفس الأصابع بالعكس.</p>`;
  $('ptool').innerHTML=h}
 function playScale2(){stopEv();const ty=sTy,iv=ty==='maj'?[0,2,4,5,7,9,11,12]:[0,2,3,5,7,8,11,12],seq=[...iv,...iv.slice(0,-1).reverse()],sp=+$('ssp').value;
@@ -2437,7 +2629,8 @@ function playScale2(){stopEv();const ty=sTy,iv=ty==='maj'?[0,2,4,5,7,9,11,12]:[0
  playEvents(ev,{bpm:80*sp,src:src(),onStep:k=>{if(k<0)return drawScales();const x=seq[k],i=iv.indexOf(x);const marks={};if(sHand!=='lh')marks[60+sKey+x]={c:'u now',l:F[0][i]};if(sHand!=='rh')marks[48+sKey+x]={c:'u now',l:F[1][i]};$('skb').innerHTML=kbHTML(sHand==='rh'?60:48,sHand==='lh'?71:84,marks)}})}
 // voicings
 const VT={a:'رووتلس A → B → A (ماجور ii–V–I)',b:'رووتلس B → A → B (ماجور ii–V–I)',sh:'شِل (قرار + 3 أو 7) – بد باول',mi:'رووتلس مينور ii–V–i',tri:'تريادات I–IV–V بأقل حركة (انقلابات)',dr2:'دروب 2 (ماجور ii–V–I)'};
-function voicings(key,ty){const k=key;const ii=pc(k+2),V=pc(k+7),I=k;let ch,names;const fl=[5,10,3,8,1,6].includes(k);const n=p=>(fl?FL:SH)[pc(p)];
+const VFL=(k,ty)=>ty==='mi'?[0,2,3,5,7,10].includes(k):[5,10,3,8,1,6].includes(k);
+function voicings(key,ty){const k=key;const ii=pc(k+2),V=pc(k+7),I=k;let ch,names;const fl=VFL(k,ty);const n=p=>(fl?FL:SH)[pc(p)];
  if(ty==='a'){ch=[[ii,[3,7,10,14]],[V,[10,14,16,21]],[I,[4,7,11,14]]];names=[n(ii)+'m9',n(V)+'13',n(I)+'maj9']}
  if(ty==='b'){ch=[[ii,[10,14,15,19]],[V,[4,9,10,14]],[I,[11,14,16,19]]];names=[n(ii)+'m9',n(V)+'13',n(I)+'maj9']}
  if(ty==='sh'){ch=[[ii,[0,10]],[V,[0,4]],[I,[0,11]]];names=[n(ii)+'m7',n(V)+'7',n(I)+'maj7']}
@@ -2452,12 +2645,17 @@ function voicings(key,ty){const k=key;const ii=pc(k+2),V=pc(k+7),I=k;let ch,name
    if(!prev){if(L>=lo0&&L<hi0){const dd=Math.abs(L-lo0-4);if(dd<bd){bd=dd;best=ns}}continue}
    if(L<lo0-6||L>=hi0+6)continue;const dd=ns.reduce((s,x,j)=>s+Math.abs(x-prev[Math.min(j,prev.length-1)]),0);if(dd<bd){bd=dd;best=ns}}});
   prev=best;return best});
- return{out,names}}
-function drawVoic(){const{out,names}=voicings(vKey,vTy);const fl=[5,10,3,8,1,6].includes(vKey);
+ try{const s0='CDEFGAB'.indexOf((fl?FL:SH)[k][0]);const degs=ty==='tri'?[0,3,4,0]:[1,4,0];names=names.map((nm,i)=>{const rl=(fl?FL:SH)[ch[i][0]].length;return NT.nameNo(NT.at(s0+degs[i],60+ch[i][0]))+nm.slice(rl)})}catch(e){}
+ return{out,names,ch}}
+function drawVoic(){const{out,names,ch}=voicings(vKey,vTy);const fl=VFL(vKey,vTy);
  let h=`<h2>الفويسنغ والانقلابات</h2><p class="small">فويسنغات الجاز والبوب الاحترافية لليد اليسار (من نظام Mark Levine: A و B بدون قرار، والباص يمسك القرار)، والمطلوب تتمرّن عليها في الـ 12 مفتاح. "المفتاح الجاي" يمشيك على دائرة الخمسات.</p>
  <div class="row"><select id="vty">${Object.entries(VT).map(([k,v])=>`<option value="${k}" ${k===vTy?'selected':''}>${v}</option>`).join('')}</select>
- <select id="vky">${SH.map((x,i)=>`<option value="${i}" ${i===vKey?'selected':''}>${([5,10,3,8,1,6].includes(i)?FL:SH)[i]}${vTy==='mi'?'m':''}</option>`).join('')}</select>
+ <select id="vky">${SH.map((x,i)=>`<option value="${i}" ${i===vKey?'selected':''}>${(VFL(i,vTy)?FL:SH)[i]}${vTy==='mi'?'m':''}</option>`).join('')}</select>
  <button id="vplay">▶ اعزف</button><button id="vnext">المفتاح الجاي (دائرة الخمسات) ⟳</button></div>`;
+ try{const s0='CDEFGAB'.indexOf((fl?FL:SH)[vKey][0]);const degs=vTy==='tri'?[0,3,4,0]:[1,4,0];const Q=vTy==='tri'?['maj','maj','maj','maj']:vTy==='mi'?['m7b5','7','m6']:['m7','7','maj7'];
+  const B=out.map((ns,i)=>{if(!ns)return null;return{notes:NT.spellOn(s0+degs[i],ch[i][0],ch[i][1],ns,Q[i]),top:names[i]}}).filter(Boolean);
+  const all=B.flatMap(b=>b.notes.map(NT.midi)),mx=Math.max(...all),mn=Math.min(...all);
+  h+=`<div class="small"><b>على المدرج:</b></div>`+NT.show(NT.blocks(B,{layout:mx<=69?'bs':mn>=55?'tr':'gs'}),{minH:170,scale:36,mei:m=>m.replace(/<dir /g,'<dir vo="2" ')})}catch(e){console.warn(e)}
  out.forEach((ns,i)=>{if(!ns)return;const marks={};ns.forEach(m=>marks[m]={c:'u',l:(fl?FL:SH)[pc(m)].replace(/[♯♭]/,x=>x)});h+=`<div class="run"><b class="sym" style="font-size:20px">${esc(names[i])}</b> <span class="small" dir="ltr">${ns.map(m=>(fl?FL:SH)[pc(m)]).join(' – ')}</span><div id="vk${i}">${kbHTML(36,84,marks)}</div></div>`});
  h+=`<p class="small"><b>ليش تفيدك:</b> كل كورد يتحرك للي بعده بأقل حركة (Voice leading)، وهذا اللي يخلي العزف يطلع احترافي وناعم. اعزف الباص (القرار) باليد اليسار تحت أو خله للباصيست، والفويسنغ في النص.</p>`;
  $('ptool').innerHTML=h}
@@ -3714,7 +3912,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v33 · 26 ديسمبر';
+window.APPV='v34 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
