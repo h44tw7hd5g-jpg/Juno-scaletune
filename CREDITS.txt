@@ -1,1 +1,5 @@
 Instrument samples (piano.js and sf-*.js: piano, violin, string ensemble, taiko drum, melodic tom, woodblock) come from the MusyngKite soundfont, converted by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts), licensed CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). The sample files were trimmed to the note ranges used by the app.
+
+Music notation is engraved with Verovio 6.5.0 (https://www.verovio.org, source: https://github.com/rism-digital/verovio), used unmodified as vrv.js under the GNU LGPL v3.0 (see VEROVIO-LICENSE.txt). Verovio embeds the Leipzig SMuFL font (SIL Open Font License); the chord-chart clef, accidentals, time-signature digits, slashes and simile sign use the same Leipzig glyph outlines.
+
+Classical sight-reading excerpts (cls.js) are short passages of public-domain works (J. S. Bach, Mozart, Haydn, Beethoven, Schumann, Clara Schumann, C. P. E. Bach, Chopin, Joplin, Verdi, Handel, Schubert, Liliuokalani, J. R. Johnson and others) taken from the music21 corpus (https://github.com/cuthbertLab/music21, BSD-3-Clause), reduced to piano grand staff for reading practice.
