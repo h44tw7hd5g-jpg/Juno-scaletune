@@ -171,7 +171,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #rlock2.act,#rlock.act{background:#f4d9b0!important;color:#1a0d07!important}
 .rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f4d9b0;box-shadow:0 0 0 6px #f4d9b044;opacity:.35;transition:opacity .15s;pointer-events:none}
 .rib.on .rdot{opacity:1}
-#rmode{position:fixed;inset:0;z-index:50;background:#1a0d07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#f4d9b0}
+#rmode{position:fixed;inset:0;z-index:50;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#1a0d07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#f4d9b0}
 #rmode .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #rmode .rib{flex:1;height:auto;border-radius:18px}
 #rmode .rdot{width:90px;height:90px;margin:-45px 0 0 -45px}
@@ -975,7 +975,7 @@ try{Object.assign(RS,JSON.parse(localStorage.getItem('ribbon')||'{}'))}catch(e){
 const saveRS=()=>{try{localStorage.setItem('ribbon',JSON.stringify(RS))}catch(e){}};
 const dots=()=>document.querySelectorAll('.rdot');
 const rng=()=>+$('brange').value;
-if(RS.edge==null||RS.v!==10){RS.edge=3;RS.v=10}
+if(RS.edge==null||!RS.v||RS.v<10){RS.edge=3}if(!RS.v||RS.v<11){RS.mode='abs';RS.v=11;try{localStorage.setItem('ribbon',JSON.stringify(RS))}catch(e){}}
 // كم بكسل في السنتي على هالجهاز تقريباً: الجوال ~59، الآيباد ~46، الكمبيوتر ~38
 const CM=(()=>{const m=Math.min(screen.width,screen.height),touch=matchMedia('(pointer:coarse)').matches;return touch?(m<500?59:46):38})();
 if(!RS.presets)RS.presets=[[1,1],[2,2],[4,4],[7,7],[12,12],[2,4]];if(!RS.up)RS.up=2;if(!RS.dn)RS.dn=2;
@@ -1005,7 +1005,7 @@ function retTo0(){cancelAnimationFrame(retRaf);const s0=bend,t0=performance.now(
 function bindRibbon(rb){
  const pos=e=>{const r=rb.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  rb.addEventListener('pointerdown',e=>{if(pid!==null)return;cancelAnimationFrame(retRaf);pid=e.pointerId;act=rb;rb.setPointerCapture(pid);const[x,y]=pos(e),half=HALF(rb);
-  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=bendOf((x-x0)/half);pb(smooth);ticks(rb,x0)}else{x0=x-uOf(bend)*half;smooth=tgtV=bend;ticks(rb,x0)}
+  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=bendOf((x-x0)/half);pb(smooth);ticks(rb,x0)}else{x0=x-uOf(bend)*half;smooth=tgtV=bend}
   y0=y;rb.classList.add('on');moveDot(rb,x,y)});
  rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const half=HALF(rb);
   evs.forEach(ev=>{const[x,y]=pos(ev);tgtV=bendOf((x-x0)/half);if(RS.smo<=0){smooth=tgtV;pb(smooth)}else if(!smoI)smoI=setInterval(()=>{const a=1/(1+RS.smo);smooth+=(tgtV-smooth)*a;if(Math.abs(tgtV-smooth)<2){smooth=tgtV;clearInterval(smoI);smoI=0}pb(smooth)},4);
@@ -1029,7 +1029,11 @@ $('rpadd').addEventListener('click',()=>{const d=Math.max(0,Math.min(24,Math.rou
 $('rpdel').addEventListener('click',()=>{const i=RS.presets.findIndex(p=>p[0]===RS.dn&&p[1]===RS.up);if(i>=0&&RS.presets.length>1){RS.presets.splice(i,1);const[d,u]=RS.presets[0];applyPreset(d,u)}});
 $('brange').addEventListener('change',()=>{const v=+$('brange').value;RS.up=RS.dn=v;saveRS();drawPresets()});
 (()=>{const m=Math.max(RS.dn,RS.up),sel=$('brange');if(![...sel.options].some(o=>+o.value===m)){const o=document.createElement('option');o.value=m;o.textContent=m+' نص تون';sel.append(o)}sel.value=m})();$('brange').addEventListener('change',()=>{ticks($('ribbon2'),$('ribbon2').clientWidth/2);pb(bend,1)});
-function rmode(on){$('rmode').hidden=!on;document.body.style.overflow=on?'hidden':'';
+let _rsy=0;const _noMove=e=>{if(!e.target.closest('button,input,select,label'))e.preventDefault()};
+$('rmode').addEventListener('touchmove',_noMove,{passive:false});$('rmode').addEventListener('touchstart',e=>{if(e.target.closest('.rib'))e.preventDefault()},{passive:false});
+function rmode(on){$('rmode').hidden=!on;const b=document.body,h=document.documentElement;
+ if(on){_rsy=scrollY;h.style.overflow='hidden';h.style.overscrollBehavior='none';Object.assign(b.style,{overflow:'hidden',position:'fixed',top:-_rsy+'px',left:'0',right:'0',width:'100%'})}
+ else{h.style.overflow='';h.style.overscrollBehavior='';Object.assign(b.style,{overflow:'',position:'',top:'',left:'',right:'',width:''});scrollTo(0,_rsy)}
  try{if(on&&!document.fullscreenElement)$('rmode').requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  window._rbOn=on;if(on){$('rch2').textContent=+$('bch').value+1;$('rrng2').textContent=pLab(RS.dn,RS.up);drawPresets();$('spring2').checked=$('spring').checked;if($('rsauto').checked)$('setrange').click();setTimeout(()=>ticks($('ribbon2'),$('ribbon2').clientWidth/2),60)}}
 $('rmodeOn').addEventListener('click',()=>rmode(true));
@@ -2748,7 +2752,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v11 · 26 ديسمبر';
+window.APPV='v12 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
@@ -2756,6 +2760,9 @@ try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
 async function forceUpdate(){try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
  const u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u.toString())}
 document.querySelectorAll('.appv').forEach(e=>e.textContent=APPV);
+// كل ما تفتح الصفحة أو ترجع لها أو تسوي تحديث: يشيك على نسخة الموقع، ولو فيه أجدد يحمّلها لحاله
+let _chk=0;async function checkNew(){if(location.protocol!=='https:'||Date.now()-_chk<20000)return;_chk=Date.now();try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/window\.APPV='([^']+)'/);if(m&&m[1]!==APPV){if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);forceUpdate()}}catch(e){}}
+setTimeout(checkNew,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});addEventListener('pageshow',e=>{if(e.persisted){_chk=0;checkNew()}});
 document.addEventListener('click',e=>{if(e.target.closest('.forceupd'))forceUpdate()});
 </script>
 </body>
