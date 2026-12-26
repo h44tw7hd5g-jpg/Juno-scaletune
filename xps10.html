@@ -188,14 +188,17 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <span class="small" style="color:#d9b98f">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
 <label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
 <button id="rlock2" style="background:#3b1d12;border-color:#f4d9b0;color:#f4d9b0;font-weight:700">🔓 تثبيت</button>
-<span class="rpres" id="rpre2"></span>
 </div>
+<div class="bar" style="justify-content:flex-start;gap:8px"><b>بريستات المدى:</b><span class="rpres" id="rpre2"></span></div>
 <div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
 </div>
 <section class="card">
 <h2>ريبون الكمنجة</h2>
 <p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك واسحب يمين ويسار، وحرّكه بخفة وإنت ماسك عشان يطلع فيبراتو مثل الكمنجة. الخطوط على الريبون هي النص تونات.</p>
 <button id="rmodeOn" style="background:#7a3b1d;border-color:#7a3b1d;color:#f4d9b0;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
+<div class="infobox" style="margin-top:10px"><div class="row" style="margin:0"><b>بريستات المدى (تحت / فوق):</b><span class="rpres" id="rpre"></span></div>
+<div class="row"><label>المسافة من طرف الشاشة لين الـ 100%: <input type="range" id="rsedge" min="1" max="6" step="0.5" style="width:150px"> <b id="rsedgev"></b></label></div>
+<div class="small">المنطقة المخططة على الريبون هي اللي بعد الـ 100% (أمان لإصبعك). نسخة الريبون: 26 ديسمبر · v10 — لو ما تشوف هالسطر، حدّث الصفحة.</div></div>
 <div class="row" style="justify-content:space-between">
 <span>السحب الحالي: <span id="rval">0%</span></span>
 <label class="tg"><input type="checkbox" id="spring" checked> يرجع للصفر لما ترفع إصبعك</label>
@@ -220,7 +223,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <label class="tg"><input type="checkbox" id="rshap"> رجّة خفيفة عند كل نص تون (أندرويد)</label>
 <label class="tg"><input type="checkbox" id="rsauto" checked> أرسل المدى تلقائياً لما أفتح الوضع</label>
 <button id="rlock">🔓 تثبيت</button></div>
-<div class="row"><b>بريستات المدى:</b><span class="rpres" id="rpre"></span></div>
 <div class="row"><label>تحت (-) <input type="number" id="rpdn" min="0" max="24" value="2" class="tx" style="width:64px" dir="ltr"></label><label>فوق (+) <input type="number" id="rpup" min="0" max="24" value="2" class="tx" style="width:64px" dir="ltr"></label><button id="rpadd">+ حفظ بريست</button><button id="rpdel">حذف المختار</button></div>
 <p class="small">الـ 100% توصلها قبل طرف الشاشة بحوالي 2 سم، وبعدها يبقى ثابت لو كمّلت للطرف. وإذا طلع إصبعك من الشاشة، يرجع للصفر بهدوء مو فجأة.</p>
 </details>
@@ -973,13 +975,15 @@ try{Object.assign(RS,JSON.parse(localStorage.getItem('ribbon')||'{}'))}catch(e){
 const saveRS=()=>{try{localStorage.setItem('ribbon',JSON.stringify(RS))}catch(e){}};
 const dots=()=>document.querySelectorAll('.rdot');
 const rng=()=>+$('brange').value;
-const EDGE=76;// حوالي 2 سم قبل طرف الشاشة
+if(RS.edge==null||RS.v!==10){RS.edge=3;RS.v=10}
+// كم بكسل في السنتي على هالجهاز تقريباً: الجوال ~59، الآيباد ~46، الكمبيوتر ~38
+const CM=(()=>{const m=Math.min(screen.width,screen.height),touch=matchMedia('(pointer:coarse)').matches;return touch?(m<500?59:46):38})();
 if(!RS.presets)RS.presets=[[1,1],[2,2],[4,4],[7,7],[12,12],[2,4]];if(!RS.up)RS.up=2;if(!RS.dn)RS.dn=2;
 const UPr=()=>RS.up,DNr=()=>RS.dn;
-const HALF=rb=>Math.max(40,rb.clientWidth/2-EDGE)*RS.sens;
+const HALF=rb=>{const W=rb.clientWidth,mg=Math.min(RS.edge*CM,W/4);return Math.max(40,W/2-mg)*RS.sens};
 const bendOf=u=>{u=Math.max(-1,Math.min(1,u));const s=u>=0?u*UPr():u*DNr();return s/rng()*8192};
 const uOf=b=>{const s=b/8192*rng();return s>=0?s/UPr():s/DNr()};
-const pLab=(d,u)=>d===u?`±${u}`:`-${d} / +${u}`;
+const pLab=(d,u)=>d===u?'±'+u:`تحت ${d} · فوق ${u}`;
 function applyPreset(d,u){RS.dn=d;RS.up=u;const m=Math.max(d,u),sel=$('brange');if(![...sel.options].some(o=>+o.value===m)){const o=document.createElement('option');o.value=m;o.textContent=m+' نص تون';sel.append(o)}sel.value=m;saveRS();
  const l=pLab(d,u);$('rrng2').textContent=l;drawPresets();if(window._rbOn)ticks($('ribbon2'),$('ribbon2').clientWidth/2);if(out)$('setrange').click()}
 function drawPresets(){const h=RS.presets.map(([d,u],i)=>`<button data-rp="${i}" class="${d===RS.dn&&u===RS.up?'act':''}">${pLab(d,u)}</button>`).join('');['rpre','rpre2'].forEach(id=>{const e=$(id);if(e)e.innerHTML=h})}
@@ -994,6 +998,7 @@ function pb(v,raw2){let b=Math.max(-8192,Math.min(8191,v));
  sched()}
 function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.createElement('div');t.className='ticks';rb.prepend(t)}const W=rb.clientWidth,half=HALF(rb),step=RS.snap==='q'?.5:1;let h='';
  for(let k=-DNr();k<=UPr()+1e-9;k+=step){const x=zeroX+(k>=0?k/UPr():k/DNr())*half;if(x<0||x>W)continue;const big=Math.abs(k-Math.round(k))<1e-9;h+=`<i style="left:${x}px;height:${k===0?100:big?60:30}%;opacity:${k===0?.9:big?.55:.3}"></i>${big&&k!==0?`<b style="left:${x}px">${k>0?'+':''}${k}</b>`:''}`}
+ const zl=Math.max(0,zeroX-half),zr=Math.min(W,zeroX+half);h+=`<em style="position:absolute;top:0;bottom:0;left:0;width:${zl}px;background:repeating-linear-gradient(45deg,rgba(0,0,0,.18) 0 6px,transparent 6px 12px)"></em><em style="position:absolute;top:0;bottom:0;left:${zr}px;right:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.18) 0 6px,transparent 6px 12px)"></em>`;
  t.innerHTML=h}
 function retTo0(){cancelAnimationFrame(retRaf);const s0=bend,t0=performance.now(),T=RS.ret;if(T<=0){pb(0,1);if(RS.vib){modv=0;sched()}return}
  const step=n=>{const k=Math.min(1,(n-t0)/T),e=1-Math.pow(1-k,3);pb(s0*(1-e),1);if(k<1)retRaf=requestAnimationFrame(step)};retRaf=requestAnimationFrame(step);if(RS.vib){modv=0;sched()}}
@@ -1018,6 +1023,7 @@ bindRibbon($('ribbon2'));
 $('ribbon2').insertAdjacentHTML('afterbegin','');
 function rsBind(){['rsmode','rssens','rsret','rssmo','rssnap','rssnaps','rsvib','rshap'].forEach(id=>$(id).addEventListener('input',e=>{const t=e.target,k={rsmode:'mode',rssens:'sens',rsret:'ret',rssmo:'smo',rssnap:'snap',rssnaps:'snapS',rsvib:'vib',rshap:'hap'}[id];RS[k]=t.type==='checkbox'?t.checked:(['mode','snap'].includes(k)?t.value:+t.value);saveRS();rsUI();ticks($('ribbon2'),$('ribbon2').clientWidth/2)}));['rlock','rlock2'].forEach(id=>$(id).addEventListener('click',()=>lockSet(!locked)))}
 rsBind();rsUI();drawPresets();
+(()=>{const e=$('rsedge');e.value=RS.edge;$('rsedgev').textContent=RS.edge+' سم';e.addEventListener('input',()=>{RS.edge=+e.value;$('rsedgev').textContent=RS.edge+' سم';saveRS();document.querySelectorAll('.rib').forEach(rb=>{if(rb.querySelector('.ticks'))ticks(rb,rb.clientWidth/2)})})})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b&&b.closest('.rpres')){const[d,u]=RS.presets[+b.dataset.rp];applyPreset(d,u)}});
 $('rpadd').addEventListener('click',()=>{const d=Math.max(0,Math.min(24,Math.round(+$('rpdn').value||0))),u=Math.max(0,Math.min(24,Math.round(+$('rpup').value||0)));if(!d&&!u)return;if(!RS.presets.some(p=>p[0]===d&&p[1]===u))RS.presets.push([d||u,u||d]);applyPreset(d||u,u||d)});
 $('rpdel').addEventListener('click',()=>{const i=RS.presets.findIndex(p=>p[0]===RS.dn&&p[1]===RS.up);if(i>=0&&RS.presets.length>1){RS.presets.splice(i,1);const[d,u]=RS.presets[0];applyPreset(d,u)}});
@@ -2646,26 +2652,98 @@ let sec=0,fm=-1,act=-1,sp=1;
 const tuneOf=(ev)=>{const t=Array(12).fill(0);ev.forEach(e=>{if(e.n!=null&&e.c)t[pc(e.n)]=e.c;if(e.tr&&e.cc)e.tr.forEach((n,j)=>{if(e.cc[j])t[pc(n)]=e.cc[j]})});return t};
 const nm=e=>{if(e.r)return '…';if(e.tr)return '~'+RFL[pc(e.tr[0])]+(e.c?'𝄳':'');return RFL[pc(e.n)]+(e.c<0?'𝄳':'')};
 function path(it,g){return g.stages.map(s=>`${(it.w?WSN:SN)[s.s]}${s.s==='a'&&it.m.alt?' ('+it.m.alt.n+')':''}`).join(' ← ')}
+// ---------- player settings ----------
+const S={sp:1,vol:.8,inst:'violin',src:'web',only:false};try{Object.assign(S,JSON.parse(localStorage.getItem('tqset')||'{}'))}catch(e){}
+const saveS=()=>{try{localStorage.setItem('tqset',JSON.stringify(S))}catch(e){}};
+const INST=[['violin','كمان سولو (للتقسيم)'],['ney','ناي'],['strings','وتريات (فرقة)'],['piano','بيانو']];
+const hz=(n,c)=>440*Math.pow(2,(n-69+(c||0)/100)/12);
+let NOISE=null;
+function makeVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const t0=a.currentTime;
+ const cfg={violin:{osc:[['sawtooth',1,-5,.5],['sawtooth',1,6,.5]],lp:3800,bp:[2400,1.2,.5],atk:.05,rel:.18,vib:[5.6,16],gl:.018,pk:.16,noise:0},
+  ney:{osc:[['sine',1,0,.8],['triangle',1,3,.25],['sine',2,0,.08]],lp:4200,bp:null,atk:.08,rel:.22,vib:[4.6,9],gl:.03,pk:.30,noise:.10},
+  strings:{osc:[['sawtooth',1,-14,.25],['sawtooth',1,-5,.25],['sawtooth',1,5,.25],['sawtooth',1,14,.25],['sawtooth',.5,0,.22]],lp:2300,bp:null,atk:.22,rel:.45,vib:[5,7],gl:.04,pk:.15,noise:0}}[kind];
+ const env=a.createGain();env.gain.value=0;const vol=a.createGain();vol.gain.value=S.vol;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cfg.lp;lp.Q.value=.5;
+ let last=lp;if(cfg.bp){const pf=a.createBiquadFilter();pf.type='peaking';pf.frequency.value=cfg.bp[0];pf.Q.value=cfg.bp[1];pf.gain.value=5;lp.connect(pf);last=pf}
+ last.connect(env);env.connect(vol);vol.connect(out);
+ const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=cfg.vib[0];lg.gain.value=0;lfo.connect(lg);
+ const os=cfg.osc.map(([ty,r,det,g])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.detune.value=det;og.gain.value=g;o.connect(og);og.connect(lp);lg.connect(o.detune);o.frequency.value=220*r;return[o,r]});
+ let nz=null,nbp=null;if(cfg.noise){if(!NOISE){NOISE=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  nz=a.createBufferSource();nz.buffer=NOISE;nz.loop=true;nbp=a.createBiquadFilter();nbp.type='bandpass';nbp.Q.value=2.5;const ng=a.createGain();ng.gain.value=cfg.noise;nz.connect(nbp);nbp.connect(ng);ng.connect(env);nz.start(t0)}
+ os.forEach(([o])=>o.start(t0));lfo.start(t0);let on=false,dead=false;
+ const setF=(t,f,g)=>{os.forEach(([o,r])=>o.frequency.setTargetAtTime(f*r,t,g));if(nbp)nbp.frequency.setTargetAtTime(f*1.5,t,g)};
+ return{
+  note(t,n,c,d){if(dead)return;const f=hz(n,c);if(!on){os.forEach(([o,r])=>o.frequency.setValueAtTime(f*r,t));if(nbp)nbp.frequency.setValueAtTime(f*1.5,t);env.gain.setTargetAtTime(cfg.pk,t,cfg.atk/3)}
+   else{setF(t,f,cfg.gl);env.gain.setTargetAtTime(cfg.pk*.72,t,.01);env.gain.setTargetAtTime(cfg.pk,t+.035,cfg.atk/4)}
+   lg.gain.setTargetAtTime(0,t,.03);if(d>.55)lg.gain.setTargetAtTime(cfg.vib[1],t+Math.min(.35,d*.35),.22);on=true},
+  trill(t,ns,cs,d){if(dead)return;const st=Math.max(.06,Math.min(.11,d/8));let x=0,q=0;lg.gain.setTargetAtTime(0,t,.02);
+   if(!on){os.forEach(([o,r])=>o.frequency.setValueAtTime(hz(ns[0],cs[0])*r,t));env.gain.setTargetAtTime(cfg.pk,t,cfg.atk/3);on=true}
+   while(x<d-.01){setF(t+x,hz(ns[q%2],cs[q%2]),.008);x+=st;q++}setF(t+d-.005,hz(ns[0],cs[0]),.01)},
+  rest(t){if(dead)return;env.gain.setTargetAtTime(0,t,cfg.rel/3);lg.gain.setTargetAtTime(0,t,.05);on=false},
+  vol(v){vol.gain.setTargetAtTime(v,a.currentTime,.03)},
+  kill(when){if(dead)return;dead=true;const t=Math.max(a.currentTime,when||0);env.gain.setTargetAtTime(0,t,.04);[...os.map(x=>x[0]),lfo,nz].forEach(o=>{try{o&&o.stop(t+.4)}catch(e){}})}}}
+// ---------- the taqsim player: pause / resume / speed / parts ----------
+let P=null;
+const stRange=(g,si)=>[g.stages[si].at,g.stages[si+1]?g.stages[si+1].at:g.ev.length];
+function startAt(i,from,to,si){stopPlayer(true);const it=LIST[i],g=gen(it.m,it.k,it.w),src=S.src,a=AUD.ctx();if(!a)return;
+ const el=$('tq'+i);if(src==='kb'&&window.ST&&!ST.out){if(el)el.querySelector('.tqst').textContent='الكيبورد مو متصل: اتصل من صفحة السكيل تيون، أو اختار الصوت من الجهاز.';return}
+ const lo=Math.min(...g.ev.filter(e=>e.n!=null).map(e=>e.n)),hi=Math.max(...g.ev.filter(e=>e.n!=null).map(e=>e.n));
+ P={i,it,g,el,idx:from,from,to,si,next:a.currentTime+.1,starts:{},src,inst:S.inst,uiT:[],stg:-1,L0:lo-pc(lo),H0:hi+(11-pc(hi)),paused:false,done:false};
+ P.voice=src==='web'&&S.inst!=='piano'?makeVoice(S.inst):null;P.timer=setInterval(tick,25);tick();ui()}
+function sched(e,t,beat){const d=(e.d||.5)*beat,a=AUD.ctx(),rel=Math.max(0,t-a.currentTime);
+ if(P.src==='kb'&&window.ST&&ST.out){if(e.r)return d;if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){CH.play([e.tr[q%2]],rel+x,st*1.05,'kb');x+=st;q++}}else CH.play([e.n],rel,d*1.02,'kb');return d}
+ if(P.voice){if(e.r)P.voice.rest(t);else if(e.tr)P.voice.trill(t,e.tr,e.cc||[e.c||0,e.c||0],d);else P.voice.note(t,e.n,e.c,d);return d}
+ if(e.r)return d;const v=.7*S.vol/.8;
+ if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){PIANO.note(e.tr[q%2],rel+x,st*1.1,v,(e.cc||[])[q%2]||0);x+=st;q++}}else PIANO.note(e.n,rel,d*1.02,v,e.c||0);return d}
+function tick(){if(!P||P.paused)return;const a=AUD.ctx();if(!a)return;const beat=60/(84*S.sp);
+ while(P.idx<P.to&&P.next<a.currentTime+.18){const k=P.idx,t=P.next;P.starts[k]=t;const d=sched(P.g.ev[k],t,beat);P.uiT.push(setTimeout(()=>step(k),Math.max(0,(t-a.currentTime)*1000)));P.next+=d;P.idx++}
+ if(P.idx>=P.to&&a.currentTime>P.next+.05){if(S.only&&P.si!=null){const[f,t]=stRange(P.g,P.si);const keep=P.si;startAt(P.i,f,t,keep);return}
+  if(P.voice)P.voice.rest(a.currentTime);finish('انتهى ✓')}}
+function step(k){if(!P)return;const{g,it,el}=P;if(!el)return;const si=g.stages.filter(s=>s.at<=k).length-1;
+ if(si!==P.stg){P.stg=si;const s=g.stages[si];el.querySelector('.tqst').textContent='الحين: '+(it.w?WSN:SN)[s.s]+(s.s==='a'&&it.m.alt?' – '+it.m.alt.n:'');
+  el.querySelectorAll('[data-tpart]').forEach((b,j)=>b.classList.toggle('now',j===si));
+  if(P.src==='kb'&&window.ST&&ST.out){const nx=g.stages[si+1];ST.tune(tuneOf(g.ev.slice(s.at,nx?nx.at:g.ev.length)))}}
+ const e=g.ev[k],marks={};if(e&&!e.r){(e.tr?e.tr:[e.n]).forEach(n=>marks[n]={c:'u now',l:nm(e)})}el.querySelector('.tqkb').innerHTML=T.kbHTML(P.L0,P.H0,marks)}
+function silence(){if(!P)return;clearInterval(P.timer);P.uiT.forEach(clearTimeout);P.uiT=[];if(P.voice){P.voice.kill();P.voice=null}CH.stopAll()}
+function finish(msg){if(!P)return;silence();const el=P.el;if(el){el.querySelector('.tqst').textContent=msg;el.querySelector('.tqkb').innerHTML='';el.querySelectorAll('[data-tpart]').forEach(b=>b.classList.remove('now'))}P=null;ui()}
+function stopPlayer(quiet){T.stopEv();if(P){if(quiet){silence();if(P.el)P.el.querySelectorAll('[data-tpart]').forEach(b=>b.classList.remove('now'));P=null}else finish('وقف')}}
+function pause(){if(!P||P.paused)return;const a=AUD.ctx(),now=a?a.currentTime:0;let cur=P.from;Object.entries(P.starts).forEach(([k,t])=>{if(t<=now+.01&&+k>cur)cur=+k});silence();P.paused=true;P.resume=cur;P.el&&(P.el.querySelector('.tqst').textContent+=' ⏸ متوقف');ui()}
+function resume(){if(!P||!P.paused)return;const{i,resume:r,to,si}=P;startAt(i,r,to,si)}
+function playPart(i,si){const it=LIST[i],g=gen(it.m,it.k,it.w);const[f,t]=stRange(g,si);startAt(i,f,S.only?t:g.ev.length,si)}
+function jump(dir){if(!P)return;const g=P.g,cur=P.paused?g.stages.filter(s=>s.at<=P.resume).length-1:Math.max(0,P.stg);const n=Math.max(0,Math.min(g.stages.length-1,cur+dir));playPart(P.i,n)}
+function ui(){const pp=$('tqpp');if(!pp)return;pp.textContent=P&&!P.paused?'⏸ إيقاف مؤقت':'▶ كمّل';pp.disabled=!P;const nmEl=$('tqnow');if(nmEl)nmEl.textContent=P?P.it.name+(P.paused?' (متوقف)':''):'اختار تقسيمة واضغط ▶ أو اضغط على أي جزء'}
 function card(i){const it=LIST[i],g=gen(it.m,it.k,it.w),dur=Math.round(g.ev.reduce((a,e)=>a+(e.d||0),0)*60/84);
- return `<div class="run" id="tq${i}"><div class="row" style="margin:0;justify-content:space-between"><b>${esc(it.name)} <span class="small">· ${esc(it.style)} · حوالي ${dur} ثانية</span></b><span><button data-tp="${i}">▶ اسمع</button></span></div>
- <p class="small" style="margin:4px 0"><b>السير:</b> ${esc(path(it,g))}</p><div class="small tqst" style="color:var(--acc);font-weight:700;min-height:1.3em"></div><div class="tqkb"></div></div>`}
-function draw(){const L=LIST.map((x,i)=>[x,i]).filter(([x])=>x.w===sec&&(fm<0||x.mi===fm));const ms=sec?WQ:MQ;
- $('tqbody').innerHTML=`<div class="sub"><button data-ts="0" class="${sec===0?'act':''}">شرقي (${MQ.length*5})</button><button data-ts="1" class="${sec===1?'act':''}">غربي (${WQ.length*3})</button></div>
+ const parts=g.stages.map((s,j)=>`<button data-tpart="${i}:${j}" title="شغّل من هنا"><b>${j+1}</b> ${esc((it.w?WSN:SN)[s.s])}${s.s==='a'&&it.m.alt?' ('+esc(it.m.alt.n)+')':''}</button>`).join('');
+ return `<div class="run" id="tq${i}"><div class="row" style="margin:0;justify-content:space-between"><b>${esc(it.name)} <span class="small">· ${esc(it.style)} · حوالي ${dur} ثانية</span></b><span><button data-tp="${i}">▶ من البداية</button></span></div>
+ <div class="small" style="margin:6px 0 2px"><b>الأجزاء</b> (اضغط أي جزء يشغّل منه على طول):</div><div class="tqparts">${parts}</div><div class="small tqst" style="color:var(--acc);font-weight:700;min-height:1.3em"></div><div class="tqkb"></div></div>`}
+function draw(){stopPlayer(true);const L=LIST.map((x,i)=>[x,i]).filter(([x])=>x.w===sec&&(fm<0||x.mi===fm));const ms=sec?WQ:MQ;
+ $('tqbody').innerHTML=`<style>.tqparts{display:flex;flex-wrap:wrap;gap:6px}.tqparts button{min-height:40px;padding:4px 10px;font-size:.9em}.tqparts button b{display:inline-block;min-width:1.4em;border-radius:50%;background:var(--acc);color:#fff;margin-left:4px;text-align:center}.tqparts button.now{background:var(--acc);border-color:var(--acc);color:#fff}.tqparts button.now b{background:#fff;color:var(--acc)}
+ .tqbar{position:sticky;top:var(--navh,0px);z-index:15;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px;margin:8px 0;box-shadow:0 4px 14px rgba(0,0,0,.12)}.tqbar .row{margin:3px 0;gap:6px;flex-wrap:wrap;align-items:center}.tqbar input[type=range]{width:90px;vertical-align:middle}.tqbar button,.tqbar select{min-height:38px;padding:2px 9px}.tqbar label{white-space:nowrap}</style>
+ <div class="sub"><button data-ts="0" class="${sec===0?'act':''}">شرقي (${MQ.length*5})</button><button data-ts="1" class="${sec===1?'act':''}">غربي (${WQ.length*3})</button></div>
  <div class="chips" style="margin:6px 0"><button data-tm="-1" class="${fm<0?'on':''}">الكل</button>${ms.map((m,i)=>`<button data-tm="${i}" class="${fm===i?'on':''}">${m.n}</button>`).join('')}</div>
  ${fm>=0?`<div class="infobox"><b>${ms[fm].n}:</b> ${esc(ms[fm].txt)}</div>`:''}
- <div class="row"><span>السرعة</span><select id="tqsp"><option value="0.8">بطيء بإحساس</option><option value="1" selected>طبيعي</option><option value="1.25">أسرع</option></select><select id="tqsrc"><option value="web">الصوت من الجهاز (بالأرباع)</option><option value="kb">من الكيبورد (يغيّر السكيل تيون تلقائي)</option></select><button id="tqstop">■ وقف</button></div>`+
- L.map(([x,i])=>card(i)).join('')}
-function play(i){T.stopEv();const it=LIST[i],g=gen(it.m,it.k,it.w),el=$('tq'+i),src=$('tqsrc').value;
- if(src==='kb'&&window.ST){if(!ST.out){el.querySelector('.tqst').textContent='الكيبورد مو متصل: اتصل من صفحة السكيل تيون، أو اختار الصوت من الجهاز.';return}ST.tune(tuneOf(g.ev.slice(0,g.stages.find(s=>s.s==='a')?.at??g.ev.length)))}
- const lo=Math.min(...g.ev.filter(e=>e.n!=null).map(e=>e.n)),hi=Math.max(...g.ev.filter(e=>e.n!=null).map(e=>e.n));const L0=lo-pc(lo),H0=hi+(11-pc(hi));
- let stg=-1;
- T.playEvents(g.ev,{bpm:84*(+$('tqsp').value),src,onStep:k=>{if(k<0){el.querySelector('.tqst').textContent='انتهى ✓';el.querySelector('.tqkb').innerHTML='';return}
-  const si=g.stages.filter(s=>s.at<=k).length-1;if(si!==stg){stg=si;const s=g.stages[si];el.querySelector('.tqst').textContent='الحين: '+(it.w?WSN:SN)[s.s]+(s.s==='a'&&it.m.alt?' – '+it.m.alt.n:'');
-   if(src==='kb'&&window.ST){const nx=g.stages[si+1];ST.tune(tuneOf(g.ev.slice(s.at,nx?nx.at:g.ev.length)))}}
-  const e=g.ev[k];const marks={};if(e&&!e.r){const ns=e.tr?e.tr:[e.n];ns.forEach(n=>marks[n]={c:'u now',l:nm(e)})}el.querySelector('.tqkb').innerHTML=T.kbHTML(L0,H0,marks)}})}
+ <div class="tqbar"><div class="small" id="tqnow" style="font-weight:700"></div>
+ <div class="row"><button id="tqprev" title="الجزء اللي قبل">⏮</button><button id="tqpp" disabled>▶ كمّل</button><button id="tqnext" title="الجزء اللي بعد">⏭</button><button id="tqstop">■ وقف</button>
+ <label><input type="checkbox" id="tqonly" ${S.only?'checked':''}> 🔁 الجزء بس</label></div>
+ <div class="row"><label>⏱ <input type="range" id="tqsp" min="0.5" max="1.6" step="0.05" value="${S.sp}"> <b id="tqspv">${Math.round(S.sp*100)}%</b></label>
+ <label>🔊 <input type="range" id="tqvol" min="0" max="1" step="0.05" value="${S.vol}"> <b id="tqvolv">${Math.round(S.vol*100)}%</b></label></div>
+ <div class="row"><select id="tqinst" aria-label="الآلة">${INST.map(([k,n])=>`<option value="${k}" ${S.inst===k?'selected':''}>🎻 ${n}</option>`).join('')}</select>
+ <select id="tqsrc" aria-label="مصدر الصوت"><option value="web" ${S.src==='web'?'selected':''}>من الجهاز (بالأرباع)</option><option value="kb" ${S.src==='kb'?'selected':''}>من الكيبورد</option></select></div>
+ <div class="small" id="tqhint" ${S.src==='kb'?'':'hidden'}>من الكيبورد: الصوت هو اللي مختاره على الأورج نفسه، والسكيل تيون يتغيّر تلقائي.</div></div>`+
+ L.map(([x,i])=>card(i)).join('');const nv=document.getElementById('pages');if(nv)$('tqbody').style.setProperty('--navh',nv.offsetHeight+'px');ui()}
+const restartHere=()=>{if(P&&!P.paused){pause();resume()}};
+$('tqbody').addEventListener('input',e=>{const id=e.target.id;
+ if(id==='tqsp'){S.sp=+e.target.value;$('tqspv').textContent=Math.round(S.sp*100)+'%';saveS()}
+ if(id==='tqvol'){S.vol=+e.target.value;$('tqvolv').textContent=Math.round(S.vol*100)+'%';if(P&&P.voice)P.voice.vol(S.vol);saveS()}});
+$('tqbody').addEventListener('change',e=>{const id=e.target.id;
+ if(id==='tqinst'){S.inst=e.target.value;saveS();restartHere()}
+ if(id==='tqsrc'){S.src=e.target.value;saveS();$('tqhint').hidden=S.src!=='kb';restartHere()}
+ if(id==='tqonly'){S.only=e.target.checked;saveS();if(P&&P.si!=null){P.to=S.only?stRange(P.g,P.si)[1]:P.g.ev.length}}});
 $('tqbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.ts!=null){sec=+d.ts;fm=-1;draw()}if(d.tm!=null){fm=+d.tm;draw()}if(d.tp!=null)play(+d.tp);if(b.id==='tqstop')T.stopEv()});
-window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ};
+ if(d.ts!=null){sec=+d.ts;fm=-1;draw()}if(d.tm!=null){fm=+d.tm;draw()}
+ if(d.tp!=null){const i=+d.tp;startAt(i,0,LIST[i]&&gen(LIST[i].m,LIST[i].k,LIST[i].w).ev.length,null)}
+ if(d.tpart){const[i,j]=d.tpart.split(':').map(Number);playPart(i,j)}
+ if(b.id==='tqstop')stopPlayer();if(b.id==='tqpp'){P&&P.paused?resume():pause()}if(b.id==='tqprev')jump(-1);if(b.id==='tqnext')jump(1)});
+window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,resume,playPart};
 }
 
 </script>
