@@ -159,27 +159,29 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </section>
 
 <style>
-.rib{position:relative;height:110px;border-radius:14px;background:linear-gradient(90deg,#3b1d12,#7a3b1d 50%,#3b1d12);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;direction:ltr}
-.rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#f4d9b066}
-.rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f4d9b0aa}
+.rib{position:relative;height:110px;border-radius:14px;background:#03050a linear-gradient(90deg,rgba(15,76,158,.0),rgba(15,76,158,.55) 50%,rgba(15,76,158,0));border:1px solid #1d3b66;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;direction:ltr}
+.rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#4fc3ff66}
+.rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#4fc3ffaa}
 .rib .ticks{position:absolute;inset:0;pointer-events:none}
 .rpres{display:inline-flex;flex-wrap:wrap;gap:6px}.rpres button{min-height:38px;padding:0 12px;direction:ltr}.rpres button.act{background:var(--acc);border-color:var(--acc);color:#fff}
-#rpre2 button{background:#3b1d12;border-color:#f4d9b0;color:#f4d9b0}#rpre2 button.act{background:#f4d9b0;color:#1a0d07}
-.rib .ticks i{position:absolute;bottom:0;width:1px;background:#f4d9b0;transform:translateX(-.5px)}
-.rib .ticks b{position:absolute;top:6px;transform:translateX(-50%);font-size:12px;color:#f4d9b0aa;font-weight:600}
+#rpre2 button{background:#0a1a2f;border-color:#4fc3ff;color:#4fc3ff}#rpre2 button.act{background:#4fc3ff;color:#03050a}
+.rib .ticks i{position:absolute;bottom:0;width:1px;background:#4fc3ff;transform:translateX(-.5px)}
+.rib .ticks b{position:absolute;top:6px;font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px #4fc3ff;transform:translateX(-50%);font-size:12px;color:#4fc3ffaa;font-weight:600}
 #rmode .rib .ticks b{font-size:16px}
-#rlock2.act,#rlock.act{background:#f4d9b0!important;color:#1a0d07!important}
-.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f4d9b0;box-shadow:0 0 0 6px #f4d9b044;opacity:.35;transition:opacity .15s;pointer-events:none}
+#rlock2.act,#rlock.act{background:#4fc3ff!important;color:#03050a!important}
+.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#4fc3ff;box-shadow:0 0 0 6px #4fc3ff44;opacity:.35;transition:opacity .15s;pointer-events:none}
 .rib.on .rdot{opacity:1}
 .rib.edge .rdot{background:#39ff14;box-shadow:0 0 18px 8px #39ff14,0 0 60px 28px #39ff1499;opacity:1;transition:none}
-.rib.edge{box-shadow:inset 0 0 0 3px #39ff14}
-#rmode{position:fixed;inset:0;z-index:50;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#1a0d07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#f4d9b0}
+.rib.edge{box-shadow:inset 0 0 0 3px #39ff14,inset 0 0 40px #39ff1455}
+.rib .rdot{box-shadow:0 0 16px 4px #4fc3ffaa}
+.rib::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(79,195,255,.05) 0 1px,transparent 1px 22px)}
+#rmode{position:fixed;inset:0;z-index:50;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#03050a;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#4fc3ff}
 #rmode .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #rmode .rib{flex:1;height:auto;border-radius:18px}
 #rmode .rdot{width:90px;height:90px;margin:-45px 0 0 -45px}
 #rmode .mid{width:3px}
-#rmodeOff{background:#f4d9b0;color:#1a0d07;border:0;font-weight:700}
-#rval2{font-size:34px;font-weight:700;direction:ltr;display:inline-block;min-width:4ch}
+#rmodeOff{background:#4fc3ff;color:#03050a;border:0;font-weight:700}
+#rval2{font-size:34px;font-weight:700;font-family:ui-monospace,Menlo,monospace;color:#4fc3ff;text-shadow:0 0 10px #4fc3ffaa;direction:ltr;display:inline-block;min-width:4ch}
 #rmode label.tg{color:#ecedef}
 #rval{font-size:28px;font-weight:700;direction:ltr;display:inline-block;color:var(--acc)}
 </style>
@@ -187,17 +189,17 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="bar">
 <button id="rmodeOff">✕ خروج</button>
 <span id="rval2">0%</span>
-<span class="small" style="color:#d9b98f">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
+<span class="small" style="color:#7fa8c9">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
 <label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
-<button id="rlock2" style="background:#3b1d12;border-color:#f4d9b0;color:#f4d9b0;font-weight:700">🔓 تثبيت</button>
+<button id="rlock2" style="background:#0a1a2f;border-color:#4fc3ff;color:#4fc3ff;font-weight:700">🔓 تثبيت</button>
 </div>
 <div class="bar" style="justify-content:flex-start;gap:8px"><b>بريستات المدى:</b><span class="rpres" id="rpre2"></span></div>
 <div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
 </div>
 <section class="card">
-<h2>ريبون الكمنجة</h2>
+<h2>الريبون</h2>
 <p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك واسحب يمين ويسار، وحرّكه بخفة وإنت ماسك عشان يطلع فيبراتو مثل الكمنجة. الخطوط على الريبون هي النص تونات.</p>
-<button id="rmodeOn" style="background:#7a3b1d;border-color:#7a3b1d;color:#f4d9b0;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
+<button id="rmodeOn" style="background:#0f4c9e;border-color:#0f4c9e;color:#4fc3ff;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
 <div class="infobox" style="margin-top:10px"><div class="row" style="margin:0"><b>بريستات المدى (تحت / فوق):</b><span class="rpres" id="rpre"></span></div>
 <div class="row"><label>المسافة من طرف الشاشة لين الـ 100%: <input type="range" id="rsedge" min="1" max="6" step="0.5" style="width:150px"> <b id="rsedgev"></b></label></div>
 <div class="small">المنطقة المخططة على الريبون هي اللي بعد الـ 100% (أمان لإصبعك). نسخة التطبيق: <b class="appv"></b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث التطبيق</button></div></div>
@@ -2771,7 +2773,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v14 · 26 ديسمبر';
+window.APPV='v15 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
