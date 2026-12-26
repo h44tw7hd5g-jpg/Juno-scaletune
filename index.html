@@ -22,10 +22,16 @@ bdi.n{direction:ltr;unicode-bidi:isolate}
 [hidden]{display:none!important}
 :root{--hd:#16181b;--hd2:#24282d;--hd3:#3a4047}
 :root[data-skin=blue]{--acc:#1f8fff;--acc2:light-dark(#0b63c4,#4fc3ff);--hd:#05070d;--hd2:#0d1626;--hd3:#1d3b66}
+:root[data-skin=maqam]{--acc:#d4a537;--acc2:light-dark(#8a6a10,#e8c25a);--hd:#0b1530;--hd2:#14224a;--hd3:#2b3f7a;--hdbg:conic-gradient(from 45deg,rgba(212,165,55,.13) 25%,transparent 0 50%,rgba(212,165,55,.13) 0 75%,transparent 0) 0 0/26px 26px,radial-gradient(circle at 50% 50%,rgba(212,165,55,.25) 1.5px,transparent 2.5px) 0 0/13px 13px,#0b1530}
+:root[data-skin=oud]{--acc:#e08a2c;--acc2:light-dark(#9a5a14,#f0a64a);--hd:#2a170c;--hd2:#3a2414;--hd3:#5a3a1e;--hdbg:repeating-linear-gradient(98deg,#2a170c 0 7px,#34200f 7px 10px,#2a170c 10px 17px,#301c0e 17px 19px)}
+:root[data-skin=jazz]{--acc:#b13cff;--acc2:light-dark(#7a1fb0,#e07bff);--hd:#0d0618;--hd2:#1c0f30;--hd3:#3c2466;--hdbg:radial-gradient(ellipse at 15% 0%,rgba(177,60,255,.45),transparent 60%),radial-gradient(ellipse at 95% 100%,rgba(0,200,255,.3),transparent 55%),#0d0618}
+:root[data-skin=staff]{--acc:#9e1b32;--acc2:light-dark(#6e1222,#e0556a);--hd:#2b2118;--hd2:#3a2d21;--hd3:#5a4632;--bg:light-dark(#f7f0e1,#16130f);--hdbg:repeating-linear-gradient(0deg,transparent 0 10px,rgba(255,240,210,.16) 10px 11px),#2b2118}
+:root[data-skin=emerald]{--acc:#14a874;--acc2:light-dark(#0b7a55,#3fd9a4);--hd:#06201a;--hd2:#0d3329;--hd3:#1d5a48;--hdbg:linear-gradient(135deg,#06201a,#0c3d2f 70%,#d4a53722)}
+:root[data-skin=synth]{--acc:#ff3d8b;--acc2:light-dark(#c2185b,#00e5ff);--hd:#1a0b2e;--hd2:#2c1248;--hd3:#5a2a80;--hdbg:repeating-linear-gradient(0deg,rgba(0,229,255,.22) 0 1px,transparent 1px 14px) bottom/100% 45% no-repeat,linear-gradient(180deg,#1a0b2e 0%,#3a0f4f 62%,#ff3d8b55 100%)}
 :root[data-skin=gold]{--acc:#b8901c;--acc2:light-dark(#8a6a10,#e0b84a);--hd:#14120e;--hd2:#221e16;--hd3:#4a3f26}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .themes button{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 8px;min-height:72px;padding:10px 12px;text-align:start}
-.themes button i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.themes button em{grid-column:1/-1;height:26px;border-radius:8px;border:1px solid var(--line)}.themes button i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
 .themes button b{grid-column:3}.themes button .small{grid-column:1/-1}
 .themes button.act{border:2px solid var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -33,7 +39,7 @@ bdi.n{direction:ltr;unicode-bidi:isolate}
 </head>
 <body>
 <style>
-header{background:var(--hd);color:#f4f1ea;padding:22px 16px 18px}
+header{background:var(--hdbg,var(--hd));color:#f4f1ea;padding:22px 16px 18px}
 header .w,main{max-width:1000px;margin:0 auto}
 h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 14px}
 #mname{display:inline-block;direction:ltr;unicode-bidi:isolate;margin-inline-start:.25em}
@@ -137,6 +143,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .notes span.m{border-color:var(--acc);color:var(--acc)}
 .src{font-size:13px;color:var(--mute);margin-top:10px}
 #demo{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.insts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.ist{margin:0;width:92px;background:#fff;border:2px solid #fff;border-radius:16px;padding:6px 4px 4px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.14);transform:rotate(-2deg)}.ist:nth-child(2n){transform:rotate(2deg)}.ist svg{width:72px;height:72px;display:block;margin:0 auto}.ist figcaption{font-size:13px;font-weight:700;color:#16181b;line-height:1.2}
 .heart{min-height:40px;min-width:44px;padding:0 8px;font-size:22px;vertical-align:middle;margin-inline-end:6px}
 .bulb{min-height:36px;padding:0 10px;font-size:18px;vertical-align:middle;margin-inline-start:6px}
 .infobox{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid #e8b400;border-radius:10px;padding:10px 12px;margin:4px 0 10px}
@@ -266,6 +273,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <button data-th="red"><i style="background:#e0242c"></i><i style="background:#16181b"></i><b>أحمر رولاند</b><span class="small">نفس ألوان الجونو</span></button>
 <button data-th="blue"><i style="background:#1f8fff"></i><i style="background:#05070d"></i><b>أزرق ديجيتال</b><span class="small">نفس ألوان الريبون ⭐ مقترح</span></button>
 <button data-th="gold"><i style="background:#c9a227"></i><i style="background:#14120e"></i><b>ذهبي فاخر</b><span class="small">أسود وذهبي للحفلات</span></button>
+<button data-th="maqam"><i style="background:#d4a537"></i><i style="background:#0b1530"></i><b>ليالي المقام</b><em style="background:conic-gradient(from 45deg,rgba(212,165,55,.3) 25%,transparent 0 50%,rgba(212,165,55,.3) 0 75%,transparent 0) 0 0/14px 14px,#0b1530"></em><span class="small">كحلي وذهبي بنقشة زخرفة إسلامية</span></button>
+<button data-th="oud"><i style="background:#e08a2c"></i><i style="background:#2a170c"></i><b>خشب العود</b><em style="background:repeating-linear-gradient(98deg,#2a170c 0 7px,#3a2414 7px 10px)"></em><span class="small">عروق خشب دافية مثل ظهر العود</span></button>
+<button data-th="jazz"><i style="background:#b13cff"></i><i style="background:#0d0618"></i><b>جاز نيون</b><em style="background:radial-gradient(ellipse at 15% 0%,rgba(177,60,255,.7),transparent 60%),radial-gradient(ellipse at 95% 100%,rgba(0,200,255,.5),transparent 55%),#0d0618"></em><span class="small">بنفسجي نيون مثل نوادي الجاز</span></button>
+<button data-th="staff"><i style="background:#9e1b32"></i><i style="background:#2b2118"></i><b>ورق النوتة</b><em style="background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(255,240,210,.35) 4px 5px),#2b2118"></em><span class="small">خطوط مدرّج وخلفية كريمية مثل دفتر النوتة</span></button>
+<button data-th="emerald"><i style="background:#14a874"></i><i style="background:#06201a"></i><b>مسرح الزمرّد</b><em style="background:linear-gradient(135deg,#06201a,#0c3d2f 70%,#d4a53755)"></em><span class="small">أخضر غامق مع لمعة ذهبية</span></button>
+<button data-th="synth"><i style="background:#ff3d8b"></i><i style="background:#1a0b2e"></i><b>سنث ويف</b><em style="background:repeating-linear-gradient(0deg,rgba(0,229,255,.4) 0 1px,transparent 1px 6px) bottom/100% 50% no-repeat,linear-gradient(180deg,#1a0b2e,#3a0f4f 62%,#ff3d8b88)"></em><span class="small">غروب الثمانينات: وردي وسماوي</span></button>
 </div>
 </section>
 <section class="card">
@@ -1119,6 +1132,76 @@ function drawMine(){
  $('mine').innerHTML=mine.length?mine.map((p,i)=>`<span class="chip ${i===c?'act':''}"><button class="use" data-m="${i}">${esc(p.n)}</button><button class="del" data-d="${i}" aria-label="حذف ${esc(p.n)}">✕</button></span>`).join(''):'<span class="small">ما عندك بريستات للحين. اضبط النوتات أو اختار مقام، واحفظه هنا.</span>';
  $('mineinfo').innerHTML=c>=0?'النوتات: '+(mine[c].t.map((v,i)=>v?`<bdi class="n">${N[i]} ${sg(v)}</bdi>`:'').filter(Boolean).join('، ')||'مستوي'):'';
 }
+// ===== instrument stickers (original simple SVG drawings) + per-scale suggestions =====
+const IW='#a8672f',IW2='#7a4520',ID='#3b2414',IS='#e8d8b8',IM='#c9ccd1',IG='#d9a92e';
+const IC={
+oud:['عود',`<ellipse cx="27" cy="38" rx="17" ry="20" transform="rotate(-35 27 38)" fill="${IW}" stroke="${ID}" stroke-width="2"/><circle cx="27" cy="38" r="4.5" fill="${ID}"/><circle cx="20" cy="45" r="2.2" fill="${ID}"/><circle cx="34" cy="31" r="2.2" fill="${ID}"/><path d="M37 26 L50 13" stroke="${IW2}" stroke-width="6" stroke-linecap="round"/><path d="M50 13 L58 18" stroke="${IW2}" stroke-width="5" stroke-linecap="round"/><path d="M16 50 L49 15" stroke="${IS}" stroke-width=".8"/><path d="M19 52 L51 17" stroke="${IS}" stroke-width=".8"/>`],
+qanun:['قانون',`<path d="M6 46 L58 46 L58 18 L30 18 Z" fill="${IW}" stroke="${ID}" stroke-width="2"/><rect x="40" y="18" width="18" height="28" fill="${IS}" stroke="${ID}" stroke-width="1.5"/>${[22,26,30,34,38,42].map(y=>`<path d="M${10+ (46-y)*0.85} ${y} L58 ${y}" stroke="#f5efe2" stroke-width=".9"/>`).join('')}<circle cx="24" cy="32" r="3" fill="${ID}"/>`],
+ney:['ناي',`<path d="M12 54 L52 10" stroke="#c8a165" stroke-width="7" stroke-linecap="round"/><path d="M12 54 L52 10" stroke="#a98546" stroke-width="7" stroke-dasharray="1 9" /><circle cx="27" cy="37.5" r="1.6" fill="${ID}"/><circle cx="31" cy="33" r="1.6" fill="${ID}"/><circle cx="35" cy="28.6" r="1.6" fill="${ID}"/><circle cx="39" cy="24.2" r="1.6" fill="${ID}"/><circle cx="43" cy="19.8" r="1.6" fill="${ID}"/>`],
+violin:['كمان',`<path d="M24 56 C12 56 12 44 18 40 C14 36 15 28 22 27 C26 27 26 30 28 30 C30 30 30 27 34 27 C41 28 42 36 38 40 C44 44 44 56 32 56 Z" fill="#b5562a" stroke="${ID}" stroke-width="2"/><path d="M28 27 L28 8" stroke="${ID}" stroke-width="4"/><circle cx="28" cy="7" r="3" fill="${IW2}"/><path d="M23 42 q-2 3 0 6 M33 42 q2 3 0 6" stroke="${ID}" stroke-width="1.4" fill="none"/><path d="M44 10 L52 58" stroke="${IW2}" stroke-width="2"/><path d="M45 11 L53 57" stroke="${IS}" stroke-width="1"/>`],
+riq:['رق',`<circle cx="32" cy="32" r="22" fill="#f0e2c4" stroke="${IW2}" stroke-width="7"/>${[0,1,2,3,4].map(i=>{const a=i*72*Math.PI/180;return `<rect x="${32+22*Math.cos(a)-4}" y="${32+22*Math.sin(a)-2.5}" width="8" height="5" rx="1" fill="${IM}" stroke="#777" stroke-width=".8" transform="rotate(${i*72+90} ${32+22*Math.cos(a)} ${32+22*Math.sin(a)})"/>`}).join('')}`],
+tar:['طار',`<circle cx="32" cy="32" r="23" fill="#f0e2c4" stroke="${IW}" stroke-width="5"/><circle cx="32" cy="32" r="16" fill="none" stroke="#e2cfa8" stroke-width="1"/>`],
+darbuka:['طبلة',`<path d="M18 10 L46 10 C46 24 36 28 36 34 L40 56 L24 56 L28 34 C28 28 18 24 18 10 Z" fill="${IG}" stroke="${ID}" stroke-width="2"/><ellipse cx="32" cy="10" rx="14" ry="3.5" fill="#f3ead6" stroke="${ID}" stroke-width="1.5"/><path d="M21 18 L43 18 M26 46 L38 46" stroke="#8a5a12" stroke-width="2"/>`],
+tanbur:['طنبور',`<circle cx="18" cy="46" r="11" fill="${IW}" stroke="${ID}" stroke-width="2"/><path d="M25 39 L56 8" stroke="${IW2}" stroke-width="3.5" stroke-linecap="round"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${29+i*3.3} ${37-i*3.3} l2 2" stroke="${IS}" stroke-width="1"/>`).join('')}`],
+kemence:['كمنچه',`<path d="M22 54 C12 50 12 30 24 26 C30 24 34 28 34 34 C36 44 32 54 22 54 Z" fill="#8a3f1c" stroke="${ID}" stroke-width="2"/><path d="M28 26 L30 10" stroke="${ID}" stroke-width="4"/><circle cx="30" cy="9" r="3" fill="${IW2}"/><path d="M38 14 Q48 34 42 58" stroke="${IW2}" stroke-width="2" fill="none"/>`],
+baglama:['باغلاما',`<ellipse cx="20" cy="44" rx="10" ry="13" transform="rotate(-40 20 44)" fill="${IW}" stroke="${ID}" stroke-width="2"/><path d="M27 37 L57 7" stroke="${IW2}" stroke-width="3.5" stroke-linecap="round"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${31+i*3.6} ${34-i*3.6} l2 2" stroke="${IS}" stroke-width="1"/>`).join('')}<circle cx="20" cy="44" r="2.5" fill="${ID}"/>`],
+piano:['بيانو',`<rect x="6" y="20" width="52" height="26" rx="2" fill="#fff" stroke="${ID}" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${6+i*7.43+7.43} 20 V46" stroke="#999" stroke-width="1"/>`).join('')}${[0,1,3,4,5].map(i=>`<rect x="${6+i*7.43+5}" y="20" width="4.5" height="15" fill="#16181b"/>`).join('')}`],
+guitar:['جيتار',`<path d="M22 58 C10 58 10 46 16 42 C12 37 14 30 21 30 C25 30 25 33 27 33 C29 33 29 30 33 30 C40 30 42 37 38 42 C44 46 44 58 32 58 Z" fill="#d79a52" stroke="${ID}" stroke-width="2"/><circle cx="27" cy="44" r="4" fill="${ID}"/><path d="M27 33 L27 8" stroke="${IW2}" stroke-width="4"/><rect x="24" y="4" width="6" height="7" rx="1" fill="${IW2}"/>`],
+sax:['ساكسفون',`<path d="M38 6 L38 40 C38 56 16 58 16 44 L16 38" stroke="${IG}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="36" rx="7" ry="3" fill="#b58a1e"/><path d="M38 6 L44 4" stroke="${ID}" stroke-width="3"/>${[14,20,26,32].map(y=>`<circle cx="42" cy="${y}" r="1.8" fill="#8a6a10"/>`).join('')}`],
+trumpet:['ترمبيت',`<path d="M6 30 L40 30" stroke="${IG}" stroke-width="5"/><path d="M40 24 L58 16 L58 44 L40 36 Z" fill="${IG}" stroke="#8a6a10" stroke-width="1.5"/><rect x="18" y="22" width="14" height="14" rx="3" fill="none" stroke="${IG}" stroke-width="3"/><path d="M21 22 V16 M25 22 V16 M29 22 V16" stroke="#8a6a10" stroke-width="2.5"/>`],
+harmonica:['هارمونيكا',`<rect x="6" y="24" width="52" height="16" rx="3" fill="${IM}" stroke="#555" stroke-width="2"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${10+i*5.2}" y="30" width="3" height="5" fill="#333"/>`).join('')}`],
+cimbalom:['سنطور / سيمبالوم',`<path d="M8 44 L56 44 L50 22 L14 22 Z" fill="${IW}" stroke="${ID}" stroke-width="2"/>${[26,30,34,38,42].map(y=>`<path d="M${14-(y-22)*.27} ${y} L${50+(y-22)*.27} ${y}" stroke="#f5efe2" stroke-width=".9"/>`).join('')}<path d="M18 16 L30 34 M34 14 L44 32" stroke="${ID}" stroke-width="2"/><circle cx="30" cy="34" r="2.5" fill="${IS}"/><circle cx="44" cy="32" r="2.5" fill="${IS}"/>`],
+clarinet:['كلارينيت',`<path d="M14 6 L42 52" stroke="#222" stroke-width="6" stroke-linecap="round"/><path d="M38 46 L48 60 L36 56 Z" fill="#222"/>${[0,1,2,3,4].map(i=>`<circle cx="${21+i*4.6}" cy="${18+i*7.6}" r="1.4" fill="${IM}"/>`).join('')}`],
+accordion:['أكورديون',`<rect x="6" y="16" width="12" height="32" rx="2" fill="#c0262d" stroke="${ID}" stroke-width="1.5"/><rect x="46" y="16" width="12" height="32" rx="2" fill="#c0262d" stroke="${ID}" stroke-width="1.5"/>${[0,1,2,3,4,5].map(i=>`<path d="M${19+i*4.5} 16 l2.2 16 l-2.2 16" stroke="${ID}" stroke-width="1.2" fill="none"/>`).join('')}<rect x="8" y="20" width="8" height="24" fill="#fff"/>`],
+guzheng:['قوتشنغ',`<path d="M4 40 Q32 30 60 36 L60 42 Q32 36 4 46 Z" fill="${IW}" stroke="${ID}" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<path d="M${12+i*8} ${41-i*.9} l2 -4 l2 4" stroke="${IS}" stroke-width="1.2" fill="none"/>`).join('')}`],
+erhu:['إرهو',`<path d="M30 6 L30 50" stroke="${ID}" stroke-width="3"/><rect x="24" y="44" width="14" height="12" rx="2" fill="#8a3f1c" stroke="${ID}" stroke-width="1.5"/><path d="M26 10 L36 10 M26 15 L36 15" stroke="${ID}" stroke-width="2.5"/><path d="M12 30 Q30 34 52 40" stroke="${IW2}" stroke-width="2" fill="none"/>`],
+pipa:['بيبا',`<path d="M32 58 C16 58 14 40 22 32 C26 28 30 26 32 26 C34 26 38 28 42 32 C50 40 48 58 32 58 Z" fill="#c9802f" stroke="${ID}" stroke-width="2"/><path d="M32 26 L32 10 L28 6" stroke="${IW2}" stroke-width="4" fill="none"/>${[30,34,38].map(y=>`<path d="M29 ${y} H35" stroke="${IS}" stroke-width="1.2"/>`).join('')}`],
+dizi:['ديزي',`<path d="M6 30 L58 30" stroke="#c8a165" stroke-width="6" stroke-linecap="round"/>${[22,28,34,40,46,52].map(x=>`<circle cx="${x}" cy="30" r="1.5" fill="${ID}"/>`).join('')}<circle cx="13" cy="30" r="1.8" fill="${ID}"/><path d="M58 32 q2 8 -2 14" stroke="#c0262d" stroke-width="2" fill="none"/>`],
+koto:['كوتو',`<path d="M4 38 L60 34 L60 40 L4 46 Z" fill="#b07a3e" stroke="${ID}" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${10+i*7} ${42-i*.5} l1.5 -3.5 l1.5 3.5" stroke="#fff" stroke-width="1.2" fill="none"/>`).join('')}`],
+shamisen:['شاميسن',`<rect x="10" y="38" width="18" height="18" rx="3" fill="#f3ead6" stroke="${ID}" stroke-width="2"/><path d="M24 40 L54 8" stroke="${ID}" stroke-width="3"/><path d="M52 10 L58 6" stroke="${ID}" stroke-width="4"/>`],
+shakuhachi:['شاكوهاتشي',`<path d="M32 6 L32 54" stroke="#c8a165" stroke-width="7" stroke-linecap="round"/><path d="M28 50 Q32 60 36 50" fill="#a98546"/>${[22,28,34,40].map(y=>`<circle cx="32" cy="${y}" r="1.6" fill="${ID}"/>`).join('')}`],
+sitar:['سيتار',`<circle cx="16" cy="48" r="11" fill="#c9802f" stroke="${ID}" stroke-width="2"/><path d="M22 42 L56 8" stroke="${IW2}" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="12" r="5" fill="#c9802f" stroke="${ID}" stroke-width="1.5"/>${[0,1,2,3,4,5].map(i=>`<path d="M${26+i*4} ${38-i*4} l2.5 2.5" stroke="${IS}" stroke-width="1.2"/>`).join('')}`],
+tabla:['طبلة هندية',`<path d="M8 30 L26 30 L24 54 L10 54 Z" fill="#8a3f1c" stroke="${ID}" stroke-width="2"/><ellipse cx="17" cy="30" rx="9" ry="3" fill="#f3ead6"/><circle cx="17" cy="30" r="2" fill="#333"/><path d="M32 34 C30 50 34 56 44 56 C54 56 58 50 56 34 Z" fill="${IM}" stroke="#555" stroke-width="2"/><ellipse cx="44" cy="34" rx="12" ry="3.5" fill="#f3ead6"/><circle cx="44" cy="34" r="2.5" fill="#333"/>`],
+bansuri:['بانسوري',`<path d="M6 34 L58 30" stroke="#c8a165" stroke-width="6" stroke-linecap="round"/>${[26,32,38,44,50,56].map((x,i)=>`<circle cx="${x-2}" cy="${32.5-i*.45}" r="1.5" fill="${ID}"/>`).join('')}<circle cx="12" cy="33.5" r="1.8" fill="${ID}"/>`],
+veena:['فينا',`<circle cx="12" cy="40" r="9" fill="#c9802f" stroke="${ID}" stroke-width="2"/><path d="M20 38 L52 30" stroke="${IW2}" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="40" r="7" fill="#c9802f" stroke="${ID}" stroke-width="1.5"/><path d="M52 30 Q58 26 58 20" stroke="${IW2}" stroke-width="3" fill="none"/>`],
+mridangam:['مريدانغام',`<path d="M8 24 Q32 16 56 24 L56 42 Q32 50 8 42 Z" fill="#8a3f1c" stroke="${ID}" stroke-width="2"/><ellipse cx="8" cy="33" rx="3" ry="9" fill="#f3ead6" stroke="${ID}"/><ellipse cx="56" cy="33" rx="3" ry="9" fill="#f3ead6" stroke="${ID}"/>${[16,24,32,40,48].map(x=>`<path d="M${x} 22 L${x} 45" stroke="#e8c48a" stroke-width="1"/>`).join('')}`],
+harmonium:['هارمونيوم',`<rect x="6" y="22" width="52" height="28" rx="2" fill="${IW}" stroke="${ID}" stroke-width="2"/><rect x="10" y="26" width="44" height="9" fill="#fff"/>${[0,1,3,4,5].map(i=>`<rect x="${12+i*8}" y="26" width="3.5" height="5" fill="#16181b"/>`).join('')}${[0,1,2,3].map(i=>`<path d="M10 ${39+i*3} H54" stroke="${ID}" stroke-width="1"/>`).join('')}`],
+tarp:['تار (فارسي)',`<path d="M10 40 C10 32 18 30 22 34 C24 30 32 30 32 38 C32 46 24 50 20 46 C16 50 10 48 10 40 Z" fill="${IW}" stroke="${ID}" stroke-width="2"/><path d="M28 34 L56 8" stroke="${IW2}" stroke-width="3.5" stroke-linecap="round"/>`],
+kamancheh:['كمانچه',`<circle cx="30" cy="44" r="10" fill="#8a3f1c" stroke="${ID}" stroke-width="2"/><path d="M30 34 L30 6 M30 54 L30 60" stroke="${ID}" stroke-width="3"/><path d="M14 22 Q32 26 54 34" stroke="${IW2}" stroke-width="2" fill="none"/>`],
+krar:['كرار',`<path d="M14 54 C6 54 6 40 16 40 L48 40 C58 40 58 54 50 54 Z" fill="${IW}" stroke="${ID}" stroke-width="2"/><path d="M18 42 L12 10 M46 42 L52 10 M10 12 L54 12" stroke="${IW2}" stroke-width="3" fill="none"/>${[22,28,34,40].map(x=>`<path d="M${x} 12 L${x} 44" stroke="${IS}" stroke-width="1"/>`).join('')}`],
+masenqo:['مسينقو',`<path d="M30 40 L40 50 L30 60 L20 50 Z" fill="#8a3f1c" stroke="${ID}" stroke-width="2"/><path d="M30 40 L30 6" stroke="${ID}" stroke-width="3"/><path d="M12 18 Q36 30 50 26" stroke="${IW2}" stroke-width="2" fill="none"/>`],
+gamelan:['قاملان',`<rect x="6" y="40" width="52" height="10" rx="2" fill="#b5562a" stroke="${ID}" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<rect x="${9+i*8.2}" y="32" width="6.5" height="9" rx="1" fill="${IG}" stroke="#8a6a10"/>`).join('')}<circle cx="46" cy="16" r="10" fill="${IG}" stroke="#8a6a10" stroke-width="2"/><circle cx="46" cy="16" r="3" fill="#b58a1e"/>`],
+marwas:['مرواس',`<rect x="14" y="20" width="36" height="24" rx="4" fill="${IW}" stroke="${ID}" stroke-width="2"/><ellipse cx="14" cy="32" rx="3" ry="12" fill="#f3ead6" stroke="${ID}"/><ellipse cx="50" cy="32" rx="3" ry="12" fill="#f3ead6" stroke="${ID}"/>`],
+organ:['أورغن',`<rect x="6" y="36" width="52" height="16" fill="${IW2}"/>${[10,16,22,28,34,40,46,52].map((x,i)=>`<rect x="${x-2}" y="${10+Math.abs(i-3.5)*4}" width="4.5" height="${26-Math.abs(i-3.5)*4}" fill="${IM}" stroke="#777" stroke-width=".7"/>`).join('')}<rect x="10" y="40" width="44" height="5" fill="#fff"/>`],
+};
+const ISVG=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${IC[k][1]}</svg>`;
+function instFor(m,tb){const t=(m.t||'')+' '+(m.n||'');const has=r=>r.test(t);
+ if(tb==='tr'){return has(/Kürd|Hicaz|Hümâyun|Uzzâl|Nikr|Neveser|Karcığar/)?['tanbur','oud','qanun','ney','kemence','baglama','clarinet']:['tanbur','oud','qanun','ney','kemence','baglama']}
+ if(tb==='ar')return['oud','qanun','ney','violin','riq','darbuka'];
+ if(tb==='sa')return['oud','violin','qanun','ney','tar','marwas'];
+ if(tb==='eg')return['oud','qanun','ney','violin','accordion','riq','darbuka'];
+ if(tb==='in'){return /Melakarta|Chakra|ميلاكارتا/.test(t)||has(/Hamsadhwani|Charukesi|Kalavati|Kirwani/)?['veena','violin','bansuri','mridangam']:['sitar','bansuri','harmonium','tabla']}
+ if(tb==='we'){
+  if(has(/Blues|بلوز/))return['guitar','harmonica','piano','sax'];
+  if(has(/Bebop|Altered|Locrian ♮2|Lydian augmented|Lydian dominant|Diminished|Whole|Tritone|Augmented|Dominant pentatonic|Mixolydian ♭6|Dorian ♭2|Melodic|ملودي|ألترد|هول تون|ديمنشد/))return['sax','piano','trumpet','guitar'];
+  if(has(/Phrygian dominant|Spanish|Double harmonic|فلامنكو|إسباني/))return['guitar','violin','piano'];
+  if(has(/Hungarian|Ukrainian|Dorian #4/))return['violin','cimbalom','clarinet','accordion'];
+  if(has(/Messiaen|Chromatic|Leading/))return['piano','organ'];
+  if(has(/pentatonic|بنتاتونيك/))return['guitar','piano','sax'];
+  return['piano','guitar','violin','organ']}
+ if(tb==='wo'){
+  if(has(/Chinese|صيني/))return['guzheng','erhu','pipa','dizi'];
+  if(has(/Japan|ياباني|Hirajōshi|Insen|Kumoi|Ritsu|Iwato|Ryūkyū|Okinawa|In \(|Yo\b/))return['koto','shamisen','shakuhachi'];
+  if(has(/هندي|Bhairav|Todi|Purvi|Marva|Marwa/))return['sitar','bansuri','harmonium','tabla'];
+  if(has(/Persian|فارسي/))return['tarp','santur','kamancheh','ney'].map(x=>x==='santur'?'cimbalom':x);
+  if(has(/Hungarian|Ukrainian|Gypsy|غجري|Mi Sheberach|ميشيبرخ/))return['violin','cimbalom','clarinet','accordion'];
+  if(has(/Javanese|جاوي|Slendro|Pelog/))return['gamelan'];
+  if(has(/Ethiop|إثيوبي/))return['krar','masenqo','ney'].map(x=>x==='ney'?'dizi':x);
+  if(has(/Egyptian|مصري/))return['ney','oud','darbuka'];
+  return['piano','organ','violin']}
+ return[]}
+function instHTML(m,tb){const L=instFor(m,tb);if(!L.length)return'';return `<div class="small" style="margin-top:10px"><b>أشهر الآلات اللي تعزف هالسلم:</b></div><div class="insts">${L.map(k=>`<figure class="ist">${ISVG(k)}<figcaption>${IC[k][0]}</figcaption></figure>`).join('')}</div>`}
+
 function drawMaq(){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.t===tab));
  $('qrow').hidden=!['ar','sa','eg'].includes(et());
@@ -1134,7 +1217,7 @@ function drawMaq(){
  <div class="small">القرار: <b><bdi class="n">${N[du]}${a[du]?' '+sg(a[du]):''}</bdi></b> · ${(et()==='we'||et()==='wo'||et()==='in')?'النوتة المهمة':'الغماز'}: ${m.g??(N[(du+m.sc[m.gd-1])%12]+' (الدرجة '+m.gd+')')}${r!==m.root?' (الأسماء بالمكان الأصلي)':''}</div>
  <div class="small" style="margin-top:8px">السلم بالترتيب (من القرار لين الأوكتاف):</div><div class="notes">${m.sc.map((s,i)=>{const n=(du+s)%12;return `<span class="${a[n]?'m':''}">${i+1}: ${N[n]}${a[n]?' '+sg(a[n]):''}</span>`}).join('')}<span class="${a[du]?'m':''}">${m.sc.length+1}: ${N[du]}${a[du]?' '+sg(a[du]):''}</span></div>
  <div class="small">النوتات المعدّلة:</div><div class="notes">${notes}</div>
- <b>طريقة العزف ونصائح:</b><ul>${m.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <b>طريقة العزف ونصائح:</b><ul>${m.tips.map(x=>`<li>${x}</li>`).join('')}</ul>${instHTML(m,et())}
  <div class="src">${SRCS[et()]}</div>`;
 }
 function lcd(){}
@@ -3038,7 +3121,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v24 · 26 ديسمبر';
+window.APPV='v25 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
