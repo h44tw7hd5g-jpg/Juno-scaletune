@@ -35,13 +35,13 @@
 #prox button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 
 </style>
-<style>#clsbox svg,#pnbox svg{background:#fff}#pnbox g.fing,#pnbox g.fing *{fill:#C0392B!important}#pnbox .pnnow,#pnbox .pnnow *{fill:#1e6fd9!important;stroke:#1e6fd9}
-.hnd{position:absolute;inset:0;pointer-events:none;z-index:3}.hnd .palm,.hnd .fgr{position:absolute;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,transform .35s ease}.hnd .palm{border-radius:40% 40% 30% 30%}.hnd .fgr{transform-origin:50% 100%;border-radius:999px 999px 40% 40%;opacity:.55}.hnd .fgr.on{opacity:.9}.hnd .fgr.held{opacity:.7}.hnd .fgr span{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:var(--kfs);font-weight:800;color:#fff}.hnd[data-h="0"] .palm,.hnd[data-h="0"] .fgr{background:rgba(61,139,253,.45);border:1.5px solid #1f5fc4}.hnd[data-h="1"] .palm,.hnd[data-h="1"] .fgr{background:rgba(47,179,107,.45);border:1.5px solid #1d7d48}.hnd .fgr.on span{color:#fff;text-shadow:0 0 2px #000}.kbz{font-size:13px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.kbz button{min-height:30px;padding:2px 9px;font-size:13px}.kb88wrap{overflow-x:auto;direction:ltr;background:#2a2a2a;border-radius:8px;padding:4px 4px 6px;margin:6px 0;-webkit-overflow-scrolling:touch}.kb88{position:relative}
+<style>#clsbox svg,#pnbox svg{background:#fff}#pnbox g.fing,#pnbox g.fing *{fill:#C0392B!important}#pnbox .pnnow,#pnbox .pnnow *{fill:#00e600!important;stroke:#00e600;filter:drop-shadow(0 0 2px #b6ff00) drop-shadow(0 0 5px #39ff14)}
+.hnd{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}.hnd .hg{transition:transform .45s ease}.pnbar{background:rgba(127,127,127,.12);border-radius:10px;padding:6px 8px;margin:8px 0 4px}.pnbar button.big{font-size:17px;padding:6px 16px;font-weight:700}.pninfo summary{cursor:pointer;padding:4px 0}.pninfo div{margin:3px 0;font-size:14px;line-height:1.6}.kbz{font-size:13px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.kbz button{min-height:30px;padding:2px 9px;font-size:13px}.kb88wrap{overflow-x:auto;direction:ltr;background:#2a2a2a;border-radius:8px;padding:4px 4px 6px;margin:6px 0;-webkit-overflow-scrolling:touch}.kb88{position:relative}
 .k88.w{position:absolute;top:0;background:#fff;border:1px solid #888;border-radius:0 0 4px 4px;box-sizing:border-box}.k88.b{position:absolute;top:0;background:#111;z-index:2;border-radius:0 0 3px 3px}
 .k88 i{position:absolute;bottom:2px;left:0;right:0;font-size:9px;color:#888;text-align:center;font-style:normal}.k88.on.rh{background:#3d8bfd}.k88.on.lh{background:#2fb36b}.k88.on.held.rh{background:#bcd6fd}.k88.on.held.lh{background:#b8e8cd}
 .k88 b{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);background:#fff;color:#C0392B;border-radius:50%;width:calc(var(--kfs) + 6px);height:calc(var(--kfs) + 6px);line-height:calc(var(--kfs) + 6px);text-align:center;font-size:var(--kfs);font-weight:800;border:1.5px solid #C0392B}.k88.b b{bottom:6%}
 .fr{color:#C0392B}.rhc{color:#3d8bfd;font-weight:700}.lhc{color:#2fb36b;font-weight:700}.pnsecs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pnsecs button{min-height:34px;padding:4px 10px}.rmk{display:inline-block;border:1.5px solid currentColor;padding:0 5px;border-radius:3px;font-weight:700}
-#clsbox .clsnow,#clsbox .clsnow *{fill:#1e6fd9!important;stroke:#1e6fd9}#clsbox g.fing,#clsbox g.fing *{fill:#C0392B!important}#clsbox svg{background:#fff}
+#clsbox .clsnow,#clsbox .clsnow *{fill:#00e600!important;stroke:#00e600;filter:drop-shadow(0 0 2px #b6ff00) drop-shadow(0 0 5px #39ff14)}#clsbox g.fing,#clsbox g.fing *{fill:#C0392B!important}#clsbox svg{background:#fff}
 #volpop{position:fixed;z-index:45;width:min(300px,calc(100vw - 16px));background:var(--hd);color:#fff;border:1px solid var(--hd3);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;gap:6px}#volpop .vh{display:flex;justify-content:space-between;align-items:center}#volpop .vh button{min-height:34px;padding:2px 10px;background:transparent;color:#fff;border:1px solid #fff5}#volpop input[type=range]{width:100%;accent-color:var(--acc)}#volpop output{font-weight:700;color:var(--acc2);float:inline-end}#volpop .small{color:#ccd}
 #fab{position:fixed;z-index:40;-webkit-touch-callout:none;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;border:2px solid #fff3;background:var(--hd);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transition:left .18s,top .18s}#fab.drag{transition:none;opacity:.85}#fab i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e3342a;border:2px solid var(--hd)}#fab.on i{background:#2bd46b}#fabmenu{position:fixed;z-index:42;display:flex;flex-direction:column;gap:8px}#fabmenu button{min-height:46px;border-radius:23px;background:var(--hd);color:#fff;border:1px solid var(--hd3);box-shadow:0 4px 14px rgba(0,0,0,.35);font-weight:700;white-space:nowrap;padding:0 16px}#fabmenu button.mono{background:#4fc3ff;color:#03050a}#fabtip{position:fixed;z-index:41;background:#000c;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;max-width:70vw;pointer-events:none}</style>
 <meta name="claude:search" content="أداة لضبط السكيل تيون (ربع التون) في كيبورد رولاند JUNO-DS و XPS-10 عبر MIDI، فيها بريستات جاهزة للمقامات التركية والعربية مع نصائح العزف، وبريستات خاصة، وريبون لسحب النغمة مثل الكمنجة. شكلها لوحة تحكم بمفاتيح بيانو لأوكتاف واحد.">
@@ -3289,10 +3289,16 @@ const NN=['دو','دو#','ري','ري#','مي','فا','فا#','صول','صول#'
 const isB=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
 // ---------- البيانو 88 مفتاح ----------
 const KZ=[['fit','مدى المقطوعة'],['all','٨٨ كامل'],['s','صغير'],['m','وسط'],['l','كبير']];
-let kz='fit',kh=true;try{kz=localStorage.getItem('kbz')||'fit';kh=localStorage.getItem('kbh')!=='0'}catch(e){}
+let kz='fit',kh='light';try{kz=localStorage.getItem('kbz')||'fit';kh=localStorage.getItem('kbh2')||'light'}catch(e){}
+const KH=[['none','بدون يدين'],['light','يد واقعية فاتحة'],['dark','يد واقعية سمراء'],['ghost','يد شفافة'],['simple','يد ملوّنة بسيطة']];
 const KR={};// id -> {lo,hi,last}
+const HS={light:{f1:'#f6d5bd',f2:'#dfa984',ol:'#a8704c',sh:'#b9825f',nail:'#fbeae2',on:'#C0392B',idle:.92,knuck:1,crease:1},
+ dark:{f1:'#c48a5e',f2:'#8a5532',ol:'#5b331c',sh:'#5e3a22',nail:'#ecc9b0',on:'#C0392B',idle:.92,knuck:1,crease:1},
+ ghost:{f1:'rgba(255,255,255,.32)',f2:'rgba(255,255,255,.12)',ol:'#ffffff',sh:'#ffffff',nail:'rgba(255,255,255,.55)',on:'#ff6b5b',idle:.75,knuck:0,crease:1},
+ simple:{f1:'rgba(120,160,255,.6)',f2:'rgba(80,120,230,.45)',ol:'#2a4f9e',sh:'#2a4f9e',nail:0,on:'#C0392B',idle:.6,knuck:0,crease:0}};
+const HDEF=Object.entries(HS).map(([k,p])=>`<linearGradient id="hf_${k}" x1="0" x2="1"><stop offset="0" stop-color="${p.f2}"/><stop offset=".45" stop-color="${p.f1}"/><stop offset="1" stop-color="${p.f2}"/></linearGradient><radialGradient id="hp_${k}" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="${p.f1}"/><stop offset="1" stop-color="${p.f2}"/></radialGradient>`).join('');
 const KB={
- html(id){return `<div class="kbz" data-kb="${id}">مقاس البيانو: ${KZ.map(([k,n])=>`<button data-kz="${k}" class="${k===kz?'act':''}">${n}</button>`).join('')} <button data-kh="1" class="${kh?'act':''}">✋ اليدين</button></div><div class="kb88wrap" id="${id}"></div>`},
+ html(id){return `<div class="kbz" data-kb="${id}">مقاس البيانو: ${KZ.map(([k,n])=>`<button data-kz="${k}" class="${k===kz?'act':''}">${n}</button>`).join('')}</div><div class="kbz kbh" data-kb="${id}">✋ اليدين: ${KH.map(([k,n])=>`<button data-kh="${k}" class="${k===kh?'act':''}">${n}</button>`).join('')}</div><div class="kb88wrap" id="${id}"></div>`},
  range(id,lo,hi){lo=Math.max(21,lo);hi=Math.min(108,hi);while(isB(lo))lo--;while(isB(hi))hi++;KR[id]={lo,hi};KB.render(id)},
  render(id){const wrap=$(id);if(!wrap)return;const r=KR[id]||{lo:21,hi:108};let lo=21,hi=108;
   if(kz==='fit'){lo=Math.max(21,r.lo-2);hi=Math.min(108,r.hi+2);while(isB(lo))lo--;while(isB(hi))hi++}
@@ -3301,43 +3307,57 @@ const KB={
   let WW=kz==='s'?14:kz==='m'?19:kz==='l'?25:Math.max(5,avail/nW);if(kz==='fit')WW=Math.min(WW,30);
   const H=Math.round(Math.min(120,Math.max(46,WW*4.6))),BW=WW*.62,BH=Math.round(H*.62),fs=Math.max(8,Math.min(13,WW*.55));
   let w='',b='',x=0;for(let m=lo;m<=hi;m++){if(isB(m))b+=`<div class="k88 b" data-m="${m}" style="left:${x*WW-BW/2}px;width:${BW}px;height:${BH}px"></div>`;else{w+=`<div class="k88 w" data-m="${m}" style="left:${x*WW}px;width:${WW-1}px;height:${H-4}px">${m%12===0&&WW>=11?`<i>C${Math.floor(m/12)-1}</i>`:''}</div>`;x++}}
-  const PH=kh?Math.round(Math.max(40,H*.85)):0;
-  wrap.innerHTML=`<div class="kb88" style="width:${x*WW}px;height:${H+PH}px;--kfs:${fs}px">${w}${b}<div class="hnd" data-h="0"></div><div class="hnd" data-h="1"></div></div>`;wrap.scrollLeft=0;Object.assign(r,{WW,H,BH,PH,HP:[null,null]});if(r.last)KB.show(id,r.last,false)},
- hands(id,notes){const r=KR[id],wrap=$(id);if(!r||!wrap||!kh)return;const{WW,H,BH,PH}=r;const sp=WW*1.18;
-  [0,1].forEach(h=>{const box=wrap.querySelector(`.hnd[data-h="${h}"]`);if(!box)return;const dir=h===0?1:-1;
-   const kn={};notes.filter(n=>n.h===h&&n.f&&!n.held).forEach(n=>{const k=wrap.querySelector(`.k88[data-m="${n.m}"]`);if(k)kn[n.f]={x:k.offsetLeft+k.offsetWidth/2,y:(k.classList.contains('b')?BH*.72:H*.82)}});
-   const held=notes.filter(n=>n.h===h&&n.f&&n.held);held.forEach(n=>{if(kn[n.f])return;const k=wrap.querySelector(`.k88[data-m="${n.m}"]`);if(k)kn[n.f]={x:k.offsetLeft+k.offsetWidth/2,y:(k.classList.contains('b')?BH*.72:H*.82),held:1}});
+  const PH=kh!=='none'?Math.round(Math.max(48,H*1.05)):0;
+  wrap.innerHTML=`<div class="kb88" style="width:${x*WW}px;height:${H+PH}px;--kfs:${fs}px">${w}${b}<svg class="hnd" width="${x*WW}" height="${H+PH}" viewBox="0 0 ${x*WW} ${H+PH}"><defs>${HDEF}</defs><g data-h="1" class="hg"></g><g data-h="0" class="hg"></g></svg></div>`;wrap.scrollLeft=0;Object.assign(r,{WW,H,BH,PH,HP:[null,null]});if(r.last){KB.show(id,r.last,false);const on=[...wrap.querySelectorAll('.k88.on')].map(k=>k.offsetLeft);if(on.length)wrap.scrollLeft=Math.max(0,(Math.min(...on)+Math.max(...on))/2-wrap.clientWidth/2)}},
+ hands(id,notes){const r=KR[id],wrap=$(id);if(!r||!wrap||kh==='none')return;const{WW,H,BH,PH}=r;const sp=WW*1.2;const P=HS[kh]||HS.light;
+  [0,1].forEach(h=>{const g=wrap.querySelector(`g.hg[data-h="${h}"]`);if(!g)return;const dir=h===0?1:-1;
+   const kn={};const key=n=>{const k=wrap.querySelector(`.k88[data-m="${n.m}"]`);return k?{x:k.offsetLeft+k.offsetWidth/2,y:(k.classList.contains('b')?BH*.7:H*.8),b:k.classList.contains('b')}:null};
+   notes.filter(n=>n.h===h&&n.f&&!n.held).forEach(n=>{const k=key(n);if(k)kn[n.f]=k});
+   notes.filter(n=>n.h===h&&n.f&&n.held).forEach(n=>{if(kn[n.f])return;const k=key(n);if(k)kn[n.f]={...k,held:1}});
    const fs=Object.keys(kn).map(Number);let X={};
    if(fs.length){for(let f=1;f<=5;f++){if(kn[f]){X[f]=kn[f].x;continue}const f0=fs.reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a);X[f]=kn[f0].x+(f-f0)*sp*dir}r.HP[h]=X}
-   else if(r.HP[h])X=r.HP[h];else{box.style.display='none';return}
-   box.style.display='block';
-   const xs=Object.values(X),cx=(Math.min(...xs)+Math.max(...xs))/2,pw=Math.max(sp*3.6,Math.max(...xs)-Math.min(...xs)+sp*.9),top=H+2;
-   let el=box.querySelector('.palm');if(!el){box.innerHTML='<div class="palm"></div>'+[1,2,3,4,5].map(f=>`<div class="fgr" data-f="${f}"><span>${f}</span></div>`).join('')}
-   el=box.querySelector('.palm');Object.assign(el.style,{left:(cx-pw/2)+'px',top:top+'px',width:pw+'px',height:(PH-4)+'px'});
-   for(let f=1;f<=5;f++){const d=box.querySelector(`.fgr[data-f="${f}"]`);const on=!!kn[f];
-    const bx=cx+(f-3)*(pw/5.2)*dir,by=top+(f===1?PH*.45:PH*.12);const tx=X[f],ty=on?kn[f].y:H*(f===1?1.02:.9);
-    const L=Math.max(8,Math.hypot(tx-bx,by-ty)),ang=Math.atan2(tx-bx,by-ty)*180/Math.PI,w=WW*(f===1?.78:.66);
-    Object.assign(d.style,{left:(bx-w/2)+'px',top:(by-L)+'px',width:w+'px',height:L+'px',transform:`rotate(${ang}deg)`});d.classList.toggle('on',on);d.classList.toggle('held',!!(on&&kn[f].held))}})},
+   else if(r.HP[h])X=r.HP[h];else{g.innerHTML='';return}
+   const xs=[2,3,4,5].map(f=>X[f]);const cx=(Math.min(...xs)+Math.max(...xs))/2;const pw=Math.max(sp*3.7,Math.min(sp*5.2,Math.max(...xs)-Math.min(...xs)+sp*.95));
+   const top=H+PH*.18,bot=H+PH+2,fw=WW*.74;
+   // كف اليد بإحداثيات محلية (المركز = 0)
+   const hw=pw/2,tb=-dir*hw;
+   let out=`<path d="M${-hw} ${top+PH*.08} Q${-hw-2} ${top-PH*.05} ${-hw*.55} ${top-PH*.06} L${hw*.55} ${top-PH*.06} Q${hw+2} ${top-PH*.05} ${hw} ${top+PH*.08} L${hw*.92} ${bot-PH*.18} Q${hw*.8} ${bot} ${hw*.5} ${bot} L${-hw*.5} ${bot} Q${-hw*.8} ${bot} ${-hw*.92} ${bot-PH*.18} Z" fill="url(#hp_${kh})" stroke="${P.ol}" stroke-width="1.2"/>`;
+   if(P.knuck)out+=[2,3,4,5].map(f=>{const bx=(f-3.5)*(pw/4.4)*dir;return `<ellipse cx="${bx}" cy="${top}" rx="${fw*.32}" ry="${PH*.05}" fill="${P.sh}" opacity=".35"/>`}).join('');
+   out+=`<rect x="${-hw*.62}" y="${bot-PH*.16}" width="${hw*1.24}" height="${PH*.12}" rx="3" fill="${h?'#2fb36b':'#3d8bfd'}" opacity=".85"/>`;
+   const fingers=[];
+   for(let f=1;f<=5;f++){const on=!!kn[f];let bx,by;
+    if(f===1){bx=tb*1.02;by=top+PH*.42}else{bx=(f-3.5)*(pw/4.4)*dir;by=top+Math.abs(f-3.3)*PH*.04}
+    const tx=X[f]-cx,ty=on?kn[f].y:(f===1?H*1.02:H*(f===5?.97:.9));
+    const L=Math.max(fw*1.4,Math.hypot(tx-bx,by-ty)),ang=Math.atan2(tx-bx,by-ty)*180/Math.PI,w=f===1?fw*1.12:f===5?fw*.86:fw;
+    const nl=Math.min(w*.95,L*.22),cr=t=>`<path d="M${-w*.32} ${-L*t} Q0 ${-L*t+2.2} ${w*.32} ${-L*t}" stroke="${P.sh}" stroke-width="1" fill="none" opacity=".7"/>`;
+    fingers.push({f,on,s:`<g transform="translate(${bx} ${by}) rotate(${ang})" opacity="${on?1:P.idle}"><path d="M${-w/2} 0 L${-w*.46} ${-L+w*.45} Q${-w*.44} ${-L} 0 ${-L} Q${w*.44} ${-L} ${w*.46} ${-L+w*.45} L${w/2} 0 Z" fill="url(#hf_${kh})" stroke="${on?P.on:P.ol}" stroke-width="${on?1.8:1.1}"/>${P.crease?cr(.42)+cr(.7):''}${P.nail?`<rect x="${-w*.3}" y="${-L+w*.12}" width="${w*.6}" height="${nl}" rx="${w*.28}" fill="${P.nail}" stroke="${P.ol}" stroke-width=".6" opacity=".95"/>`:''}${on?`<circle cx="0" cy="${-L*.5}" r="${Math.max(6,w*.42)}" fill="#fff" stroke="#C0392B" stroke-width="1.5"/><text x="0" y="${-L*.5}" dy=".35em" text-anchor="middle" font-size="${Math.max(9,w*.55)}" font-weight="800" fill="#C0392B" transform="rotate(${-ang} 0 ${-L*.5})">${f}</text>`:''}</g>`})}
+   // الإبهام يترسم تحت باقي الأصابع
+   out=fingers.filter(x=>x.f===1).map(x=>x.s).join('')+out+fingers.filter(x=>x.f!==1).map(x=>x.s).join('');
+   g.innerHTML=out;g.style.transform=`translateX(${cx}px)`})},
  show(id,notes,center){const wrap=$(id);if(!wrap)return;(KR[id]=KR[id]||{lo:21,hi:108}).last=notes;wrap.querySelectorAll('.k88.on').forEach(k=>{k.classList.remove('on','rh','lh','held');k.querySelectorAll('b').forEach(e=>e.remove())});
-  let xs=[];notes.forEach(n=>{const k=wrap.querySelector(`.k88[data-m="${n.m}"]`);if(!k)return;k.classList.add('on',n.h===1?'lh':'rh');if(n.held)k.classList.add('held');if(n.f)k.insertAdjacentHTML('beforeend',`<b>${n.f}</b>`);xs.push(k.offsetLeft,k.offsetLeft+k.offsetWidth)});
+  let xs=[];notes.forEach(n=>{const k=wrap.querySelector(`.k88[data-m="${n.m}"]`);if(!k)return;k.classList.add('on',n.h===1?'lh':'rh');if(n.held)k.classList.add('held');if(n.f&&kh==='none')k.insertAdjacentHTML('beforeend',`<b>${n.f}</b>`);xs.push(k.offsetLeft,k.offsetLeft+k.offsetWidth)});
   KB.hands(id,notes);
   // نحرّك الشاشة بس إذا نوتة طلعت برا، وبحركة هادية
   if(center!==false&&xs.length&&wrap.scrollWidth>wrap.clientWidth+2){const a=Math.min(...xs),z=Math.max(...xs),L=wrap.scrollLeft,W=wrap.clientWidth,mg=W*.12;
    if(a<L+mg||z>L+W-mg){const want=Math.max(0,Math.min(wrap.scrollWidth-W,(a+z)/2-W/2));KB.glide(wrap,want)}}},
  glide(el,to){if(el._g)cancelAnimationFrame(el._g);const from=el.scrollLeft,t0=performance.now(),D=900;const st=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;el.scrollLeft=from+(to-from)*e;if(k<1)el._g=requestAnimationFrame(st)};el._g=requestAnimationFrame(st)}
 };
-document.addEventListener('click',e=>{const t=e.target.closest('[data-kh]');if(!t)return;kh=!kh;try{localStorage.setItem('kbh',kh?'1':'0')}catch(x){}t.classList.toggle('act',kh);KB.render(t.closest('.kbz').dataset.kb)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kh]');if(!t)return;kh=t.dataset.kh;try{localStorage.setItem('kbh2',kh)}catch(x){}const bar=t.closest('.kbz');bar.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===t));KB.render(bar.dataset.kb)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kz]');if(!b)return;kz=b.dataset.kz;try{localStorage.setItem('kbz',kz)}catch(x){}const bar=b.closest('.kbz');bar.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b));KB.render(bar.dataset.kb)});
 window.addEventListener('resize',()=>{Object.keys(KR).forEach(id=>{if(kz!=='s'&&kz!=='m'&&kz!=='l')KB.render(id)})});
 window.KB88=KB;
 // ---------- البيانات ----------
 const LVN=[null,'١ · مبتدئ','٢ · سهل','٣ · متوسط','٤ · متقدم','٥ · صعب جداً'];
-let S={lv:1,id:null,sp:1,src:'web',kb:true,fing:true,sec:-1};try{Object.assign(S,JSON.parse(localStorage.getItem('pnset')||'{}'))}catch(e){}
+let S={lv:1,id:null,spd:{},src:'web',kb:true,fing:true,sec:-1};try{Object.assign(S,JSON.parse(localStorage.getItem('pnset')||'{}'))}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('pndone')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('pnset',JSON.stringify(S));localStorage.setItem('pndone',JSON.stringify(done))}catch(e){}};
 let loading=null;const data=()=>{if(window.PN_DATA)return Promise.resolve(PN_DATA);if(loading)return loading;loading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='pieces.js';sc.onload=()=>res(window.PN_DATA);sc.onerror=()=>{loading=null;rej()};document.head.append(sc)});return loading};
 let CUR=null,TM=null,STEP=-1,P=null;
 const cur=()=>window.PN_DATA&&PN_DATA.find(x=>x.id===S.id);
+const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};
+function tmLine(d){const I=d.info||{};let h='';if(I.tm)h+=`🎼 المؤلف كتب: <b dir="ltr">${esc(I.tm)}</b>${I.tm_ar?' — '+esc(I.tm_ar):''}`;if(I.mm_comp)h+=` · مترونوم المؤلف <b dir="ltr">${esc(I.mm_comp)}</b>`;if(I.perf)h+=` · سرعة العازفين المعتادة <b dir="ltr">${esc(I.perf)}</b>`;h+=` · سرعة التمرين الأصلية هنا ${AR(d.bpm)} ♩/دقيقة`;if(I.perf_q&&I.perf_q[0]){const r=Math.round(100*d.bpm*spd(d)/I.perf_q[0]);h+=` (يعني تقريباً ${AR(Math.min(r,999))}٪ من أبطأ سرعة عزف معتادة)`}return h}
+function infoHTML(d){const I=d.info;if(!I)return '';const row=(k,v)=>v?`<div><b>${k}:</b> ${v}</div>`:'';
+ return `<details class="card pninfo"><summary><b>📖 معلومات المقطوعة</b></summary>${row('المؤلف',esc(d.c)+(I.dates?` (${esc(I.dates)})`:''))}${row('سنة التأليف',I.year&&esc(I.year))}${row('المجموعة',I.coll&&esc(I.coll))}${row('السلم والميزان',[I.key_ar,I.meter].filter(Boolean).map(esc).join(' · '))}${row('النوع',I.form_ar&&esc(I.form_ar))}${row('السرعة',[I.tm&&`<span dir="ltr">${esc(I.tm)}</span>`,I.mm_comp&&`مترونوم المؤلف <span dir="ltr">${esc(I.mm_comp)}</span>`,I.mm_note&&esc(I.mm_note)].filter(Boolean).join(' · '))}${row('القصة',I.story_ar&&esc(I.story_ar))}${row('نصيحة للتمرين',I.tip_ar&&esc(I.tip_ar))}<details style="margin-top:6px"><summary class="small">أسماء السرعات من الأبطأ للأسرع</summary>${(window.PN_TEMPO||[]).map(t=>`<div class="small"><b dir="ltr">${esc(t.term)}</b> — ${esc(t.ar)}${t.bpm?` <span dir="ltr">(≈ ${esc(t.bpm)})</span>`:''}</div>`).join('')}<div class="small" style="opacity:.75">الأرقام تقريبية وتختلف حسب المقطوعة والعازف.</div></details></details>`}
 // حدود الجزء المختار بالأرباع
 function range(d){if(S.sec<0||!d.secs[S.sec])return[0,1e9];const s=d.secs[S.sec],n=d.secs[S.sec+1];const q0=d.bq[s[0]-d.m0]??0;const q1=n?(d.bq[n[0]-d.m0]??1e9):1e9;return[q0,q1]}
 function onsets(d){const[a,b]=range(d);const s=[...new Set(d.tl.filter(n=>n[0]>=a-1e-6&&n[0]<b-1e-6).map(n=>+n[0].toFixed(4)))];return s.sort((x,y)=>x-y)}
@@ -3348,7 +3368,7 @@ function barOf(d,q){let b=d.m0;d.bq.forEach((x,i)=>{if(x<=q+1e-6)b=d.m0+i});retu
 function showStep(d){const os=onsets(d);if(!os.length)return;STEP=Math.max(0,Math.min(STEP,os.length-1));const q=os[STEP];const ns=notesAt(d,q);KB.show('pnkb',ns);hl(idsAt(q));
  const nw=ns.filter(n=>!n.held).sort((a,b)=>b.m-a.m);const t=$('pnstept');if(t)t.innerHTML=`المازورة ${AR(barOf(d,q))} · ${AR(STEP+1)}/${AR(os.length)} · ${nw.map(n=>`<span class="${n.h?'lhc':'rhc'}">${NN[n.m%12]}${n.f?` <b class="fr">${AR(n.f)}</b>`:''}</span>`).join(' ')}`}
 function stop(){if(P){P.tm.forEach(clearTimeout);P=null}if(window.AUD&&AUD.cut)AUD.cut();if(window.CH&&CH.stopAll)CH.stopAll();hl([]);const b=$('pnplay');if(b)b.textContent='▶ اسمع'}
-function play(d){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();const[a,b]=range(d);const spq=60/(d.bpm*S.sp),kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
+function play(d){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();const[a,b]=range(d);const spq=60/(d.bpm*spd(d)),kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
  const L=d.tl.filter(n=>n[0]>=a-1e-6&&n[0]<b-1e-6);if(!L.length)return;
  L.forEach(n=>{const t=.3+(n[0]-a)*spq,du=Math.max(.08,Math.min(n[1],b-n[0])*spq);if(kb)CH.play([n[2]],t,du*.95,'kb',null,.62);else PIANO.note(n[2],t,du,.62,0)});
  const os=onsets(d);os.forEach((q,i)=>P.tm.push(setTimeout(()=>{if(!P)return;STEP=i;if(S.kb)showStep(d);else hl(idsAt(q))},(.3+(q-a)*spq)*1000)));
@@ -3361,10 +3381,13 @@ function draw(){const el=$('ptool');if(!el)return;stop();
   <p class="small">خلّصت ${AR(nDone)} من ${AR(D.length)}</p>
   <div class="row"><select id="pnsel" style="flex:1;min-width:220px">${L.map((x,k)=>`<option value="${x.id}" ${x.id===S.id?'selected':''}>${done[x.id]?'✓ ':''}${AR(k+1)}. ${esc(x.t)} – ${esc(x.c)}</option>`).join('')}</select></div>
   <div class="card" style="margin:8px 0;padding:10px 12px"><b style="font-size:17px">${esc(d.t)}</b> <span class="small">— ${esc(d.c)}</span><div class="small" dir="ltr" style="text-align:right">${esc(d.te)} — ${esc(d.ce)}</div><div class="small">🎯 ${esc(d.f)}</div><div class="small">📏 ${m1===0?`من الدخلة إلى المازورة ${AR(m2)}`:`المازورات ${AR(m1)}–${AR(m2)}`} من النوتة المطبوعة</div></div>
-  <div class="row"><button id="pnplay">▶ اسمع</button><button id="pnprev" ${i<=0?'disabled':''}>→ السابق</button><button id="pnnext" ${i>=L.length-1?'disabled':''}>التالي ←</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button><button id="pndone" class="${done[d.id]?'act':''}">${done[d.id]?'✓ خلّصته':'علّمه خلّصته'}</button></div>
-  <div class="row"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.2" step=".05" value="${S.sp}"> <b id="pnspv">${AR(Math.round(d.bpm*S.sp))}</b> نبضة/دقيقة</label><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div>
+  <div class="row"><button id="pnprev" ${i<=0?'disabled':''}>→ المقطوعة السابقة</button><button id="pnnext" ${i>=L.length-1?'disabled':''}>المقطوعة التالية ←</button><button id="pndone" class="${done[d.id]?'act':''}">${done[d.id]?'✓ خلّصته':'علّمه خلّصته'}</button></div>
+  <div id="pninfo">${infoHTML(d)}</div>
+
   <div class="card" style="margin:8px 0;padding:8px 10px"><b>أجزاء المقطوعة</b> <span class="small">(اضغط على جزء عشان تسمعه وتتمرّن عليه لحاله)</span><div class="pnsecs" id="pnsecs"><button data-sec="-1" class="${S.sec<0?'act':''}">كل المقطوعة</button>${d.secs.map((s,k)=>{const e=d.secs[k+1]?d.secs[k+1][0]-1:m2;return `<button data-sec="${k}" class="${S.sec===k?'act':''}"><span class="rmk">${AR(k+1)}</span> ${esc(s[1])} <span class="small">(م.${AR(s[0])}${e>s[0]?'–'+AR(e):''})</span></button>`}).join('')}</div><div class="small" id="pnsecd">${S.sec>=0&&d.secs[S.sec]?esc(d.secs[S.sec][2]):'الرقم اللي داخل المربع فوق النوتة يوريك وين يبدأ كل جزء.'}</div></div>
-  <div id="pnkbp" style="display:${S.kb?'block':'none'}">${KB.html('pnkb')}<div class="row" style="align-items:center"><button id="pnsb">▶ التالي</button><button id="pnsa">◀ السابق</button><span class="small" id="pnstept"></span></div><p class="small"><span class="rhc">■ يمين</span> · <span class="lhc">■ يسار</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة</p></div>
+  <div class="pnbar" id="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="pnplay" class="big">▶ اسمع</button><button id="pnsa" title="النوتة السابقة">◀</button><button id="pnsb" title="النوتة التالية">▶</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button></div>
+  <div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.3" step=".05" value="${spd(d)}"> <b id="pnspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><button id="pnspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div><div class="small" id="pntm">${tmLine(d)}</div></div>
+  <div id="pnkbp" style="display:${S.kb?'block':'none'}">${KB.html('pnkb')}<div class="small" id="pnstept" style="min-height:20px"></div><p class="small"><span class="rhc">■ يمين</span> · <span class="lhc">■ يسار</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة</p></div>
   <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>S.fing?m:m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,''),after:()=>{try{TM=VRV.tk.renderToTimemap({includeMeasures:false})}catch(e){TM=null}if(S.kb)showStep(d)}})}</div>
   <p class="small" style="opacity:.8">ترقيم الأصابع: الأرقام اللي كتبها المحرر في المصدر محطوطة مثل ما هي (${AR(d.nsrc)} رقم)، والباقي اقتراح محسوب بقواعد ترقيم أكاديمية منشورة (Parncutt وزملاؤه ١٩٩٧). إذا يدك ترتاح على إصبع ثاني فاعتمد اللي يريحك.</p>
   <p class="small" style="opacity:.75">المصدر: ${esc(d.src)} من Mutopia Project${d.by?` (تحرير: ${esc(d.by)})`:''} · الرخصة: ${esc(d.lic)} · التأليف نفسه ملكية عامة · الرسم بمحرك Verovio (LGPL).</p>`;
@@ -3375,14 +3398,15 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool')||!$('pnin')
  const d=cur();if(!d)return;const L=PN_DATA.filter(x=>x.lv===S.lv),i=L.indexOf(d);
  if(b.dataset.sec!=null){stop();S.sec=+b.dataset.sec;save();document.querySelectorAll('#pnsecs button').forEach(x=>x.classList.toggle('act',x===b));$('pnsecd').textContent=S.sec>=0?d.secs[S.sec][2]:'الرقم اللي داخل المربع فوق النوتة يوريك وين يبدأ كل جزء.';STEP=0;if(S.kb)showStep(d);else{const os=onsets(d);hl(os.length?idsAt(os[0]):[])}return}
  if(b.id==='pnplay'){if(P)stop();else play(d)}
+ if(b.id==='pnspr'){stop();delete S.spd[d.id];save();$('pnsp').value=1;$('pnspv').textContent=AR(d.bpm);b.classList.remove('act');$('pntm').innerHTML=tmLine(d)}
  if(b.id==='pnprev'&&i>0){S.id=L[i-1].id;S.sec=-1;save();draw()}
  if(b.id==='pnnext'&&i<L.length-1){S.id=L[i+1].id;S.sec=-1;save();draw()}
  if(b.id==='pnkbt'){S.kb=!S.kb;save();b.classList.toggle('act',S.kb);$('pnkbp').style.display=S.kb?'block':'none';if(S.kb){KB.render('pnkb');showStep(d)}}
  if(b.id==='pnfg'){S.fing=!S.fing;save();draw()}
  if(b.id==='pndone'){done[S.id]=!done[S.id];if(!done[S.id])delete done[S.id];save();draw()}
- if(b.id==='pnsb'||b.id==='pnsa'){stop();STEP+=b.id==='pnsb'?1:-1;showStep(d);const os=onsets(d),q=os[STEP];if(q!=null&&window.PIANO){AUD.unlock&&AUD.unlock();d.tl.filter(n=>Math.abs(n[0]-q)<1e-6).forEach(n=>PIANO.note(n[2],.02,Math.min(1.2,n[1]*60/(d.bpm*S.sp)),.6,0))}}});
+ if(b.id==='pnsb'||b.id==='pnsa'){stop();STEP+=b.id==='pnsb'?1:-1;showStep(d);const os=onsets(d),q=os[STEP];if(q!=null&&window.PIANO){AUD.unlock&&AUD.unlock();d.tl.filter(n=>Math.abs(n[0]-q)<1e-6).forEach(n=>PIANO.note(n[2],.02,Math.min(1.2,n[1]*60/(d.bpm*spd(d))),.6,0))}}});
 document.addEventListener('change',e=>{if(!$('pnin'))return;if(e.target.id==='pnsel'){S.id=e.target.value;S.sec=-1;save();draw()}if(e.target.id==='pnsrc'){S.src=e.target.value;save()}});
-document.addEventListener('input',e=>{if(e.target.id==='pnsp'){S.sp=+e.target.value;save();const d=cur();if(d)$('pnspv').textContent=AR(Math.round(d.bpm*S.sp))}});
+document.addEventListener('input',e=>{if(e.target.id==='pnsp'){const d=cur();if(!d)return;const v=+e.target.value;if(Math.abs(v-1)<.001)delete S.spd[d.id];else S.spd[d.id]=v;save();$('pnspv').textContent=AR(Math.round(d.bpm*spd(d)));$('pnspr').classList.toggle('act',spd(d)!==1);$('pntm').innerHTML=tmLine(d)}});
 window.PN_draw=draw;window.PN_stop=stop;
 }
 
@@ -3397,7 +3421,7 @@ const LVD=[null,'كورالات باخ بأربع أصوات: السوبرانو
  'قطع بيانو حقيقية، ورباعيات وترية متحوّلة للبيانو: اللحن باليمين والباص باليسار.',
  'بيانو أصعب، ورباعيات بثلاث أصوات: الكمانين يمين والتشيلو يسار.',
  'راغتايم، وشوبان، وبيتهوفن: سلالم بعيدة وإيقاعات مركّبة.'];
-let S={lv:1,id:null,sp:1,src:'web',kb:false,fg:true};let CN=null,STP=0;try{Object.assign(S,JSON.parse(localStorage.getItem('clsset')||'{}'))}catch(e){}
+let S={lv:1,id:null,spd:{},src:'web',kb:false,fg:true};let CN=null,STP=0;const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};try{Object.assign(S,JSON.parse(localStorage.getItem('clsset')||'{}'))}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('clsdone')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('clsset',JSON.stringify(S));localStorage.setItem('clsdone',JSON.stringify(done))}catch(e){}};
 let loading=null;const data=()=>{if(window.CLS_DATA)return Promise.resolve(CLS_DATA);if(loading)return loading;loading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='cls.js';sc.onload=()=>res(window.CLS_DATA);sc.onerror=()=>{loading=null;rej()};document.head.append(sc)});return loading};
@@ -3415,7 +3439,7 @@ function play(d){stop();const box=$('clsbox');const tk=VRV.tk;if(!tk||!box)retur
  tk.setOptions({xmlIdSeed:1});tk.loadData(d.xml);let tm=[];try{tm=tk.renderToTimemap({includeMeasures:true})}catch(e){}
  // نحسب بداية ونهاية كل نوتة بالأرباع
  const on={},off={};tm.forEach(e=>{(e.on||[]).forEach(id=>{if(on[id]==null)on[id]=e.qstamp});(e.off||[]).forEach(id=>{off[id]=e.qstamp})});
- const spq=60/(d.bpm*S.sp),now=AUD.ctx().currentTime+.3,kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
+ const spq=60/(d.bpm*spd(d)),now=AUD.ctx().currentTime+.3,kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
  const ids=Object.keys(on);ids.forEach(id=>{let mv;try{mv=tk.getMIDIValuesForElement(id)}catch(e){}if(!mv||!mv.pitch)return;
   const t=on[id]*spq,du=Math.max(.08,((off[id]??on[id]+.5)-on[id])*spq);
   if(kb)CH.play([mv.pitch],.3+t,du*.95,'kb',null,.62);else PIANO.note(mv.pitch,.3+t,du,.62,0);
@@ -3430,9 +3454,9 @@ function draw(){const el=$('ptool');if(!el)return;stop();
   <p class="small">${LVD[S.lv]} · خلّصت ${nDone} من 50</p>
   <div class="row"><select id="clssel" style="flex:1;min-width:220px">${L.map((x,k)=>`<option value="${x.id}" ${x.id===S.id?'selected':''}>${done[x.id]?'✓ ':''}${k+1}. ${esc(x.t)} – ${esc(x.c)}</option>`).join('')}</select></div>
   <div class="card" style="margin:8px 0;padding:10px 12px"><b style="font-size:17px">${esc(d.t)}</b><div class="small" dir="ltr" style="text-align:right">${esc(d.te)} — ${esc(d.ce)}</div><div class="small">🎯 ${esc(d.f)} · ${d.m1===0?`من أول القطعة (مع الدخلة) إلى المازورة ${d.m2}`:`المازورات ${d.m1}–${d.m2}`}</div></div>
-  <div class="row"><button id="clsplay">▶ اسمع</button><button id="clsprev" ${i<=0?'disabled':''}>→ السابق</button><button id="clsnext" ${i>=L.length-1?'disabled':''}>التالي ←</button><button id="clsfg" class="${S.fg?'act':''}">${S.fg?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button><button id="clskbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="clsdone" class="${done[d.id]?'act':''}">${done[d.id]?'✓ خلّصته':'علّمه خلّصته'}</button></div>
-  <div class="row"><label class="small">السرعة <input type="range" id="clssp" min=".4" max="1.2" step=".05" value="${S.sp}"> <b id="clsspv">${Math.round(d.bpm*S.sp)}</b> نبضة/دقيقة</label><select id="clssrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div>
-  <div id="clskbp" style="display:${S.kb?'block':'none'}">${KB88.html('clskb')}<div class="row" style="align-items:center"><button id="clssb">▶ التالي</button><button id="clssa">◀ السابق</button><span class="small" id="clsstept"></span></div><p class="small"><span class="rhc">■ يمين (المدرج الفوقاني)</span> · <span class="lhc">■ يسار (المدرج التحتاني)</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة.</p></div>
+  <div class="row"><button id="clsprev" ${i<=0?'disabled':''}>→ المقطع السابق</button><button id="clsnext" ${i>=L.length-1?'disabled':''}>المقطع التالي ←</button><button id="clsdone" class="${done[d.id]?'act':''}">${done[d.id]?'✓ خلّصته':'علّمه خلّصته'}</button></div>
+  <div class="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="clsplay" class="big">▶ اسمع</button><button id="clssa" title="النوتة السابقة">◀</button><button id="clssb" title="النوتة التالية">▶</button><button id="clskbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="clsfg" class="${S.fg?'act':''}">${S.fg?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button></div><div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="clssp" min=".4" max="1.3" step=".05" value="${spd(d)}"> <b id="clsspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><button id="clsspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="clssrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div></div>
+  <div id="clskbp" style="display:${S.kb?'block':'none'}">${KB88.html('clskb')}<div class="small" id="clsstept" style="min-height:20px"></div><p class="small"><span class="rhc">■ يمين (المدرج الفوقاني)</span> · <span class="lhc">■ يسار (المدرج التحتاني)</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة.</p></div>
   <div id="clsbox">${VRV.box(d.xml,{minH:420,mei:m=>(S.fg?m:m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,'')).replace(/<rend([^>]*)>(Fine|D\.C\. al Fine)</g,'<rend$1 halign="right">$2<').replace(/(<dir\b[^>]*>)(Fine|D\.C\. al Fine)<\/dir>/g,'$1<rend halign="right">$2</rend></dir>'),after:el=>{collect(el);STP=0;if(CN&&CN.length)KB88.range('clskb',Math.min(...CN.map(n=>n.m)),Math.max(...CN.map(n=>n.m)));if(S.kb){const O=ons();if(O.length)kbAt(O[0])}}})}</div>
   <p class="small" style="opacity:.75">ترقيم الأصابع <b class="fr">بالأحمر</b> (فوق النوتة لليمين وتحتها لليسار) مقترح محسوب بقواعد ترقيم أكاديمية منشورة، اعتمد اللي يريح يدك. · المصدر: ترميز ${esc(d.src)} من مكتبة music21 (MIT) · المؤلفات كلها ملكية عامة · الرسم بمحرك Verovio (LGPL).</p>`;
   save()}).catch(()=>{$('clsin').innerHTML='<p class="small">ما قدرت أحمّل المقاطع، سوي تحديث.</p>'})}
@@ -3440,14 +3464,15 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool'))return;cons
  if(b.dataset.cl){S.lv=+b.dataset.cl;S.id=null;save();draw();return}
  if(!window.CLS_DATA)return;const L=CLS_DATA.filter(d=>d.lv===S.lv),i=L.findIndex(d=>d.id===S.id);
  if(b.id==='clsplay'){if(P)stop();else play(L[i])}
+ if(b.id==='clsspr'){stop();delete S.spd[L[i].id];save();$('clssp').value=1;$('clsspv').textContent=AR(L[i].bpm);b.classList.remove('act')}
  if(b.id==='clsprev'&&i>0){S.id=L[i-1].id;save();draw()}
  if(b.id==='clsnext'&&i<L.length-1){S.id=L[i+1].id;save();draw()}
  if(b.id==='clsfg'){S.fg=!S.fg;save();draw();return}
  if(b.id==='clskbt'){S.kb=!S.kb;save();b.classList.toggle('act',S.kb);$('clskbp').style.display=S.kb?'block':'none';if(S.kb){KB88.render('clskb');const O=ons();if(O.length)kbAt(O[Math.min(STP,O.length-1)])}}
- if(b.id==='clssb'||b.id==='clssa'){stop();const O=ons();if(!O.length)return;STP=Math.max(0,Math.min(O.length-1,STP+(b.id==='clssb'?1:-1)));const q=O[STP];kbAt(q);if(window.PIANO){AUD.unlock&&AUD.unlock();const spq=60/(L[i].bpm*S.sp);CN.filter(n=>Math.abs(n.q-q)<1e-6).forEach(n=>PIANO.note(n.m,.02,Math.min(1.2,(n.e-n.q)*spq),.6,0))}}
+ if(b.id==='clssb'||b.id==='clssa'){stop();const O=ons();if(!O.length)return;STP=Math.max(0,Math.min(O.length-1,STP+(b.id==='clssb'?1:-1)));const q=O[STP];kbAt(q);if(window.PIANO){AUD.unlock&&AUD.unlock();const spq=60/(L[i].bpm*spd(L[i]));CN.filter(n=>Math.abs(n.q-q)<1e-6).forEach(n=>PIANO.note(n.m,.02,Math.min(1.2,(n.e-n.q)*spq),.6,0))}}
  if(b.id==='clsdone'){done[S.id]=!done[S.id];if(!done[S.id])delete done[S.id];save();draw()}});
 document.addEventListener('change',e=>{if(e.target.id==='clssel'){S.id=e.target.value;save();draw()}if(e.target.id==='clssrc'){S.src=e.target.value;save()}});
-document.addEventListener('input',e=>{if(e.target.id==='clssp'){S.sp=+e.target.value;save();const d=window.CLS_DATA&&CLS_DATA.find(x=>x.id===S.id);if(d)$('clsspv').textContent=Math.round(d.bpm*S.sp)}});
+document.addEventListener('input',e=>{if(e.target.id==='clssp'){const d=window.CLS_DATA&&CLS_DATA.find(x=>x.id===S.id);if(!d)return;const v=+e.target.value;if(Math.abs(v-1)<.001)delete S.spd[d.id];else S.spd[d.id]=v;save();$('clsspv').textContent=AR(Math.round(d.bpm*spd(d)));$('clsspr').classList.toggle('act',spd(d)!==1)}});
 window.CLS_draw=draw;window.CLS_stop=stop;
 }
 
@@ -4038,7 +4063,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v40 · 27 ديسمبر';
+window.APPV='v41 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
