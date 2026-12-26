@@ -6,6 +6,7 @@
 <title>Badr Scale Pro</title>
 <meta name="apple-mobile-web-app-title" content="Badr Scale Pro">
 <meta name="application-name" content="Badr Scale Pro">
+<meta name="theme-color" content="#16181b">
 <meta name="claude:search" content="أداة لضبط السكيل تيون (ربع التون) في كيبورد رولاند JUNO-DS و XPS-10 عبر MIDI، فيها بريستات جاهزة للمقامات التركية والعربية مع نصائح العزف، وبريستات خاصة، وريبون لسحب النغمة مثل الكمنجة. شكلها لوحة تحكم بمفاتيح بيانو لأوكتاف واحد.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121417);--panel:light-dark(#ffffff,#1c2025);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5d636b,#9aa2ab);--acc:#e0242c;--acc2:light-dark(#0f6b5c,#3fc7ae);--line:light-dark(#ddd8cc,#2c3138);--soft:light-dark(#f1eee6,#15181c);--on:#fff}
@@ -18,12 +19,20 @@ select{min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 bdi.n{direction:ltr;unicode-bidi:isolate}
 [hidden]{display:none!important}
+:root{--hd:#16181b;--hd2:#24282d;--hd3:#3a4047}
+:root[data-skin=blue]{--acc:#1f8fff;--acc2:light-dark(#0b63c4,#4fc3ff);--hd:#05070d;--hd2:#0d1626;--hd3:#1d3b66}
+:root[data-skin=gold]{--acc:#b8901c;--acc2:light-dark(#8a6a10,#e0b84a);--hd:#14120e;--hd2:#221e16;--hd3:#4a3f26}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.themes button{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 8px;min-height:72px;padding:10px 12px;text-align:start}
+.themes button i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.themes button b{grid-column:3}.themes button .small{grid-column:1/-1}
+.themes button.act{border:2px solid var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{background:#16181b;color:#f4f1ea;padding:22px 16px 18px}
+header{background:var(--hd);color:#f4f1ea;padding:22px 16px 18px}
 header .w,main{max-width:1000px;margin:0 auto}
 h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 14px}
 #mname{display:inline-block;direction:ltr;unicode-bidi:isolate;margin-inline-start:.25em}
@@ -31,7 +40,7 @@ h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 14px}
 #mname .w{color:#fff}#mname .r{color:#e3342a}
 header p{margin:0;color:#b9bec4}
 #conn{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
-#conn select{background:#24282d;border:1px solid #3a4047;color:#f4f1ea;max-width:100%}
+#conn select{background:var(--hd2);border:1px solid var(--hd3);color:#f4f1ea;max-width:100%}
 #connect{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 #status{font-size:14px;color:#9fe3d4}
 </style>
@@ -45,13 +54,13 @@ header p{margin:0;color:#b9bec4}
 <span id="status"></span>
 </div>
 </div></header>
-<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
+<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button data-p="set" title="الإعدادات">⚙️ الإعدادات</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
 
 
 <style>
 main{padding:18px 16px 40px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-h2{font-size:22px;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h2{font-size:22px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}h2::before{content:'';width:4px;height:1em;border-radius:2px;background:var(--acc);flex:none}
 h3{font-size:18px;margin:14px 0 6px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .small{font-size:14px;color:var(--mute)}
@@ -101,6 +110,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="row" style="margin-top:0">
 <span class="small">اضغط على أي نوتة عشان تختارها أو تشيلها، وتقدر تختار كم نوتة تبي مع بعض.</span>
 <button id="clearsel">إلغاء التحديد</button>
+<button id="reset2" title="يرجّع كل النوتات صفر ويرسلها">رجّع الكل 0</button>
 <label class="tg"><input type="checkbox" id="showdg" checked> ترقيم السلم على المفاتيح</label>
 </div>
 
@@ -245,6 +255,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #log{direction:ltr;text-align:left;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:10px;padding:10px;max-height:160px;overflow:auto;white-space:pre-wrap}
 #send{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
 </style>
+
+</main>
+<main id="pg-set" hidden>
+<section class="card">
+<h2>المظهر</h2>
+<p class="small">اختار لون واحد للتطبيق كامل. يتطبّق على طول وينحفظ.</p>
+<div class="themes" id="themes">
+<button data-th="red"><i style="background:#e0242c"></i><i style="background:#16181b"></i><b>أحمر رولاند</b><span class="small">نفس ألوان الجونو</span></button>
+<button data-th="blue"><i style="background:#1f8fff"></i><i style="background:#05070d"></i><b>أزرق ديجيتال</b><span class="small">نفس ألوان الريبون ⭐ مقترح</span></button>
+<button data-th="gold"><i style="background:#c9a227"></i><i style="background:#14120e"></i><b>ذهبي فاخر</b><span class="small">أسود وذهبي للحفلات</span></button>
+</div>
+</section>
 <section class="card">
 <h2>الإرسال</h2>
 <div class="row">
@@ -273,10 +295,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <p class="small">الرسائل اللي تنرسل (للتأكد):</p>
 <div id="log"></div>
 </section>
+<section class="card">
+<h2>التطبيق</h2>
+<div class="row">نسخة التطبيق: <b class="appv"></b> <button class="forceupd">⟳ تحديث التطبيق</button></div>
+</section>
 </main>
 <style>
-#pages{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;background:#16181b;padding:8px 12px;border-top:1px solid #2c3138;overflow-x:auto}
-#pages button{background:#24282d;border-color:#3a4047;color:#f4f1ea;font-weight:700;flex:1 1 auto;padding:0 8px;font-size:15px}
+#pages{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;background:var(--hd);padding:8px 12px;border-top:1px solid #2c3138;overflow-x:auto}
+#pages button{background:var(--hd2);border-color:var(--hd3);color:#f4f1ea;font-weight:700;flex:1 1 auto;padding:0 8px;font-size:15px}
 #pages button.act{background:var(--acc);border-color:var(--acc);color:#fff}
 .sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .sub button.act{background:var(--acc2);border-color:var(--acc2);color:#fff}
@@ -368,7 +394,7 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 .ans button.wrong{background:var(--acc);border-color:var(--acc);color:#fff}
 .score{font-size:15px;color:var(--mute)}
 #staff svg{direction:ltr;width:100%;max-width:420px;display:block;margin:0 auto;background:#fffdf7;border-radius:12px;border:1px solid var(--line)}
-@media print{body{background:#fff}header,#pages,#tools,.noprint,#pg-tune,#pg-tr,#pg-lk,#pg-tq,#csub{display:none!important}main{padding:0}.page{box-shadow:none;margin:0;page-break-after:always;max-width:none}}
+@media print{body{background:#fff}header,#pages,#tools,.noprint,#pg-tune,#pg-tr,#pg-lk,#pg-tq,#pg-set,#csub{display:none!important}main{padding:0}.page{box-shadow:none;margin:0;page-break-after:always;max-width:none}}
 </style>
 
 <main id="pg-ch" hidden>
@@ -1928,7 +1954,7 @@ function drawC(){document.querySelectorAll('#csub button').forEach(b=>b.classLis
  if(cTab==='song')drawSongs();if(cTab==='dict'){drawDict();drawDView()}if(cTab==='prog')drawProg();if(cTab==='cof')drawCof()}
 $('csub').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cTab=b.dataset.c;drawC()}};
 let page='tune';try{page=localStorage.getItem('page')||'tune'}catch(e){}
-function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';
+function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';$('pg-set').hidden=page!=='set';
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
@@ -3011,7 +3037,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v21 · 26 ديسمبر';
+window.APPV='v22 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
@@ -3019,6 +3045,9 @@ try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
 async function forceUpdate(){try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
  const u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u.toString())}
 document.querySelectorAll('.appv').forEach(e=>e.textContent=APPV);
+(()=>{let sk='red';try{sk=localStorage.getItem('skin')||'red'}catch(e){}const ap=x=>{document.documentElement.dataset.skin=x;document.querySelectorAll('#themes [data-th]').forEach(b=>b.classList.toggle('act',b.dataset.th===x));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--hd').trim()};ap(sk);
+ document.addEventListener('click',e=>{const b=e.target.closest('#themes [data-th]');if(b){try{localStorage.setItem('skin',b.dataset.th)}catch(_){}ap(b.dataset.th)}});
+ document.addEventListener('click',e=>{if(e.target.closest('#reset2'))document.getElementById('reset').click()})})();
 // كل ما تفتح الصفحة أو ترجع لها أو تسوي تحديث: يشيك على نسخة الموقع، ولو فيه أجدد يحمّلها لحاله
 let _chk=0;async function checkNew(){if(location.protocol!=='https:'||Date.now()-_chk<20000)return;_chk=Date.now();try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/window\.APPV='([^']+)'/);if(m&&m[1]!==APPV){if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);forceUpdate()}}catch(e){}}
 setTimeout(checkNew,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});addEventListener('pageshow',e=>{if(e.persisted){_chk=0;checkNew()}});
