@@ -171,6 +171,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #rlock2.act,#rlock.act{background:#f4d9b0!important;color:#1a0d07!important}
 .rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f4d9b0;box-shadow:0 0 0 6px #f4d9b044;opacity:.35;transition:opacity .15s;pointer-events:none}
 .rib.on .rdot{opacity:1}
+.rib.edge .rdot{background:#39ff14;box-shadow:0 0 18px 8px #39ff14,0 0 60px 28px #39ff1499;opacity:1;transition:none}
+.rib.edge{box-shadow:inset 0 0 0 3px #39ff14}
 #rmode{position:fixed;inset:0;z-index:50;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#1a0d07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#f4d9b0}
 #rmode .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #rmode .rib{flex:1;height:auto;border-radius:18px}
@@ -1002,19 +1004,36 @@ function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.crea
  t.innerHTML=h}
 function retTo0(){cancelAnimationFrame(retRaf);const s0=bend,t0=performance.now(),T=RS.ret;if(T<=0){pb(0,1);if(RS.vib){modv=0;sched()}return}
  const step=n=>{const k=Math.min(1,(n-t0)/T),e=1-Math.pow(1-k,3);pb(s0*(1-e),1);if(k<1)retRaf=requestAnimationFrame(step)};retRaf=requestAnimationFrame(step);if(RS.vib){modv=0;sched()}}
+// اهتزاز خفيف: أندرويد عن طريق vibrate، والآيفون/الآيباد عن طريق زر switch المخفي (يشتغل في بعض نسخ iOS بس)
+const HAP=(()=>{let lb=null;return()=>{try{if(navigator.vibrate){navigator.vibrate(18);return}if(!lb){const i=document.createElement('input');i.type='checkbox';i.id='hapsw';i.setAttribute('switch','');i.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';lb=document.createElement('label');lb.htmlFor='hapsw';lb.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';document.body.append(i,lb)}lb.click()}catch(e){}}})();
 function bindRibbon(rb){
- const pos=e=>{const r=rb.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- rb.addEventListener('pointerdown',e=>{if(pid!==null)return;cancelAnimationFrame(retRaf);pid=e.pointerId;act=rb;rb.setPointerCapture(pid);const[x,y]=pos(e),half=HALF(rb);
-  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=bendOf((x-x0)/half);pb(smooth);ticks(rb,x0)}else{x0=x-uOf(bend)*half;smooth=tgtV=bend}
-  y0=y;rb.classList.add('on');moveDot(rb,x,y)});
- rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const half=HALF(rb);
-  evs.forEach(ev=>{const[x,y]=pos(ev);tgtV=bendOf((x-x0)/half);if(RS.smo<=0){smooth=tgtV;pb(smooth)}else if(!smoI)smoI=setInterval(()=>{const a=1/(1+RS.smo);smooth+=(tgtV-smooth)*a;if(Math.abs(tgtV-smooth)<2){smooth=tgtV;clearInterval(smoI);smoI=0}pb(smooth)},4);
-   if(RS.vib){const dy=Math.abs(y-y0)/(rb.clientHeight/2);modv=Math.max(0,Math.min(127,Math.round(dy*127)))}});
-  const[x,y]=pos(e);moveDot(rb,x,y)});
- const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;rb.classList.remove('on');if(smoI){clearInterval(smoI);smoI=0;if(locked){smooth=tgtV;pb(smooth)}}
+ const posXY=(cx,cy)=>{const r=rb.getBoundingClientRect();return[cx-r.left,cy-r.top]};
+ let atEdge=false;
+ const edgeChk=u=>{const e=u>=.999||u<=-.999;if(e!==atEdge){atEdge=e;rb.classList.toggle('edge',e);if(e&&RS.hap!==false)HAP()}};
+ const start=(cx,cy)=>{cancelAnimationFrame(retRaf);act=rb;const[x,y]=posXY(cx,cy),half=HALF(rb);
+  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=bendOf((x-x0)/half);pb(smooth)}else{x0=x-uOf(bend)*half;smooth=tgtV=bend}
+  y0=y;rb.classList.add('on');moveDot(rb,x,y);edgeChk((x-x0)/half)};
+ const move=(cx,cy)=>{if(x0===null)return;const[x,y]=posXY(cx,cy),half=HALF(rb),u=(x-x0)/half;tgtV=bendOf(u);
+  if(RS.smo<=0){smooth=tgtV;pb(smooth)}else if(!smoI)smoI=setInterval(()=>{const a=1/(1+RS.smo);smooth+=(tgtV-smooth)*a;if(Math.abs(tgtV-smooth)<2){smooth=tgtV;clearInterval(smoI);smoI=0}pb(smooth)},4);
+  if(RS.vib){const dy=Math.abs(y-y0)/(rb.clientHeight/2);modv=Math.max(0,Math.min(127,Math.round(dy*127)))}
+  {const d=rb.querySelector('.rdot'),r=d?d.offsetWidth/2:0;moveDot(rb,Math.max(r,Math.min(rb.clientWidth-r,x)),Math.max(r,Math.min(rb.clientHeight-r,y)))}edgeChk(u)};
+ const end=cancel=>{if(x0===null)return;
+  if(smoI){clearInterval(smoI);smoI=0;smooth=tgtV;pb(smooth)}
+  if(cancel){x0=null;return}// النظام لغى اللمسة: يثبت مكانه بدون أي قفزة
+  x0=null;pid=null;rb.classList.remove('on');atEdge=false;rb.classList.remove('edge');
   if(!locked&&$('spring').checked)retTo0();else if(RS.vib&&!locked){modv=0;sched()}};
- rb.addEventListener('pointerup',up);rb.addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;const keep=RS.ret;RS.ret=Math.max(RS.ret,300);up(e);RS.ret=keep});
- new ResizeObserver(()=>{if(RS.mode==='abs')ticks(rb,rb.clientWidth/2)}).observe(rb);
+ // اللمس (آيباد/جوال): Touch Events عشان النظام ما يقطع السحب
+ let tid=null;const T=(e,id)=>[...e.changedTouches].find(t=>t.identifier===id);
+ rb.addEventListener('touchstart',e=>{e.preventDefault();if(tid!==null&&[...e.touches].some(t=>t.identifier===tid))return;const t=e.changedTouches[0];tid=t.identifier;pid='t';start(t.clientX,t.clientY)},{passive:false});
+ rb.addEventListener('touchmove',e=>{e.preventDefault();const t=T(e,tid);if(t)move(t.clientX,t.clientY)},{passive:false});
+ rb.addEventListener('touchend',e=>{const t=T(e,tid);if(!t)return;tid=null;end(false)});
+ rb.addEventListener('touchcancel',e=>{const t=T(e,tid);if(!t)return;tid=null;end(true);pid=null});
+ // الماوس/القلم
+ rb.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||pid!==null)return;pid=e.pointerId;rb.setPointerCapture(pid);start(e.clientX,e.clientY)});
+ rb.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.pointerId!==pid)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>move(ev.clientX,ev.clientY))});
+ rb.addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerId!==pid)return;end(false)});
+ rb.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'||e.pointerId!==pid)return;end(true);pid=null});
+ new ResizeObserver(()=>ticks(rb,rb.clientWidth/2)).observe(rb);
 }
 function moveDot(rb,x,y){rb.querySelectorAll('.rdot').forEach(d=>{d.style.left=x+'px';d.style.top=y+'px'})}
 function lockSet(v){locked=v;['rlock','rlock2'].forEach(id=>{const b=$(id);if(b){b.classList.toggle('act',locked);b.textContent=locked?'🔒 مثبّت':'🔓 تثبيت'}});if(!locked&&pid===null&&$('spring').checked)retTo0()}
@@ -2752,7 +2771,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v12 · 26 ديسمبر';
+window.APPV='v13 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
