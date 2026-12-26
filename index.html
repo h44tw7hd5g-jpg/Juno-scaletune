@@ -163,6 +163,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#f4d9b066}
 .rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f4d9b0aa}
 .rib .ticks{position:absolute;inset:0;pointer-events:none}
+.rpres{display:inline-flex;flex-wrap:wrap;gap:6px}.rpres button{min-height:38px;padding:0 12px;direction:ltr}.rpres button.act{background:var(--acc);border-color:var(--acc);color:#fff}
+#rpre2 button{background:#3b1d12;border-color:#f4d9b0;color:#f4d9b0}#rpre2 button.act{background:#f4d9b0;color:#1a0d07}
 .rib .ticks i{position:absolute;bottom:0;width:1px;background:#f4d9b0;transform:translateX(-.5px)}
 .rib .ticks b{position:absolute;top:6px;transform:translateX(-50%);font-size:12px;color:#f4d9b0aa;font-weight:600}
 #rmode .rib .ticks b{font-size:16px}
@@ -186,6 +188,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <span class="small" style="color:#d9b98f">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
 <label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
 <button id="rlock2" style="background:#3b1d12;border-color:#f4d9b0;color:#f4d9b0;font-weight:700">🔓 تثبيت</button>
+<span class="rpres" id="rpre2"></span>
 </div>
 <div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
 </div>
@@ -217,6 +220,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <label class="tg"><input type="checkbox" id="rshap"> رجّة خفيفة عند كل نص تون (أندرويد)</label>
 <label class="tg"><input type="checkbox" id="rsauto" checked> أرسل المدى تلقائياً لما أفتح الوضع</label>
 <button id="rlock">🔓 تثبيت</button></div>
+<div class="row"><b>بريستات المدى:</b><span class="rpres" id="rpre"></span></div>
+<div class="row"><label>تحت (-) <input type="number" id="rpdn" min="0" max="24" value="2" class="tx" style="width:64px" dir="ltr"></label><label>فوق (+) <input type="number" id="rpup" min="0" max="24" value="2" class="tx" style="width:64px" dir="ltr"></label><button id="rpadd">+ حفظ بريست</button><button id="rpdel">حذف المختار</button></div>
+<p class="small">الـ 100% توصلها قبل طرف الشاشة بحوالي 2 سم، وبعدها يبقى ثابت لو كمّلت للطرف. وإذا طلع إصبعك من الشاشة، يرجع للصفر بهدوء مو فجأة.</p>
 </details>
 <p class="small">"أرسل المدى" يغيّر <b>Bend Range</b> للـ Part اللي يستقبل على هالقناة (RPN 0). لازم يكون استقبال الـ Bender شغال في الـ Part.</p>
 </section>
@@ -967,6 +973,16 @@ try{Object.assign(RS,JSON.parse(localStorage.getItem('ribbon')||'{}'))}catch(e){
 const saveRS=()=>{try{localStorage.setItem('ribbon',JSON.stringify(RS))}catch(e){}};
 const dots=()=>document.querySelectorAll('.rdot');
 const rng=()=>+$('brange').value;
+const EDGE=76;// حوالي 2 سم قبل طرف الشاشة
+if(!RS.presets)RS.presets=[[1,1],[2,2],[4,4],[7,7],[12,12],[2,4]];if(!RS.up)RS.up=2;if(!RS.dn)RS.dn=2;
+const UPr=()=>RS.up,DNr=()=>RS.dn;
+const HALF=rb=>Math.max(40,rb.clientWidth/2-EDGE)*RS.sens;
+const bendOf=u=>{u=Math.max(-1,Math.min(1,u));const s=u>=0?u*UPr():u*DNr();return s/rng()*8192};
+const uOf=b=>{const s=b/8192*rng();return s>=0?s/UPr():s/DNr()};
+const pLab=(d,u)=>d===u?`±${u}`:`-${d} / +${u}`;
+function applyPreset(d,u){RS.dn=d;RS.up=u;const m=Math.max(d,u),sel=$('brange');if(![...sel.options].some(o=>+o.value===m)){const o=document.createElement('option');o.value=m;o.textContent=m+' نص تون';sel.append(o)}sel.value=m;saveRS();
+ const l=pLab(d,u);$('rrng2').textContent=l;drawPresets();if(window._rbOn)ticks($('ribbon2'),$('ribbon2').clientWidth/2);if(out)$('setrange').click()}
+function drawPresets(){const h=RS.presets.map(([d,u],i)=>`<button data-rp="${i}" class="${d===RS.dn&&u===RS.up?'act':''}">${pLab(d,u)}</button>`).join('');['rpre','rpre2'].forEach(id=>{const e=$(id);if(e)e.innerHTML=h})}
 function flush(){flushT=0;const ch=+$('bch').value;if(bend!==last){last=bend;const u=bend+8192;raw([0xE0|ch,u&127,u>>7],true)}if(RS.vib&&modv!==lastMod){lastMod=modv;raw([0xB0|ch,1,modv],true)}sentT=performance.now()}
 function sched(){const dt=performance.now()-sentT;if(dt>=4)flush();else if(!flushT)flushT=setTimeout(flush,4-dt)}
 function pb(v,raw2){let b=Math.max(-8192,Math.min(8191,v));
@@ -976,23 +992,23 @@ function pb(v,raw2){let b=Math.max(-8192,Math.min(8191,v));
  if(RS.hap&&navigator.vibrate){const k=Math.round(semi*(RS.snap==='q'?2:1));if(lastSemi!==null&&k!==lastSemi)try{navigator.vibrate(6)}catch(e){}lastSemi=k}
  const wpx=act?act.clientWidth:1;dots().forEach(d=>{const px=RS.mode==='abs'||x0===null?(50+bend/8192*48)+'%':null;if(px)d.style.left=px});
  sched()}
-function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.createElement('div');t.className='ticks';rb.prepend(t)}const W=rb.clientWidth,half=W/2*RS.sens,r=rng(),step=RS.snap==='q'?.5:1;let h='';
- for(let k=-r;k<=r+1e-9;k+=step){const x=zeroX+k/r*half;if(x<0||x>W)continue;const big=Math.abs(k-Math.round(k))<1e-9;h+=`<i style="left:${x}px;height:${k===0?100:big?60:30}%;opacity:${k===0?.9:big?.55:.3}"></i>${big&&k!==0?`<b style="left:${x}px">${k>0?'+':''}${k}</b>`:''}`}
+function ticks(rb,zeroX){let t=rb.querySelector('.ticks');if(!t){t=document.createElement('div');t.className='ticks';rb.prepend(t)}const W=rb.clientWidth,half=HALF(rb),step=RS.snap==='q'?.5:1;let h='';
+ for(let k=-DNr();k<=UPr()+1e-9;k+=step){const x=zeroX+(k>=0?k/UPr():k/DNr())*half;if(x<0||x>W)continue;const big=Math.abs(k-Math.round(k))<1e-9;h+=`<i style="left:${x}px;height:${k===0?100:big?60:30}%;opacity:${k===0?.9:big?.55:.3}"></i>${big&&k!==0?`<b style="left:${x}px">${k>0?'+':''}${k}</b>`:''}`}
  t.innerHTML=h}
 function retTo0(){cancelAnimationFrame(retRaf);const s0=bend,t0=performance.now(),T=RS.ret;if(T<=0){pb(0,1);if(RS.vib){modv=0;sched()}return}
  const step=n=>{const k=Math.min(1,(n-t0)/T),e=1-Math.pow(1-k,3);pb(s0*(1-e),1);if(k<1)retRaf=requestAnimationFrame(step)};retRaf=requestAnimationFrame(step);if(RS.vib){modv=0;sched()}}
 function bindRibbon(rb){
  const pos=e=>{const r=rb.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- rb.addEventListener('pointerdown',e=>{if(pid!==null)return;cancelAnimationFrame(retRaf);pid=e.pointerId;act=rb;rb.setPointerCapture(pid);const[x,y]=pos(e),half=rb.clientWidth/2*RS.sens;
-  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=(x-x0)/half*8192;pb(smooth);ticks(rb,x0)}else{x0=x-(bend/8192)*half;smooth=tgtV=bend;ticks(rb,x0)}
+ rb.addEventListener('pointerdown',e=>{if(pid!==null)return;cancelAnimationFrame(retRaf);pid=e.pointerId;act=rb;rb.setPointerCapture(pid);const[x,y]=pos(e),half=HALF(rb);
+  if(RS.mode==='abs'){x0=rb.clientWidth/2;smooth=tgtV=bendOf((x-x0)/half);pb(smooth);ticks(rb,x0)}else{x0=x-uOf(bend)*half;smooth=tgtV=bend;ticks(rb,x0)}
   y0=y;rb.classList.add('on');moveDot(rb,x,y)});
- rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const half=rb.clientWidth/2*RS.sens;
-  evs.forEach(ev=>{const[x,y]=pos(ev);tgtV=(x-x0)/half*8192;if(RS.smo<=0){smooth=tgtV;pb(smooth)}else if(!smoI)smoI=setInterval(()=>{const a=1/(1+RS.smo);smooth+=(tgtV-smooth)*a;if(Math.abs(tgtV-smooth)<2){smooth=tgtV;clearInterval(smoI);smoI=0}pb(smooth)},4);
+ rb.addEventListener('pointermove',e=>{if(e.pointerId!==pid||x0===null)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const half=HALF(rb);
+  evs.forEach(ev=>{const[x,y]=pos(ev);tgtV=bendOf((x-x0)/half);if(RS.smo<=0){smooth=tgtV;pb(smooth)}else if(!smoI)smoI=setInterval(()=>{const a=1/(1+RS.smo);smooth+=(tgtV-smooth)*a;if(Math.abs(tgtV-smooth)<2){smooth=tgtV;clearInterval(smoI);smoI=0}pb(smooth)},4);
    if(RS.vib){const dy=Math.abs(y-y0)/(rb.clientHeight/2);modv=Math.max(0,Math.min(127,Math.round(dy*127)))}});
   const[x,y]=pos(e);moveDot(rb,x,y)});
  const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;rb.classList.remove('on');if(smoI){clearInterval(smoI);smoI=0;if(locked){smooth=tgtV;pb(smooth)}}
   if(!locked&&$('spring').checked)retTo0();else if(RS.vib&&!locked){modv=0;sched()}};
- rb.addEventListener('pointerup',up);rb.addEventListener('pointercancel',up);
+ rb.addEventListener('pointerup',up);rb.addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;const keep=RS.ret;RS.ret=Math.max(RS.ret,300);up(e);RS.ret=keep});
  new ResizeObserver(()=>{if(RS.mode==='abs')ticks(rb,rb.clientWidth/2)}).observe(rb);
 }
 function moveDot(rb,x,y){rb.querySelectorAll('.rdot').forEach(d=>{d.style.left=x+'px';d.style.top=y+'px'})}
@@ -1001,10 +1017,15 @@ function rsUI(){const m=$('rsmode');if(!m)return;m.value=RS.mode;$('rssens').val
 bindRibbon($('ribbon2'));
 $('ribbon2').insertAdjacentHTML('afterbegin','');
 function rsBind(){['rsmode','rssens','rsret','rssmo','rssnap','rssnaps','rsvib','rshap'].forEach(id=>$(id).addEventListener('input',e=>{const t=e.target,k={rsmode:'mode',rssens:'sens',rsret:'ret',rssmo:'smo',rssnap:'snap',rssnaps:'snapS',rsvib:'vib',rshap:'hap'}[id];RS[k]=t.type==='checkbox'?t.checked:(['mode','snap'].includes(k)?t.value:+t.value);saveRS();rsUI();ticks($('ribbon2'),$('ribbon2').clientWidth/2)}));['rlock','rlock2'].forEach(id=>$(id).addEventListener('click',()=>lockSet(!locked)))}
-rsBind();rsUI();$('brange').addEventListener('change',()=>{ticks($('ribbon2'),$('ribbon2').clientWidth/2);pb(bend,1)});
+rsBind();rsUI();drawPresets();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b&&b.closest('.rpres')){const[d,u]=RS.presets[+b.dataset.rp];applyPreset(d,u)}});
+$('rpadd').addEventListener('click',()=>{const d=Math.max(0,Math.min(24,Math.round(+$('rpdn').value||0))),u=Math.max(0,Math.min(24,Math.round(+$('rpup').value||0)));if(!d&&!u)return;if(!RS.presets.some(p=>p[0]===d&&p[1]===u))RS.presets.push([d||u,u||d]);applyPreset(d||u,u||d)});
+$('rpdel').addEventListener('click',()=>{const i=RS.presets.findIndex(p=>p[0]===RS.dn&&p[1]===RS.up);if(i>=0&&RS.presets.length>1){RS.presets.splice(i,1);const[d,u]=RS.presets[0];applyPreset(d,u)}});
+$('brange').addEventListener('change',()=>{const v=+$('brange').value;RS.up=RS.dn=v;saveRS();drawPresets()});
+(()=>{const m=Math.max(RS.dn,RS.up),sel=$('brange');if(![...sel.options].some(o=>+o.value===m)){const o=document.createElement('option');o.value=m;o.textContent=m+' نص تون';sel.append(o)}sel.value=m})();$('brange').addEventListener('change',()=>{ticks($('ribbon2'),$('ribbon2').clientWidth/2);pb(bend,1)});
 function rmode(on){$('rmode').hidden=!on;document.body.style.overflow=on?'hidden':'';
  try{if(on&&!document.fullscreenElement)$('rmode').requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
- if(on){$('rch2').textContent=+$('bch').value+1;$('rrng2').textContent=$('brange').selectedOptions[0].textContent;$('spring2').checked=$('spring').checked;if($('rsauto').checked)$('setrange').click();setTimeout(()=>ticks($('ribbon2'),$('ribbon2').clientWidth/2),60)}}
+ window._rbOn=on;if(on){$('rch2').textContent=+$('bch').value+1;$('rrng2').textContent=pLab(RS.dn,RS.up);drawPresets();$('spring2').checked=$('spring').checked;if($('rsauto').checked)$('setrange').click();setTimeout(()=>ticks($('ribbon2'),$('ribbon2').clientWidth/2),60)}}
 $('rmodeOn').addEventListener('click',()=>rmode(true));
 $('rmodeOff').addEventListener('click',()=>rmode(false));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('rmode').hidden)rmode(false)});
