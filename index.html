@@ -344,6 +344,7 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 .ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:10px 0}
 .ans button{min-height:52px;font-weight:700}
 .ans button.right{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.ans button.pick1{outline:3px solid var(--acc2);outline-offset:-3px}
 .ans button.wrong{background:var(--acc);border-color:var(--acc);color:#fff}
 .score{font-size:15px;color:var(--mute)}
 #staff svg{direction:ltr;width:100%;max-width:420px;display:block;margin:0 auto;background:#fffdf7;border-radius:12px;border:1px solid var(--line)}
@@ -540,7 +541,7 @@ window.AUD=(()=>{let ctx=null,bus=null,comp=null,unl=false;const SIL='data:audio
  return{ctx:get,out,cut,unlock,get state(){return ctx?ctx.state:'none'}}})();
 window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let mode='piano';try{mode=localStorage.getItem('snd')||'piano'}catch(e){}
  const NM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],name=m=>NM[m%12]+(Math.floor(m/12)-1);
- const load=()=>{if(raw||fail)return Promise.resolve();if(loading)return loading;loading=fetch('piano.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{raw=j;let m=48;const step=()=>{if(m>84)return;dec(m++);setTimeout(step,25)};step()}).catch(()=>{fail=true});return loading};
+ const load=()=>{if(raw||fail)return Promise.resolve();if(loading)return loading;loading=new Promise((res,rej)=>{if(window.PIANO_DATA)return res(window.PIANO_DATA);const sc=document.createElement('script');sc.src='piano.js';sc.onload=()=>window.PIANO_DATA?res(window.PIANO_DATA):rej();sc.onerror=rej;document.head.append(sc)}).then(j=>{raw=j;let m=48;const step=()=>{if(m>84)return;dec(m++);setTimeout(step,25)};step()}).catch(()=>{fail=true});return loading};
  const dec=m=>{if(buf[m]||pend[m]||!raw)return;const k=name(m);if(!raw[k])return;const c=AUD.ctx();if(!c)return;try{const b64=raw[k].slice(raw[k].indexOf(',')+1),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   pend[m]=1;c.decodeAudioData(u.buffer,x=>{const d=x.getChannelData(0);let pk=0;for(let i=0;i<d.length;i+=3){const v=d[i]<0?-d[i]:d[i];if(v>pk)pk=v}x._g=Math.min(30,.42/Math.max(.005,pk));buf[m]=x;delete pend[m]},()=>{delete pend[m]})}catch(e){delete pend[m]}};
  function synth(m,t0,dur,v,cents){const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;const f=440*2**((m-69+cents/100)/12),g=a.createGain(),x=a.createOscillator(),x2=a.createOscillator(),g2=a.createGain(),lp=a.createBiquadFilter();
@@ -1710,6 +1711,7 @@ const sameC=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<12);
 // progressions (ear)
 const RN={w:{I:[0,'maj'],ii:[2,'m'],iii:[4,'m'],IV:[5,'maj'],V:[7,'maj'],vi:[9,'m'],'♭VII':[10,'maj'],iv:[5,'m'],V7:[7,'7']},a:{i:[0,'m'],iv:[5,'m'],V7:[7,'7'],'♭VI':[8,'maj'],'♭VII':[10,'maj'],'♭II':[1,'maj'],'♭III':[3,'maj'],v:[7,'m']}};
 const RNL={w:[['I','IV','V'],['I','ii','IV','V','vi'],['I','ii','iii','IV','V','vi','♭VII','iv']],a:[['i','iv','V7'],['i','iv','V7','♭VI','♭VII'],['i','iv','V7','♭VI','♭VII','♭II','♭III','v']]};
+const NHELP={one:'يعزف نغمة وحدة بس، وإنت تختار اسمها. لو تبي مرجع، اضغط "اسمع المرجع" (دو) قبل.',oct:'يعزف نفس النغمة في أوكتافين (تحت وفوق ومع بعض)، وإنت تختار اسمها.',pair:'يعزف نغمتين مختلفتين ورا بعض. اختار الأولى وبعدين الثانية.'};
 const HELP={note:['اسمع "دو" المرجع وبعدها نوتة من السلم الماجور.','اسمع "دو" وبعدها أي نوتة من الـ 12.','بدون مرجع، ومن أوكتافات مختلفة.'],
  chord:['ماجور ولا مينور؟ (وتقدر تختار أي أنواع تبيها من القائمة)','ماجور، مينور، ديمنشد، أوغمنتد، sus2، sus4، 7، maj7.','كوردات السابعة والسادسة. ومن القائمة تقدر تضيف الامتدادات والمعدّلة (44 نوع).'],
  int:['مسافات طالعة أساسية.','كل المسافات طالعة.','طالعة ونازلة ومع بعض.'],
@@ -1724,13 +1726,17 @@ const TITLE={note:'سماع النوتات',chord:'سماع الكوردات',in
 const MODES={ear:[['note','النوتات'],['chord','الكوردات'],['int','المسافات'],['scale','السلالم والمقامات'],['prog','البروجريشن'],['inv','الانقلابات'],['dict','إملاء لحني']],
  pno:[['runs','الرانز'],['scales','السلالم بالأصابع'],['voic','الفويسنغ والانقلابات'],['metro','المترونوم والإيقاعات']],
  thy:[['staff','قراءة النوتة (سول وفا)'],['keysig','الأرمادورة'],['cof','دائرة الخمسات']],rhy:[['rhy','تمارين الإيقاع (200)']],plan:[['plan','خطة اليوم']]};
-const SECS={int:[['w','غربي'],['a','عربي (أرباع)']],scale:[['e','شرقي (عربي وتركي)'],['w','غربي وعالمي']],prog:[['w','غربي'],['a','عربي (مينور ومقامات)']],runs:[['w','غربي'],['a','شرقي']],metro:[['w','غربي'],['a','عربي']]};
+const SECS={note:[['one','نغمة واحدة'],['oct','نغمة بأوكتافين'],['pair','نغمتين مختلفتين']],int:[['w','غربي'],['a','عربي (أرباع)']],scale:[['e','شرقي (عربي وتركي)'],['w','غربي وعالمي']],prog:[['w','غربي'],['a','عربي (مينور ومقامات)']],runs:[['w','غربي'],['a','شرقي']],metro:[['w','غربي'],['a','عربي']]};
 const secOf=()=>{const L=SECS[mode];if(!L)return null;return L.some(x=>x[0]===sec)?sec:L[0][0]};
 // ---------- question makers ----------
 function opts(a){$('xans').innerHTML=a.map(([v,l])=>`<button data-v="${esc(v)}">${l}</button>`).join('')}
 function make(){
  answered=false;$('xfb').innerHTML='';$('xkb').hidden=true;const S2=secOf();
- if(mode==='note'){const pcs=lv===0?[0,2,4,5,7,9,11]:[...Array(12).keys()];const p=rnd(pcs),oct=lv===2?rnd([48,60,72]):60;curQ={n:oct+p,ans:p,ref:lv<2};opts(pcs.map(p=>[p,`${SH[p]} <small>${ARN[p]}</small>`]))}
+ if(mode==='note'){const pcs=lv===0?[0,2,4,5,7,9,11]:[...Array(12).keys()],O=()=>lv===2?rnd([48,60,72]):60,p=rnd(pcs);
+  if(S2==='pair'){let p2=rnd(pcs);while(p2===p)p2=rnd(pcs);const n1=O()+p,n2=O()+p2;curQ={kind:'pair',notes:[n1,n2],ans:p+'-'+p2,sel:[]}}
+  else if(S2==='oct'){const b=lv===2?rnd([36,48,60]):48;curQ={kind:'oct',notes:[b+p,b+p+12],ans:p}}
+  else curQ={kind:'one',notes:[O()+p],ans:p};
+  opts(pcs.map(p=>[p,`${SH[p]} <small>${ARN[p]}</small>`]))}
  if(mode==='chord'){const ids=(picks.ch&&picks.ch.length>=2?picks.ch:CDEF[lv]),id=rnd(ids),r=pc(Math.floor(Math.random()*12));const mk=x=>{const c=C.parse(x);c.r=r;c.rn=SH[r];return c};curQ={c:mk(id),ans:id,mk,ids};opts(ids.map(x=>[x,`<span class="sym">${esc(CTL.find(y=>y.id===x)?.n||x)}</span>`]))}
  if(mode==='int'){const b=55+Math.floor(Math.random()*8);
   if(S2==='a'){const L=AINTL[lv],i=rnd(L);curQ={ai:1,i,b,dir:'up',ans:i};opts(L.map(i=>[i,AINT[i]]))}
@@ -1754,7 +1760,7 @@ function drawDictKb(){const m={};curQ.inp.forEach((x,i)=>m[x]={c:'u',l:i+1});$('
 $('xkb').addEventListener('click',e=>{if(e.target.id==='xdel'){curQ.inp=[];drawDictKb();return}const k=e.target.closest('[data-m]');if(!k||answered||!curQ)return;const m=+k.dataset.m;C.tone(m,0,.5,.6);curQ.inp.push(m);drawDictKb();
  if(curQ.inp.length===curQ.mel.length){answered=true;const ok=curQ.inp.every((x,i)=>x===curQ.mel[i]);sc(ok);$('xfb').innerHTML=ok?`<div class="ok"><b>صح ✓</b></div>`:`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>`}});
 function playQ(){if(!curQ)return;C.stopAll();const S2=secOf();
- if(mode==='note'){if(curQ.ref){pl([60],0,.8);pl([curQ.n],1.1,1.1)}else pl([curQ.n],0,1.2)}
+ if(mode==='note'){const N=curQ.notes;if(curQ.kind==='one')pl([N[0]],0,1.4);else if(curQ.kind==='oct'){pl([N[0]],0,.9);pl([N[1]],1,.9);pl(N,2,1.4)}else{pl([N[0]],0,1);pl([N[1]],1.15,1.2)}}
  if(mode==='chord'){const n=C.notesOf(curQ.c);pl(n,0,1.6);n.slice(1).forEach((x,i)=>pl([x],1.9+i*.32,.5))}
  if(mode==='int'){const{b,i,dir}=curQ;if(curQ.ai){C.tone(b,0,.9,.6,0);C.tone(b+Math.floor(i/100),1,1.1,.6,i%100)}else if(dir==='harm')pl([b,b+i],0,1.6);else if(dir==='down'){pl([b+i],0,.9);pl([b],1,1.1)}else{pl([b],0,.9);pl([b+i],1,1.1)}}
  if(mode==='scale')playScale(curQ.s,curQ.b,curQ.mel);
@@ -1809,7 +1815,7 @@ $('staff').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if
 $('xacc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;acc=+b.dataset.a;$('xacc').querySelectorAll('button').forEach(x=>x.classList.toggle('act',+x.dataset.a===acc))});
 // ---------- answering ----------
 function name(){const S2=secOf();
- if(mode==='note')return `${SH[curQ.ans]} (${ARN[curQ.ans]})`;
+ if(mode==='note'){if(curQ.kind==='pair'){const[a,b]=curQ.ans.split('-').map(Number);return `${SH[a]} ثم ${SH[b]} (${ARN[a]} – ${ARN[b]})`}return `${SH[curQ.ans]} (${ARN[curQ.ans]})`+(curQ.kind==='oct'?' بأوكتافين':'')}
  if(mode==='chord')return `${C.symTxt(curQ.c)} (${CTL.find(y=>y.id===curQ.ans)?.g||''})`;
  if(mode==='int')return curQ.ai?AINT[curQ.ans]+` (${curQ.ans} سنت)`:`${INT[curQ.ans]} (${INTC[curQ.ans]})`+(curQ.dir==='down'?' نازلة':curQ.dir==='harm'?' مع بعض':'');
  if(mode==='scale')return `${curQ.s.n} (${curQ.s.g})`;
@@ -1821,11 +1827,13 @@ function name(){const S2=secOf();
 function sc(ok){const s=score[mode]=score[mode]||{ok:0,n:0,st:0};s.n++;if(ok){s.ok++;s.st++}else s.st=0;drawScore()}
 $('xans').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!curQ||answered)return;
  let v=b.dataset.v;if(['note','int','inv'].includes(mode))v=+v;if(mode==='staff')v=v+':'+(lv===0?0:acc);
+ if(mode==='note'&&curQ.kind==='pair'){curQ.sel.push(v);b.classList.add('pick1');C.tone(curQ.notes[curQ.sel.length-1]-(curQ.notes[curQ.sel.length-1]%12)+v,0,.5,.6);
+  $('xfb').innerHTML=`<div class="small">اخترت: <b>${curQ.sel.map(x=>SH[x]).join(' ثم ')}${curQ.sel.length<2?' ثم …':''}</b></div>`;if(curQ.sel.length<2)return;v=curQ.sel.join('-')}
  let ok=String(v)===String(curQ.ans),same=false;
  if(mode==='chord'&&!ok){const a=C.tones(curQ.mk(v)).map(x=>x%12).sort().join(),b2=C.tones(curQ.c).map(x=>x%12).sort().join();if(a===b2){ok=true;same=true}}
  if(mode==='scale'&&!ok){const pk=curQ.P.find(x=>x.id===v);if(pk&&sameC(pk.c,curQ.s.c)){ok=true;same=true}}
  answered=true;sc(ok);b.classList.add(ok?'right':'wrong');
- $('xans').querySelectorAll('button').forEach(x=>{const xv=['note','int','inv'].includes(mode)?+x.dataset.v:x.dataset.v;if(mode==='staff'?+x.dataset.v===+curQ.ans.split(':')[0]:String(xv)===String(curQ.ans))x.classList.add('right')});
+ $('xans').querySelectorAll('button').forEach(x=>{const xv=['note','int','inv'].includes(mode)?+x.dataset.v:x.dataset.v;if(mode==='note'&&curQ.kind==='pair'){x.classList.remove('pick1');if(curQ.ans.split('-').map(Number).includes(xv))x.classList.add('right')}else if(mode==='staff'?+x.dataset.v===+curQ.ans.split(':')[0]:String(xv)===String(curQ.ans))x.classList.add('right')});
  let ex='';
  if(!ok){ex=`<div class="why"><b>غلط.</b> الصح: <b>${esc(name())}</b>`;
   if(mode==='scale'){const pk=curQ.P.find(x=>x.id===v);const d=curQ.s.c.map((x,i)=>pk&&pk.c[i]!==undefined&&Math.abs(pk.c[i]-x)>=12?i+1:0).filter(Boolean);
@@ -1843,7 +1851,7 @@ $('xfb').addEventListener('click',e=>{if(e.target.id!=='xcmp')return;C.stopAll()
  if(mode==='scale'){playScale(curQ.s,curQ.b,curQ.mel);const pk=curQ.P.find(x=>x.id===p);if(pk)setTimeout(()=>playScale(pk,curQ.b,curQ.mel),(curQ.s.c.length*2*.42+1)*1000)}
  if(mode==='chord'){pl(C.notesOf(curQ.c),0,1.4);pl(C.notesOf(curQ.mk(p)),1.8,1.4)}
  if(mode==='int'){const b=curQ.b;if(curQ.ai){C.tone(b,0,1,.6);C.tone(b+Math.floor(curQ.ans/100),0,1,.6,curQ.ans%100);C.tone(b,1.5,1,.6);C.tone(b+Math.floor(p/100),1.5,1,.6,p%100)}else{pl([b,b+curQ.ans],0,1.3);pl([b,b+p],1.7,1.3)}}
- if(mode==='note'){pl([curQ.n],0,1);pl([curQ.n-curQ.ans+p],1.3,1)}
+ if(mode==='note'){const N=curQ.notes;if(curQ.kind==='pair'){const[a,b]=String(p).split('-').map(Number);pl([N[0]],0,.9);pl([N[1]],1,.9);pl([N[0]-(N[0]%12)+a],2.4,.9);pl([N[1]-(N[1]%12)+b],3.4,.9)}else{pl([N[0]],0,1);pl([N[0]-curQ.ans+p],1.3,1)}}
  if(mode==='prog'){playProg(curQ.seq,curQ.tonic,curQ.S2);setTimeout(()=>playProg(p.split(' '),curQ.tonic,curQ.S2),5000)}
  if(mode==='inv'){pl(curQ.notes,0,1.4);const iv=C.Q[curQ.q].iv;pl(iv.map((x,i)=>curQ.r+x+(i<p?12:0)),1.8,1.4)}
  if(mode==='dict')curQ.mel.forEach((m,i)=>pl([m],i*.7,.6))});
@@ -2026,7 +2034,7 @@ function draw(){
  $('xcard').hidden=tool&&!['runs','scales','voic'].includes(mode);
  if(tool){if(mode==='plan')drawPlan();if(mode==='rhy')window.RH_draw();if(mode==='runs')drawRuns();if(mode==='scales')drawScales();if(mode==='voic')drawVoic();if(mode==='metro')drawMetro();return}
  document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('act',+b.dataset.l===lv));
- $('xtitle').textContent=TITLE[mode]+' · '+LV[lv];$('xhelp').textContent=HELP[mode][lv];
+ $('xtitle').textContent=TITLE[mode]+' · '+LV[lv];$('xhelp').textContent=mode==='note'?NHELP[S2]+' '+['(نوتات السلم الماجور بس)','(كل الـ 12 نوتة)','(كل الـ 12 ومن أوكتافات مختلفة)'][lv]:HELP[mode][lv];
  $('xref').hidden=!(['note','scale'].includes(mode));$('xsrc').disabled=['scale'].includes(mode)||mode==='int'&&S2==='a';
  $('staff').style.display=['staff','keysig','cof'].includes(mode)?'':'none';$('xacc').hidden=mode!=='staff'||lv===0;$('xkb').hidden=mode!=='dict';
  drawPick();
