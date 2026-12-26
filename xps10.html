@@ -126,6 +126,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .notes span.m{border-color:var(--acc);color:var(--acc)}
 .src{font-size:13px;color:var(--mute);margin-top:10px}
 #demo{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.heart{min-height:40px;min-width:44px;padding:0 8px;font-size:22px;vertical-align:middle;margin-inline-end:6px}
 .bulb{min-height:36px;padding:0 10px;font-size:18px;vertical-align:middle;margin-inline-start:6px}
 .infobox{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid #e8b400;border-radius:10px;padding:10px 12px;margin:4px 0 10px}
 #apply{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
@@ -133,6 +134,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <section class="card">
 <h2>بريستات جاهزة: المقامات</h2>
 <div class="tabs" id="tabs">
+<button data-t="fav">❤️ المفضلة</button>
 <button data-t="tr">تركي (نظام AEU)</button>
 <button data-t="ar">عربي (ربع تون)</button>
 <button data-t="sa">سعودي وحجازي</button>
@@ -832,16 +834,24 @@ const $=i=>document.getElementById(i);
 const save=()=>{try{localStorage.setItem('st',JSON.stringify({t,q,sel,tab}));localStorage.setItem('mine',JSON.stringify(mine))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sg=v=>(v>0?'+':'')+v;
-const list=()=>({tr:TR,ar:ARQ,sa:SAQ,eg:EGQ,we:WEQ,wo:WOQ})[tab]||TR;
+const TABN={tr:'تركي',ar:'عربي',sa:'سعودي',eg:'مصري',we:'غربي',wo:'عالمي'};
+const SRCL={tr:TR,ar:ARQ,sa:SAQ,eg:EGQ,we:WEQ,wo:WOQ};
+let favs=[];try{favs=JSON.parse(localStorage.getItem('favs')||'[]')}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}};
+const favList=()=>favs.map(k=>{const i=k.indexOf(':'),tt=k.slice(0,i),nm=k.slice(i+1),m=(SRCL[tt]||[]).find(x=>x.n===nm);return m?Object.assign(Object.create(m),{_t:tt,_k:k}):null}).filter(Boolean);
+const list=()=>tab==='fav'?favList():(SRCL[tab]||TR);
+const et=()=>tab==='fav'?((list()[cur]||{})._t||'tr'):tab;
+const favKey=m=>(m._t||tab)+':'+m.n;
+const isFav=m=>favs.includes(favKey(m));
 const SRCS={tr:SRC_TR,ar:SRC_AR,sa:'السلالم من Maqam World ومراجع المقامات العربية. ملاحظة صريحة: ما لقيت مرجع موثوق يحدد سنتات خاصة للأغنية السعودية تختلف عن العربي العام، فالربع هنا يتبع المقدار اللي تختاره فوق (جرّب -50 و -44 و -40 بأذنك).',eg:'السلالم من Maqam World. العزف المصري يعزف السيكاه أوطى (حوالي -58)، فلما تفتح هذا القسم يصير مقدار الربع -58 تلقائياً، وتقدر تغيّره.',wo:'سلالم عالمية مقرّبة على 12 نوتة، ما عدا السليندرو اللي يضبطه السكيل تيون تقريبياً. الموسيقى الهندية والفارسية والإندونيسية الحقيقية فيها مسافات ما تنعزف على البيانو، فالأرقام هنا للتعلّم والتلوين.',we:'سلالم بدون أرباع (التون العادي)، فتطبيقها يرجّع الكيبورد مستوي، والترقيم يبيّن لك السلم على المفاتيح. المعلومات من تاريخ الموسيقى الغربية المعروف.'};
 function arr(m,root){const a=new Array(12).fill(0);for(const[k,v]of Object.entries(m.rel))a[(root+ +k)%12]=v==='q'?q:v;return a}
-const curRoot=()=>ton??list()[cur].root;
-const curDu=()=>{const m=list()[cur];return (m.du+curRoot()-m.root+12)%12};
+const curRoot=()=>ton??(list()[cur]||{root:0}).root;
+const curDu=()=>{const m=list()[cur];if(!m)return 0;return (m.du+curRoot()-m.root+12)%12};
 
-const degs=()=>{const m=list()[cur],du=curDu(),d={};if($('showdg').checked&&m.sc){m.sc.forEach((x,i)=>d[du+x]=i+1);d[du+12]=m.sc.length+1}return d};
+const degs=()=>{const m=list()[cur],du=curDu(),d={};if(!m)return d;if($('showdg').checked&&m.sc){m.sc.forEach((x,i)=>d[du+x]=i+1);d[du+12]=m.sc.length+1}return d};
 function key(n,p,c,st,du,D){
- const g=D[p],cl=[c,sel.includes(n)?'sel':'',t[n]?'tuned':'',g===1||g===list()[cur].sc.length+1?'ton':''].join(' ');
- return `<button class="${cl}" style="${st}" data-n="${n}" aria-label="${N[n]}">${g?`<span class="dg ${g===1||g===list()[cur].sc.length+1?'one':''}">${g}</span>`:''}<span>${N[n]}</span><span class="c">${sg(t[n])}</span></button>`;
+ const g=D[p],cl=[c,sel.includes(n)?'sel':'',t[n]?'tuned':'',g===1||g===(list()[cur]||{sc:[]}).sc.length+1?'ton':''].join(' ');
+ return `<button class="${cl}" style="${st}" data-n="${n}" aria-label="${N[n]}">${g?`<span class="dg ${g===1||g===(list()[cur]||{sc:[]}).sc.length+1?'one':''}">${g}</span>`:''}<span>${N[n]}</span><span class="c">${sg(t[n])}</span></button>`;
 }
 function drawKb(){
  const du=curDu(),D=degs();let h='';
@@ -866,20 +876,21 @@ function drawMine(){
 }
 function drawMaq(){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act',b.dataset.t===tab));
- $('qrow').hidden=!['ar','sa','eg'].includes(tab);
+ $('qrow').hidden=!['ar','sa','eg'].includes(et());
  $('qamt').innerHTML=QA.map(o=>`<button data-q="${o.v}" class="${q===o.v?'act':''}">${o.l||o.v}</button>`).join('');
  const L=list();if(cur>=L.length)cur=0;
- $('mq').innerHTML=L.map((m,i)=>`<button data-k="${i}" class="${i===cur?'act':''}">${m.n}</button>`).join('');
+ if(!L.length){$('mq').innerHTML='';$('detail').innerHTML='<div class="infobox">❤️ قائمة المفضلة فاضية. افتح أي قسم، اختار المقام، واضغط زر القلب 🤍 جنب اسمه عشان ينضاف هنا.</div>';$('tonic').innerHTML='';return}
+ $('mq').innerHTML=L.map((m,i)=>`<button data-k="${i}" class="${i===cur?'act':''}">${isFav(m)&&tab!=='fav'?'❤️ ':''}${m.n}${tab==='fav'?` <span class="small">· ${TABN[m._t]||''}</span>`:''}</button>`).join('');
  const m=L[cur],r=curRoot(),a=arr(m,r),du=curDu();
  $('tonic').innerHTML=N.map((x,i)=>`<option value="${i}" ${i===r?'selected':''}>${x} ${AR[i]}${i===m.root?' (الأصلي)':''}</option>`).join('');
  const notes=a.map((v,i)=>v?`<span class="m">${N[i]} ${sg(v)}</span>`:'').filter(Boolean).join('')||'<span>بدون تعديل</span>';
- const inf=m.info||INFO[m.t]||TINFO[tab]||'';
- $('detail').innerHTML=`<h3>${m.n} <span class="small">${m.t}</span> ${inf?'<button class="bulb" data-info aria-label="نبذة عن السلم">💡</button>':''}</h3>${inf?`<div class="infobox" hidden><b>نبذة:</b> ${inf}</div>`:''}
- <div class="small">القرار: <b><bdi class="n">${N[du]}${a[du]?' '+sg(a[du]):''}</bdi></b> · ${(tab==='we'||tab==='wo')?'النوتة المهمة':'الغماز'}: ${m.g??(N[(du+m.sc[m.gd-1])%12]+' (الدرجة '+m.gd+')')}${r!==m.root?' (الأسماء بالمكان الأصلي)':''}</div>
+ const inf=m.info||INFO[m.t]||TINFO[et()]||'';
+ $('detail').innerHTML=`<h3><button class="heart" data-fav aria-label="${isFav(m)?'شيله من المفضلة':'ضيفه للمفضلة'}" title="${isFav(m)?'شيله من المفضلة':'ضيفه للمفضلة'}">${isFav(m)?'❤️':'🤍'}</button> ${m.n} <span class="small">${m.t}</span> ${inf?'<button class="bulb" data-info aria-label="نبذة عن السلم">💡</button>':''}</h3>${inf?`<div class="infobox" hidden><b>نبذة:</b> ${inf}</div>`:''}
+ <div class="small">القرار: <b><bdi class="n">${N[du]}${a[du]?' '+sg(a[du]):''}</bdi></b> · ${(et()==='we'||et()==='wo')?'النوتة المهمة':'الغماز'}: ${m.g??(N[(du+m.sc[m.gd-1])%12]+' (الدرجة '+m.gd+')')}${r!==m.root?' (الأسماء بالمكان الأصلي)':''}</div>
  <div class="small" style="margin-top:8px">السلم بالترتيب (من القرار لين الأوكتاف):</div><div class="notes">${m.sc.map((s,i)=>{const n=(du+s)%12;return `<span class="${a[n]?'m':''}">${i+1}: ${N[n]}${a[n]?' '+sg(a[n]):''}</span>`}).join('')}<span class="${a[du]?'m':''}">${m.sc.length+1}: ${N[du]}${a[du]?' '+sg(a[du]):''}</span></div>
  <div class="small">النوتات المعدّلة:</div><div class="notes">${notes}</div>
  <b>طريقة العزف ونصائح:</b><ul>${m.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="src">${SRCS[tab]}</div>`;
+ <div class="src">${SRCS[et()]}</div>`;
 }
 function lcd(){}
 function theme(){const x=$('model').value;document.documentElement.dataset.model=x==='other'?'juno':x;$('mname').innerHTML=x==='xps'?'<span class="w">XPS</span><span class="r">-10</span>':x==='other'?'':'<span class="ln">JUNO-DS</span>';try{localStorage.setItem('model',x)}catch(e){}}
@@ -904,7 +915,7 @@ function raw(m,quiet){if(!out){if(!quiet)log('(ما فيه اتصال) '+hex(m))
 let tm;
 function send(force){if(!force&&!$('live').checked)return;clearTimeout(tm);tm=setTimeout(()=>{const ms=build();if(!ms.length){log('نوع "التقاط": الأرباع تنرسل من البريستات الملتقطة تحت');return}ms.forEach((m,i)=>raw(m,i>0&&ms.length>3));if(ms.length>3)log(`(+${ms.length-1} رسالة ثانية)`)},60)}
 function setT(v){if(!sel.length)return;sel.forEach(n=>t[n]=v);draw();send()}
-function applyMaq(){const m=list()[cur],r=curRoot();t=arr(m,r);const k=Object.keys(m.rel).map(x=>(r+ +x)%12).sort((a,b)=>a-b);sel=k.length?k:[curDu()];draw();send()}
+function applyMaq(){const m=list()[cur];if(!m)return;const r=curRoot();t=arr(m,r);const k=Object.keys(m.rel).map(x=>(r+ +x)%12).sort((a,b)=>a-b);sel=k.length?k:[curDu()];draw();send()}
 
 $('kb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;
  sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n].sort((a,b)=>a-b);draw()});
@@ -914,6 +925,7 @@ $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(
 $('slider').addEventListener('input',e=>setT(+e.target.value));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;cur=0;ton=null;if(tab==='eg'&&q===-50)q=-58;draw()}});
 $('detail').addEventListener('click',e=>{if(e.target.closest('[data-info]')){const x=$('detail').querySelector('.infobox');if(x)x.hidden=!x.hidden}});
+$('detail').addEventListener('click',e=>{if(!e.target.closest('[data-fav]'))return;const m=list()[cur];if(!m)return;const k=favKey(m),i=favs.indexOf(k);if(i>=0)favs.splice(i,1);else favs.push(k);saveFav();if(tab==='fav'&&cur>=favs.length)cur=Math.max(0,favs.length-1);drawMaq()});
 $('mq').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cur=+b.dataset.k;ton=null;applyMaq()}});
 $('tonic').addEventListener('change',e=>{ton=+e.target.value;applyMaq()});
 $('apply').addEventListener('click',applyMaq);
@@ -929,7 +941,7 @@ $('stop').addEventListener('click',stopDemo);
 $('demo').addEventListener('click',()=>{
  stopDemo();applyMaq();
  if($('dsrc').value==='kb'&&!out){log('ما فيه كيبورد متصل، فبعزف من صوت الجهاز.')}
- const m=list()[cur],du=curDu(),base=60+du,sc=[...m.sc,12],L=m.sc.length,gi=Math.min((m.gd||5)-1,L-1),k=+$('dtempo').value;
+ const m=list()[cur];if(!m)return;const du=curDu(),base=60+du,sc=[...m.sc,12],L=m.sc.length,gi=Math.min((m.gd||5)-1,L-1),k=+$('dtempo').value;
  const N8=i=>base+sc[i];
  // phrase: [degreeIndex, beats, velocity]
  const ph=[[0,1.4,72],[1,.7,76],[2,.9,82],[1,.7,74],[0,1.6,70],[0,.6,74]];
@@ -2775,7 +2787,7 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 
 </script>
 <script>
-window.APPV='v16 · 26 ديسمبر';
+window.APPV='v17 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
