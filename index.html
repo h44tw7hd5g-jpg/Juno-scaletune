@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Badr Scale Pro">
 <meta name="application-name" content="Badr Scale Pro">
 <meta name="theme-color" content="#16181b">
-<style>#fab{position:fixed;z-index:40;-webkit-touch-callout:none;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;border:2px solid #fff3;background:var(--hd);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transition:left .18s,top .18s}#fab.drag{transition:none;opacity:.85}#fab i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e3342a;border:2px solid var(--hd)}#fab.on i{background:#2bd46b}#fabmenu{position:fixed;z-index:42;display:flex;flex-direction:column;gap:8px}#fabmenu button{min-height:46px;border-radius:23px;background:var(--hd);color:#fff;border:1px solid var(--hd3);box-shadow:0 4px 14px rgba(0,0,0,.35);font-weight:700;white-space:nowrap;padding:0 16px}#fabmenu button.mono{background:#4fc3ff;color:#03050a}#fabtip{position:fixed;z-index:41;background:#000c;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;max-width:70vw;pointer-events:none}</style>
+<style>#volpop{position:fixed;z-index:45;width:min(300px,calc(100vw - 16px));background:var(--hd);color:#fff;border:1px solid var(--hd3);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;gap:6px}#volpop .vh{display:flex;justify-content:space-between;align-items:center}#volpop .vh button{min-height:34px;padding:2px 10px;background:transparent;color:#fff;border:1px solid #fff5}#volpop input[type=range]{width:100%;accent-color:var(--acc)}#volpop output{font-weight:700;color:var(--acc2);float:inline-end}#volpop .small{color:#ccd}
+#fab{position:fixed;z-index:40;-webkit-touch-callout:none;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;border:2px solid #fff3;background:var(--hd);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transition:left .18s,top .18s}#fab.drag{transition:none;opacity:.85}#fab i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e3342a;border:2px solid var(--hd)}#fab.on i{background:#2bd46b}#fabmenu{position:fixed;z-index:42;display:flex;flex-direction:column;gap:8px}#fabmenu button{min-height:46px;border-radius:23px;background:var(--hd);color:#fff;border:1px solid var(--hd3);box-shadow:0 4px 14px rgba(0,0,0,.35);font-weight:700;white-space:nowrap;padding:0 16px}#fabmenu button.mono{background:#4fc3ff;color:#03050a}#fabtip{position:fixed;z-index:41;background:#000c;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;max-width:70vw;pointer-events:none}</style>
 <meta name="claude:search" content="أداة لضبط السكيل تيون (ربع التون) في كيبورد رولاند JUNO-DS و XPS-10 عبر MIDI، فيها بريستات جاهزة للمقامات التركية والعربية مع نصائح العزف، وبريستات خاصة، وريبون لسحب النغمة مثل الكمنجة. شكلها لوحة تحكم بمفاتيح بيانو لأوكتاف واحد.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121417);--panel:light-dark(#ffffff,#1c2025);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5d636b,#9aa2ab);--acc:#e0242c;--acc2:light-dark(#0f6b5c,#3fc7ae);--line:light-dark(#ddd8cc,#2c3138);--soft:light-dark(#f1eee6,#15181c);--on:#fff}
@@ -21,6 +22,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 bdi.n{direction:ltr;unicode-bidi:isolate}
 [hidden]{display:none!important}
 :root{--hd:#16181b;--hd2:#24282d;--hd3:#3a4047}
+:root{--rb:#ff4d55;--rbg:#0a0b0d}
+:root[data-skin=blue]{--rb:#4fc3ff;--rbg:#03050a}:root[data-skin=gold]{--rb:#e0b84a;--rbg:#0c0a07}:root[data-skin=maqam]{--rb:#e8c25a;--rbg:#070e22}:root[data-skin=oud]{--rb:#f0a64a;--rbg:#1c0f07}:root[data-skin=jazz]{--rb:#e07bff;--rbg:#08030f}:root[data-skin=staff]{--rb:#ff8a9a;--rbg:#1a140e}:root[data-skin=emerald]{--rb:#3fd9a4;--rbg:#03140f}:root[data-skin=synth]{--rb:#00e5ff;--rbg:#10061d}
 :root[data-skin=blue]{--acc:#1f8fff;--acc2:light-dark(#0b63c4,#4fc3ff);--hd:#05070d;--hd2:#0d1626;--hd3:#1d3b66}
 :root[data-skin=maqam]{--acc:#d4a537;--acc2:light-dark(#8a6a10,#e8c25a);--hd:#0b1530;--hd2:#14224a;--hd3:#2b3f7a;--hdbg:conic-gradient(from 45deg,rgba(212,165,55,.13) 25%,transparent 0 50%,rgba(212,165,55,.13) 0 75%,transparent 0) 0 0/26px 26px,radial-gradient(circle at 50% 50%,rgba(212,165,55,.25) 1.5px,transparent 2.5px) 0 0/13px 13px,#0b1530}
 :root[data-skin=oud]{--acc:#e08a2c;--acc2:light-dark(#9a5a14,#f0a64a);--hd:#2a170c;--hd2:#3a2414;--hd3:#5a3a1e;--hdbg:repeating-linear-gradient(98deg,#2a170c 0 7px,#34200f 7px 10px,#2a170c 10px 17px,#301c0e 17px 19px)}
@@ -187,30 +190,30 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </section>
 
 <style>
-.rib{position:relative;height:110px;border-radius:14px;background:#03050a linear-gradient(90deg,rgba(15,76,158,.0),rgba(15,76,158,.55) 50%,rgba(15,76,158,0));border:1px solid #1d3b66;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;direction:ltr}
-.rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#4fc3ff66}
-.rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#4fc3ffaa}
+.rib{position:relative;height:110px;border-radius:14px;background:var(--rbg) linear-gradient(90deg,transparent,color-mix(in srgb,var(--hd3) 75%,transparent) 50%,transparent);border:1px solid var(--hd3);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;direction:ltr}
+.rib::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:color-mix(in srgb,var(--rb) 40%,transparent)}
+.rib .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--rb) 67%,transparent)}
 .rib .ticks{position:absolute;inset:0;pointer-events:none}
-.mpbtn{min-height:38px;min-width:86px;font-weight:800;letter-spacing:1px;font-family:ui-monospace,Menlo,monospace}.mpbtn.mono{background:#4fc3ff;border-color:#4fc3ff;color:#03050a}
+#rmode .mpbtn:not(.mono){background:var(--hd2);color:var(--rb);border-color:var(--rb)}.mpbtn{min-height:38px;min-width:86px;font-weight:800;letter-spacing:1px;font-family:ui-monospace,Menlo,monospace}.mpbtn.mono{background:var(--rb);border-color:var(--rb);color:var(--rbg)}
 .rpres{display:inline-flex;flex-wrap:wrap;gap:6px}.rpres button{min-height:38px;padding:0 12px;direction:ltr}.rpres button.act{background:var(--acc);border-color:var(--acc);color:#fff}
-#rpre2 button{background:#0a1a2f;border-color:#4fc3ff;color:#4fc3ff}#rpre2 button.act{background:#4fc3ff;color:#03050a}
-.rib .ticks i{position:absolute;bottom:0;width:1px;background:#4fc3ff;transform:translateX(-.5px)}
-.rib .ticks b{position:absolute;top:6px;font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px #4fc3ff;transform:translateX(-50%);font-size:12px;color:#4fc3ffaa;font-weight:600}
+#rpre2 button{background:var(--hd2);border-color:var(--rb);color:var(--rb)}#rpre2 button.act{background:var(--rb);color:var(--rbg)}
+.rib .ticks i{position:absolute;bottom:0;width:1px;background:var(--rb);transform:translateX(-.5px)}
+.rib .ticks b{position:absolute;top:6px;font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px var(--rb);transform:translateX(-50%);font-size:12px;color:color-mix(in srgb,var(--rb) 67%,transparent);font-weight:600}
 #rmode .rib .ticks b{font-size:16px}
-#rlock2.act,#rlock.act{background:#4fc3ff!important;color:#03050a!important}
-.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#4fc3ff;box-shadow:0 0 0 6px #4fc3ff44;opacity:.35;transition:opacity .15s;pointer-events:none}
+#rlock2.act,#rlock.act{background:var(--rb)!important;color:var(--rbg)!important}
+.rdot{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--rb);box-shadow:0 0 0 6px color-mix(in srgb,var(--rb) 27%,transparent);opacity:.35;transition:opacity .15s;pointer-events:none}
 .rib.on .rdot{opacity:1}
 .rib.edge .rdot{background:#39ff14;box-shadow:0 0 18px 8px #39ff14,0 0 60px 28px #39ff1499;opacity:1;transition:none}
 .rib.edge{box-shadow:inset 0 0 0 3px #39ff14,inset 0 0 40px #39ff1455}
-.rib .rdot{box-shadow:0 0 16px 4px #4fc3ffaa}
-.rib::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(79,195,255,.05) 0 1px,transparent 1px 22px)}
-#rmode{position:fixed;inset:0;z-index:50;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#03050a;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:#4fc3ff}
+.rib .rdot{box-shadow:0 0 16px 4px color-mix(in srgb,var(--rb) 67%,transparent)}
+.rib::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--rb) 5%,transparent) 0 1px,transparent 1px 22px)}
+#rmode{position:fixed;inset:0;z-index:50;background-image:var(--hdbg,none)!important;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--rbg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:10px;color:var(--rb)}
 #rmode .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #rmode .rib{flex:1;height:auto;border-radius:18px}
 #rmode .rdot{width:90px;height:90px;margin:-45px 0 0 -45px}
 #rmode .mid{width:3px}
-#rmodeOff{background:#4fc3ff;color:#03050a;border:0;font-weight:700}
-#rval2{font-size:34px;font-weight:700;font-family:ui-monospace,Menlo,monospace;color:#4fc3ff;text-shadow:0 0 10px #4fc3ffaa;direction:ltr;display:inline-block;min-width:4ch}
+#rmodeOff{background:var(--rb);color:var(--rbg);border:0;font-weight:700}
+#rval2{font-size:34px;font-weight:700;font-family:ui-monospace,Menlo,monospace;color:var(--rb);text-shadow:0 0 10px color-mix(in srgb,var(--rb) 67%,transparent);direction:ltr;display:inline-block;min-width:4ch}
 #rmode label.tg{color:#ecedef}
 #rval{font-size:28px;font-weight:700;direction:ltr;display:inline-block;color:var(--acc)}
 </style>
@@ -220,7 +223,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <span id="rval2">0%</span>
 <span class="small" style="color:#7fa8c9">القناة <b id="rch2">1</b> · المدى <b id="rrng2"></b></span>
 <label class="tg"><input type="checkbox" id="spring2" checked> يرجع للصفر</label>
-<button id="rlock2" style="background:#0a1a2f;border-color:#4fc3ff;color:#4fc3ff;font-weight:700">🔓 تثبيت</button>
+<button id="rlock2" style="background:var(--hd2);border-color:var(--rb);color:var(--rb);font-weight:700">🔓 تثبيت</button>
 </div>
 <div class="bar" style="justify-content:flex-start;gap:8px"><b>بريستات المدى:</b><span class="rpres" id="rpre2"></span><button class="mpbtn" data-mp>POLY</button></div>
 <div id="ribbon2" class="rib" aria-label="ريبون سحب النغمة بالشاشة كلها"><div class="mid"></div><div class="rdot"></div></div>
@@ -228,7 +231,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <section class="card">
 <h2>الريبون</h2>
 <p class="small" style="margin-top:0">لما تشغّل وضع الريبون تصير الشاشة كلها ريبون. حط إصبعك واسحب يمين ويسار، وحرّكه بخفة وإنت ماسك عشان يطلع فيبراتو مثل الكمنجة. الخطوط على الريبون هي النص تونات.</p>
-<button id="rmodeOn" style="background:#0f4c9e;border-color:#0f4c9e;color:#4fc3ff;font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
+<button id="rmodeOn" style="background:var(--hd3);border-color:var(--hd3);color:var(--rb);font-weight:700;min-height:64px;width:100%;font-size:20px">⛶ شغّل وضع الريبون</button>
 <div class="infobox" style="margin-top:10px"><div class="row" style="margin:0"><b>بريستات المدى (تحت / فوق):</b><span class="rpres" id="rpre"></span></div>
 <div class="row"><b>مونو / بولي:</b><button class="mpbtn" data-mp>POLY</button><label class="tg"><input type="checkbox" id="porta"> بورتامنتو (انزلاق بين النوتات)</label><label>سرعة الانزلاق <input type="range" id="portat" min="0" max="127" value="40" style="width:110px"> <b id="portatv">40</b></label></div>
 <div class="small">مونو = نوتة وحدة بس في نفس الوقت (للسولو والصفير والسنث ليد)، بولي = عادي. يرسل على نفس قناة الريبون. الجونو DS يستقبل رسايل MONO (CC126) و POLY (CC127) والبورتامنتو (CC65 و CC5) حسب دليل الميدي حقه.</div>
@@ -279,7 +282,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <p class="small">اختار لون واحد للتطبيق كامل. يتطبّق على طول وينحفظ.</p>
 <div class="themes" id="themes">
 <button data-th="red"><i style="background:#e0242c"></i><i style="background:#16181b"></i><b>أحمر رولاند</b><span class="small">نفس ألوان الجونو</span></button>
-<button data-th="blue"><i style="background:#1f8fff"></i><i style="background:#05070d"></i><b>أزرق ديجيتال</b><span class="small">نفس ألوان الريبون ⭐ مقترح</span></button>
+<button data-th="blue"><i style="background:#1f8fff"></i><i style="background:#05070d"></i><b>أزرق ديجيتال</b><span class="small">ديجيتال أزرق وأسود ⭐ مقترح</span></button>
 <button data-th="gold"><i style="background:#c9a227"></i><i style="background:#14120e"></i><b>ذهبي فاخر</b><span class="small">أسود وذهبي للحفلات</span></button>
 <button data-th="maqam"><i style="background:#d4a537"></i><i style="background:#0b1530"></i><b>ليالي المقام</b><em style="background:conic-gradient(from 45deg,rgba(212,165,55,.3) 25%,transparent 0 50%,rgba(212,165,55,.3) 0 75%,transparent 0) 0 0/14px 14px,#0b1530"></em><span class="small">كحلي وذهبي بنقشة زخرفة إسلامية</span></button>
 <button data-th="oud"><i style="background:#e08a2c"></i><i style="background:#2a170c"></i><b>خشب العود</b><em style="background:repeating-linear-gradient(98deg,#2a170c 0 7px,#3a2414 7px 10px)"></em><span class="small">عروق خشب دافية مثل ظهر العود</span></button>
@@ -597,9 +600,10 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 
 <script>
 // ===== unified audio engine + classical piano =====
-window.AUD=(()=>{let ctx=null,bus=null,comp=null,unl=false;const SIL='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+window.AUD=(()=>{let ctx=null,bus=null,comp=null,mv=null,unl=false,VOL=.9;try{const x=parseFloat(localStorage.getItem('appvol'));if(x>=0&&x<=1)VOL=x}catch(e){};const SIL='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
  const get=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){}return ctx};
- const out=()=>{const c=get();if(!c)return null;if(!comp){comp=c.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;comp.connect(c.destination)}if(!bus){bus=c.createGain();bus.gain.value=1;bus.connect(comp)}return bus};
+ const out=()=>{const c=get();if(!c)return null;if(!comp){comp=c.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;comp.connect(c.destination)}if(!mv){mv=c.createGain();mv.gain.value=VOL*VOL;mv.connect(comp)}if(!bus){bus=c.createGain();bus.gain.value=1;bus.connect(mv)}return bus};
+ const setVol=v=>{VOL=Math.max(0,Math.min(1,v));try{localStorage.setItem('appvol',VOL)}catch(e){}if(mv&&ctx)mv.gain.setTargetAtTime(VOL*VOL,ctx.currentTime,.03)};
  const cut=()=>{if(bus&&ctx){const b=bus;bus=null;try{b.gain.setTargetAtTime(0,ctx.currentTime,.008);setTimeout(()=>{try{b.disconnect()}catch(e){}},120)}catch(e){}}};
  const unlock=()=>{const c=get();if(!c)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
@@ -607,7 +611,7 @@ window.AUD=(()=>{let ctx=null,bus=null,comp=null,unl=false;const SIL='data:audio
   if(window.PIANO)PIANO.load()};
  ['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx)ctx.resume().catch(()=>{})});
- return{ctx:get,out,cut,unlock,get state(){return ctx?ctx.state:'none'}}})();
+ return{ctx:get,out,cut,unlock,setVol,get vol(){return VOL},get state(){return ctx?ctx.state:'none'}}})();
 // ===== real instrument samples (MusyngKite soundfont, CC BY-SA 3.0) =====
 window.SAMP=(()=>{const D={},buf={},pend={},load={};const NM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],nm=m=>NM[m%12]+(Math.floor(m/12)-1);
  const get=k=>{if(load[k])return load[k];load[k]=new Promise((res,rej)=>{if(window.SF_DATA&&SF_DATA[k])return res();const sc=document.createElement('script');sc.src='sf-'+k+'.js';sc.onload=()=>window.SF_DATA&&SF_DATA[k]?res():rej();sc.onerror=rej;document.head.append(sc)}).then(()=>{D[k]=SF_DATA[k];buf[k]=buf[k]||{};pend[k]=pend[k]||{}}).catch(()=>{delete load[k];throw 0});return load[k]};
@@ -633,13 +637,18 @@ window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let
   const pk=.22*v,now=a.currentTime+t0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.012);g.gain.exponentialRampToValueAtTime(pk*.35,now+Math.min(1.2,dur*.8)+.02);g.gain.setTargetAtTime(0,now+dur,.09);
   x.connect(lp);x2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(o);[x,x2].forEach(y=>{y.start(now);y.stop(now+dur+.6)})}
  function note(m,t0=0,dur=1,v=.7,cents=0){m=Math.round(m);if(!Number.isFinite(m))return;while(m<21)m+=12;while(m>108)m-=12;const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;
+  if(mode!=='piano'&&window.SAMP&&ALT[mode]){const cf=ALT[mode];if(SAMP.ready(mode,m)!=null){SAMP.note(mode,m,t0,dur+cf.lg,v*cf.v,cents||0,{att:cf.att,rel:cf.rel});return}SAMP.prep(mode,[m]).catch(()=>{})}
   if(!raw){load();if(fail)synth(m,t0,dur,v,cents||0);return}
   const b=buf[m];if(!b){dec(m);return}
   const s=a.createBufferSource(),g=a.createGain(),now=a.currentTime+Math.max(0,t0);s.buffer=b;s.playbackRate.value=Math.pow(2,(cents||0)/1200);
   const pk=Math.max(.05,Math.min(1,v))*(b._g||10);g.gain.setValueAtTime(pk,now);g.gain.setValueAtTime(pk,now+Math.max(.05,dur));g.gain.setTargetAtTime(0,now+Math.max(.05,dur),.12);
   s.connect(g);g.connect(o);s.start(now);s.stop(now+Math.max(.05,dur)+.8)}
- const setMode=x=>{mode=x;try{localStorage.setItem('snd',x)}catch(e){}};
- return{note,load,setMode,get mode(){return mode},get ready(){return !!raw},get failed(){return fail}}})();
+ const ALT={violin:{att:.04,rel:.25,lg:.06,v:.85},strings:{att:.12,rel:.45,lg:.12,v:.8}};
+ const warm=k=>{if(ALT[k]&&window.SAMP){const ns=[];for(let i=48;i<=84;i++)ns.push(i);return SAMP.prep(k,ns).catch(()=>{})}return Promise.resolve()};
+ try{const sv=localStorage.getItem('snd');if(sv&&(sv==='piano'||ALT[sv]))mode=sv}catch(e){}
+ if(mode!=='piano')setTimeout(()=>warm(mode),2000);
+ const setMode=x=>{if(x!=='piano'&&!ALT[x])x='piano';mode=x;try{localStorage.setItem('snd',x)}catch(e){};return warm(x)};
+ return{note,load,setMode,warm,LIST:[['piano','بيانو جراند'],['strings','وتريات (أوركسترا)'],['violin','كمان']],get mode(){return mode},get ready(){return !!raw},get failed(){return fail}}})();
 setTimeout(()=>PIANO.load(),1500);
 </script>
 <script>
@@ -1631,9 +1640,9 @@ function trans(c,d,fl){if(!c||c.sim)return c;c=clone(c);const f=fl??(/♭/.test(
 const ac=()=>AUD.ctx();
 function tone(m,t0,dur,v=0.7,cents=0){PIANO.note(m,t0,dur,v,cents)}
 let kbTimers=[];
-function play(notes,t0,dur,src,cents){ // notes midi array; src 'web'|'kb'
- if(src==='kb'&&window.ST&&ST.out){const ch=ST.ch();kbTimers.push(setTimeout(()=>{notes.forEach(n=>ST.raw([0x90|ch,n,78],true));kbTimers.push(setTimeout(()=>notes.forEach(n=>ST.raw([0x80|ch,n,0],true)),dur*1000*.95))},t0*1000));return}
- notes.forEach((n,i)=>tone(n,t0,dur,i===0&&notes.length>2?.8:.6,cents?cents[i]||0:0))}
+function play(notes,t0,dur,src,cents,vel){ // notes midi array; src 'web'|'kb'; vel 0..1 اختياري
+ if(src==='kb'&&window.ST&&ST.out){const ch=ST.ch(),vv=vel?Math.max(20,Math.min(127,Math.round(vel*127))):78;kbTimers.push(setTimeout(()=>{notes.forEach(n=>ST.raw([0x90|ch,n,vv],true));kbTimers.push(setTimeout(()=>notes.forEach(n=>ST.raw([0x80|ch,n,0],true)),dur*1000*.95))},t0*1000));return}
+ notes.forEach((n,i)=>tone(n,t0,dur,vel!=null?vel:i===0&&notes.length>2?.8:.6,cents?cents[i]||0:0))}
 function stopAll(){kbTimers.forEach(clearTimeout);kbTimers=[];if(window.ST&&ST.out){const ch=ST.ch();ST.raw([0xB0|ch,123,0],true)}AUD.cut()}
 // ===== songs (staff paper) =====
 let songs=[],si=0,selB=[],clip=null,tgt=null,undoS=[];
@@ -2071,9 +2080,9 @@ function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.clas
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
- p=document.createElement('div');p.id='sndpop';p.innerHTML=`<div class="small">نسخة التطبيق: <b>${window.APPV||''}</b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث</button></div><b>الصوت من الجهاز</b><label class="tg"><input type="radio" name="snd" value="piano" ${PIANO.mode==='piano'?'checked':''}> بيانو كلاسيكي (جراند)</label><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
- p.addEventListener('change',x=>{if(x.target.name==='snd')PIANO.setMode(x.target.value)});
- p.querySelector('#sndtest').addEventListener('click',()=>{AUD.unlock();const st=p.querySelector('#sndst');PIANO.load().then(()=>{[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.12,1.6,.7));setTimeout(()=>{st.textContent=`حالة الصوت: ${AUD.state==='running'?'شغّال ✓':AUD.state} · البيانو: ${PIANO.ready?'جاهز ✓':PIANO.failed?'ما نزل، سوي تحديث':'ينزل…'}`},300)})})});
+ p=document.createElement('div');p.id='sndpop';p.innerHTML=`<div class="small">نسخة التطبيق: <b>${window.APPV||''}</b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث</button></div><b>الصوت من الجهاز</b>${PIANO.LIST.map(([k,n])=>`<label class="tg"><input type="radio" name="snd" value="${k}" ${PIANO.mode===k?'checked':''}> ${n}</label>`).join('')}<p class="small">هذا الصوت يشتغل في كل التطبيق: عزف السلّم، التدريب، الكوردات، والكيبورد اللي على الشاشة. التقاسيم لها اختيار آلة خاص فيها.</p><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
+ p.addEventListener('change',x=>{if(x.target.name==='snd'){const st=p.querySelector('#sndst');st.textContent='ينزل الصوت…';PIANO.setMode(x.target.value).then(()=>{st.textContent='جاهز ✓';[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.3,.6,.7))})}});
+ p.querySelector('#sndtest').addEventListener('click',()=>{AUD.unlock();const st=p.querySelector('#sndst');Promise.all([PIANO.load(),PIANO.warm(PIANO.mode)]).then(()=>{[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.12,1.6,.7));setTimeout(()=>{st.textContent=`حالة الصوت: ${AUD.state==='running'?'شغّال ✓':AUD.state} · البيانو: ${PIANO.ready?'جاهز ✓':PIANO.failed?'ما نزل، سوي تحديث':'ينزل…'}`},300)})})});
 document.addEventListener('click',e=>{const p=document.getElementById('sndpop');if(p&&!p.contains(e.target)&&e.target.id!=='sndbtn')p.remove()});
 window.CH={keySig,KEYS,Q,blank,tones,notesOf,symHtml,symTxt,why,parse,play,tone,stopAll,nm,pc,clone,formula};
 drawPage();
@@ -3059,15 +3068,39 @@ const nm=e=>{if(e.r)return '…';if(e.tr)return '~'+RFL[pc(e.tr[0])]+(e.c?'𝄳'
 function path(it,g){return g.stages.map(s=>`${(it.w?WSN:SN)[s.s]}${s.s==='a'&&it.m.alt?' ('+it.m.alt.n+')':''}`).join(' ← ')}
 // ---------- player settings ----------
 const S={sp:1,vol:.8,inst:'auto',src:'web',only:false};try{Object.assign(S,JSON.parse(localStorage.getItem('tqset')||'{}'))}catch(e){}
+if(!['auto','piano','strings','violin'].includes(S.inst))S.inst='auto';
 const saveS=()=>{try{localStorage.setItem('tqset',JSON.stringify(S))}catch(e){}};
-const INST=[['auto','تلقائي حسب جو المقام'],['violin','كمان (عينات حقيقية)'],['ney','ناي/قصب (عينات شاكوهاتشي)'],['flute','فلوت (عينات حقيقية)'],['strings','وتريات فرقة (عينات حقيقية)'],['piano','بيانو جراند']];
+const INST=[['auto','تلقائي حسب جو المقام'],['piano','بيانو جراند'],['strings','وتريات فرقة (عينات حقيقية)'],['violin','كمان (عينات حقيقية)']];
 // تلقائي: الحزين والصوفي ناي، الطربي كمان، الهادي الغربي بيانو، الفلامنكو والبلوز فلوت/كمان
-function autoInst(it){const n=it.m.n||'';if(it.w)return /بلوز|دوريان|ميكسو|بنتاتونيك|ليديان|ماجور/.test(n)?'piano':'violin';return /صبا|حجاز|كرد|بياتي|حسيني|عشاق|شد عربان|سوزدل|نكريز|نوأثر/.test(n)?'ney':/نهاوند|راحة/.test(n)?'strings':'violin'}
-const SCFG={violin:{att:.035,rel:.22,lg:.07,v:.8},ney:{att:.05,rel:.25,lg:.08,v:.85},flute:{att:.04,rel:.2,lg:.06,v:.8},strings:{att:.14,rel:.45,lg:.16,v:.75}};
-function sampVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const cf=SCFG[kind],g=a.createGain();g.gain.value=S.vol;g.connect(out);let dead=false;
- return{note(t,n,c,d){if(dead)return;SAMP.note(kind,n,t-a.currentTime,d+cf.lg,cf.v,c||0,{att:cf.att,rel:cf.rel,dest:g})},
-  trill(t,ns,cs,d){if(dead)return;const st=Math.max(.06,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){SAMP.note(kind,ns[q%2],t+x-a.currentTime,st+.03,cf.v*.9,(cs||[])[q%2]||0,{att:.008,rel:.06,dest:g});x+=st;q++}},
-  rest(){},vol(v){g.gain.setTargetAtTime(v,a.currentTime,.03)},kill(){if(dead)return;dead=true;g.gain.setTargetAtTime(0,a.currentTime,.03);setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}}}
+function autoInst(it){const n=it.m.n||'';if(it.w)return /بلوز|دوريان|ميكسو|بنتاتونيك|ليديان|ماجور/.test(n)?'piano':'strings';return /نهاوند|راحة|صبا|كرد|حجاز|عشاق|سوزدل|شد عربان|نكريز|نوأثر/.test(n)?'strings':'violin'}
+const SCFG={violin:{att:.035,rel:.22,lg:.07,v:.8,vib:14,sc:55},ney:{att:.06,rel:.28,lg:.09,v:.85,vib:10,sc:70},flute:{att:.045,rel:.22,lg:.06,v:.8,vib:9,sc:35},strings:{att:.14,rel:.45,lg:.16,v:.75,vib:6,sc:20}};
+// صوت بعينات حقيقية + تعبير بشري: قوة (velocity)، انتفاخ للنوتات الطويلة، زحلقة لداخل النوتة، وفيبراتو متأخر
+function sampVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const cf=SCFG[kind],g=a.createGain();g.gain.value=S.vol;g.connect(out);let dead=false,prev=null;
+ const one=(t,n,c,d,h,short)=>{const ng=a.createGain(),now=Math.max(a.currentTime,t),v=h?h.v:.7,L=d+(short?0:cf.lg);ng.connect(g);
+  if(!short&&d>.6){ng.gain.setValueAtTime(.78,now);ng.gain.linearRampToValueAtTime(1.05,now+d*.55);ng.gain.linearRampToValueAtTime(.86,now+d)}else ng.gain.value=1;
+  const r=SAMP.note(kind,n,now-a.currentTime,L,cf.v*v*1.15,c||0,{att:short?.008:cf.att*(h&&h.soft?1.8:1),rel:short?.06:cf.rel,dest:ng});
+  if(r&&r.src){const pr=r.src.playbackRate,base=pr.value;
+   if(!short&&h&&h.sc){const s=h.sc;pr.setValueAtTime(base*Math.pow(2,-s/1200),now);pr.linearRampToValueAtTime(base,now+.05+Math.min(.07,Math.abs(s)/900))}
+   if(!short&&d>.55&&cf.vib){const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=4.8+Math.random()*1.2;lg.gain.setValueAtTime(0,now);lg.gain.setTargetAtTime(cf.vib*(.7+Math.random()*.5),now+Math.min(.4,d*.35),.18);lfo.connect(lg);lg.connect(r.src.detune);lfo.start(now);lfo.stop(now+L+cf.rel*2+.2)}}
+  setTimeout(()=>{try{ng.disconnect()}catch(e){}},(now-a.currentTime+L+cf.rel*3+1)*1000)};
+ return{note(t,n,c,d,h){if(dead)return;let hh=h;if(h&&prev!=null){const df=(n*100+(c||0))-prev;// زحلقة من جهة النوتة اللي قبلها
+   hh={...h,sc:Math.abs(df)>0&&h.slide?Math.sign(df)*Math.min(cf.sc,Math.abs(df)*.5):0}}one(t,n,c,d,hh);prev=n*100+(c||0)},
+  trill(t,ns,cs,d,h){if(dead)return;const st=Math.max(.06,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){const sw=1-.25*(x/d);one(t+x+(Math.random()-.5)*.008,ns[q%2],(cs||[])[q%2]||0,st+.03,{v:(h?h.v:.7)*(q%2?.82:.95)*sw},true);x+=st*(.94+Math.random()*.12);q++}prev=ns[0]*100+((cs||[])[0]||0)},
+  rest(){prev=null},vol(v){g.gain.setTargetAtTime(v,a.currentTime,.03)},kill(){if(dead)return;dead=true;g.gain.setTargetAtTime(0,a.currentTime,.03);setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}}}
+// ---------- الإحساس البشري: قوة وديناميك وروباتو لكل نوتة ----------
+// كل جملة (بين سكتتين) تطلع مثل قوس: تبدأ هادية، تكبر لين ثلثينها، وتهدى في القفلة.
+// النوتات العالية أقوى شوي، الطويلة تاخذ وقتها، آخر الجملة تبطّى (ريتاردando)، وفيه اختلاف بسيط عشوائي في التوقيت والقوة.
+function human(g){const ev=g.ev,hx=new Array(ev.length),stAt=g.stages.map(s=>s.at),SM={o:.8,g:.92,j:1.12,a:1,d:.98,q:.78};
+ const stOf=k=>{let i=0;for(let j=0;j<stAt.length;j++)if(stAt[j]<=k)i=j;return g.stages[i].s};
+ let k=0;while(k<ev.length){if(ev[k].r){hx[k]={tf:1+Math.random()*.35};k++;continue}
+  let e2=k;while(e2<ev.length&&!ev[e2].r)e2++;const N=e2-k,ps=[];for(let j=k;j<e2;j++)ps.push(ev[j].n!=null?ev[j].n:ev[j].tr[0]);const mean=ps.reduce((a,b)=>a+b,0)/N;
+  for(let j=k;j<e2;j++){const p=N>1?(j-k)/(N-1):1,e=ev[j],pitch=ps[j-k],last=j===e2-1;
+   let v=.5+.38*Math.sin(Math.PI*Math.pow(p,.75))+(pitch-mean)*.018;v*=SM[stOf(j)]||1;
+   if((e.d||.5)<.2)v*=.86;if(last)v*=.82;if(j===k)v*=.9;v*=.93+Math.random()*.14;v=Math.max(.22,Math.min(1,v));
+   let tf=1;if(j===k)tf=1.1;else if(p<.5)tf=.97+Math.random()*.04;else tf=.98+Math.random()*.05;if(j>=e2-3)tf*=1+.08*(3-(e2-1-j));if(last)tf*=1.12;
+   hx[j]={v,tf,j:(Math.random()-.5)*.022,slide:Math.random()<(e.d>.25?.55:.2),soft:j===k}}
+  k=e2}
+ return hx}
 const hz=(n,c)=>440*Math.pow(2,(n-69+(c||0)/100)/12);
 let NOISE=null;
 function makeVoice(kind){const a=AUD.ctx(),out=AUD.out();if(!a||!out)return null;const t0=a.currentTime;
@@ -3099,17 +3132,17 @@ const stRange=(g,si)=>[g.stages[si].at,g.stages[si+1]?g.stages[si+1].at:g.ev.len
 function startAt(i,from,to,si){stopPlayer(true);const it=LIST[i],g=gen(it.m,it.k,it.w),src=S.src,a=AUD.ctx();if(!a)return;const INS=S.inst==='auto'?autoInst(it):S.inst;
  const el=$('tq'+i);if(src==='kb'&&window.ST&&!ST.out){if(el)el.querySelector('.tqst').textContent='الكيبورد مو متصل: اتصل من صفحة السكيل تيون، أو اختار الصوت من الجهاز.';return}
  const lo=Math.min(...g.ev.filter(e=>e.n!=null).map(e=>e.n)),hi=Math.max(...g.ev.filter(e=>e.n!=null).map(e=>e.n));
- P={i,it,g,el,idx:from,from,to,si,next:a.currentTime+.1,starts:{},src,inst:INS,uiT:[],stg:-1,L0:lo-pc(lo),H0:hi+(11-pc(hi)),paused:false,done:false};
- P.voice=null;const go=()=>{if(!P||P.i!==i)return;P.next=AUD.ctx().currentTime+.1;P.voice=src==='web'&&INS!=='piano'?(SAMP.has(INS)?sampVoice(INS):makeVoice(INS==='flute'?'ney':INS)):null;P.timer=setInterval(tick,25);tick();ui()};
+ P={i,it,g,hx:human(g),el,idx:from,from,to,si,next:a.currentTime+.1,starts:{},src,inst:INS,uiT:[],stg:-1,L0:lo-pc(lo),H0:hi+(11-pc(hi)),paused:false,done:false};
+ P.voice=null;const go=()=>{if(!P||P.i!==i)return;P.next=AUD.ctx().currentTime+.1;P.voice=src==='web'&&INS!=='piano'&&SAMP.has(INS)?sampVoice(INS):null;/* لو العينات ما نزلت يعزف بالبيانو */P.timer=setInterval(tick,25);tick();ui()};
  if(src==='web'&&INS!=='piano'){const ns=[];g.ev.slice(from,to).forEach(e=>{if(e.n!=null)ns.push(e.n);if(e.tr)ns.push(...e.tr)});if(el)el.querySelector('.tqst').textContent='جاري تحميل صوت '+((INST.find(x=>x[0]===INS)||[,''])[1])+'…';P.timer=0;
   SAMP.prep(INS,ns).then(go).catch(go)}else go()}
-function sched(e,t,beat){const d=(e.d||.5)*beat,a=AUD.ctx(),rel=Math.max(0,t-a.currentTime);
- if(P.src==='kb'&&window.ST&&ST.out){if(e.r)return d;if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){CH.play([e.tr[q%2]],rel+x,st*1.05,'kb');x+=st;q++}}else CH.play([e.n],rel,d*1.02,'kb');return d}
- if(P.voice){if(e.r)P.voice.rest(t);else if(e.tr)P.voice.trill(t,e.tr,e.cc||[e.c||0,e.c||0],d);else P.voice.note(t,e.n,e.c,d);return d}
- if(e.r)return d;const v=.7*S.vol/.8;
- if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){PIANO.note(e.tr[q%2],rel+x,st*1.1,v,(e.cc||[])[q%2]||0);x+=st;q++}}else PIANO.note(e.n,rel,d*1.02,v,e.c||0);return d}
+function sched(e,t,beat,h){h=h||{v:.7,tf:1,j:0};const d=(e.d||.5)*beat*h.tf,a=AUD.ctx(),tt=Math.max(a.currentTime,t+(e.r?0:h.j)),rel=Math.max(0,tt-a.currentTime);
+ if(P.src==='kb'&&window.ST&&ST.out){if(e.r)return d;if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){CH.play([e.tr[q%2]],rel+x,st*1.05,'kb',null,h.v*(q%2?.8:.95));x+=st;q++}}else CH.play([e.n],rel,d*1.02,'kb',null,h.v);return d}
+ if(P.voice){if(e.r)P.voice.rest(t);else if(e.tr)P.voice.trill(tt,e.tr,e.cc||[e.c||0,e.c||0],d,h);else P.voice.note(tt,e.n,e.c,d,h);return d}
+ if(e.r)return d;const v=h.v*S.vol/.8;
+ if(e.tr){const st=Math.max(.05,Math.min(.11,d/8));let x=0,q=0;while(x<d-.01){PIANO.note(e.tr[q%2],rel+x,st*1.1,v*(q%2?.78:.92),(e.cc||[])[q%2]||0);x+=st;q++}}else PIANO.note(e.n,rel,d*1.04,v,e.c||0);return d}
 function tick(){if(!P||P.paused)return;const a=AUD.ctx();if(!a)return;const beat=60/(84*S.sp);
- while(P.idx<P.to&&P.next<a.currentTime+.18){const k=P.idx,t=P.next;P.starts[k]=t;const d=sched(P.g.ev[k],t,beat);P.uiT.push(setTimeout(()=>step(k),Math.max(0,(t-a.currentTime)*1000)));P.next+=d;P.idx++}
+ while(P.idx<P.to&&P.next<a.currentTime+.18){const k=P.idx,t=P.next;P.starts[k]=t;const d=sched(P.g.ev[k],t,beat,P.hx&&P.hx[k]);P.uiT.push(setTimeout(()=>step(k),Math.max(0,(t-a.currentTime)*1000)));P.next+=d;P.idx++}
  if(P.idx>=P.to&&a.currentTime>P.next+.05){if(S.only&&P.si!=null){const[f,t]=stRange(P.g,P.si);const keep=P.si;startAt(P.i,f,t,keep);return}
   if(P.voice)P.voice.rest(a.currentTime);finish('انتهى ✓')}}
 function step(k){if(!P)return;const{g,it,el}=P;if(!el)return;const si=g.stages.filter(s=>s.at<=k).length-1;
@@ -3165,6 +3198,14 @@ window.TQ_draw=draw;window.TQ_test={LIST,gen,MQ,WQ,get P(){return P},S,pause,res
 // ===== معلومات موسيقية: 10 أقسام عالمية، كل قسم فيه بلدان، وكل معلومة لها مصدر =====
 (()=>{
 const SC={ // رسومات تمثيلية (مو صور حقيقية)
+dhow:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9d29d"/><stop offset=".6" stop-color="#f5a35c"/><stop offset="1" stop-color="#1e6f8a"/></linearGradient></defs><rect width="320" height="180" fill="url(#g6)"/><rect y="118" width="320" height="62" fill="#1e6f8a"/>${[0,1,2,3].map(i=>`<path d="M0 ${128+i*12} Q40 ${124+i*12} 80 ${128+i*12} T160 ${128+i*12} T240 ${128+i*12} T320 ${128+i*12}" stroke="#7fc6d8" fill="none" opacity=".6"/>`).join('')}<path d="M70 118 L250 118 L230 140 L95 140 Z" fill="#7a4520"/><path d="M160 118 V30" stroke="#3b2414" stroke-width="4"/><path d="M160 34 L100 110 L160 108 Z" fill="#fff8ec"/><path d="M164 40 L220 106 L164 104 Z" fill="#efe2c8"/>${[110,135,190,215].map(x=>`<g transform="translate(${x} 104)"><circle r="5" fill="#3b2414"/><path d="M-5 6 h10 v8 h-10z" fill="#fff"/></g>`).join('')}</svg>`,
+radio:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#2b1a10"/><circle cx="260" cy="36" r="16" fill="#f4e6b0"/><rect x="80" y="40" width="160" height="110" rx="14" fill="#a8672f" stroke="#3b2414" stroke-width="4"/><circle cx="125" cy="95" r="34" fill="#3b2414"/>${[0,1,2,3,4].map(i=>`<circle cx="125" cy="95" r="${6+i*6}" fill="none" stroke="#7a4520"/>`).join('')}<rect x="172" y="62" width="52" height="26" rx="4" fill="#f4e6b0"/><path d="M178 75 H218" stroke="#c0262d" stroke-width="2"/><circle cx="185" cy="115" r="9" fill="#e8d8b8"/><circle cx="212" cy="115" r="9" fill="#e8d8b8"/>${[0,1,2].map(i=>`<path d="M${250+i*10} ${70+i*6} q10 20 0 40" stroke="#f4e6b0" fill="none" stroke-width="2" opacity="${.9-i*.25}"/>`).join('')}</svg>`,
+camels:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset="1" stop-color="#f28c3a"/></linearGradient></defs><rect width="320" height="180" fill="url(#g7)"/><circle cx="250" cy="60" r="28" fill="#fff1c9"/><path d="M0 130 Q80 100 160 125 T320 115 V180 H0 Z" fill="#d98a3a"/>${[[70,112],[190,108]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#5a3216"><path d="M0 0 Q10 -24 26 -14 Q38 -30 52 -10 L58 -22 Q66 -30 70 -20 L64 -6 Q60 4 52 4 L50 30 h-5 l-2 -24 h-26 l-2 24 h-5 l-2 -26 Q0 6 0 0 Z"/><path d="M24 -26 l4 -14 h8 l2 14" fill="#fff8ec"/><circle cx="32" cy="-44" r="5" fill="#3b2414"/></g>`).join('')}</svg>`,
+wayang:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#120a06"/><rect x="30" y="20" width="260" height="120" fill="#f3e2b0"/><radialGradient id="g8" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#e8c77a"/></radialGradient><rect x="30" y="20" width="260" height="120" fill="url(#g8)"/><g fill="#1a0f08"><path d="M110 130 L112 70 Q100 60 104 48 Q112 40 118 46 L126 40 Q134 52 124 62 L126 130 Z"/><path d="M118 70 L80 96 M120 80 L150 100" stroke="#1a0f08" stroke-width="4"/><path d="M210 130 L208 72 Q220 62 214 50 Q206 42 200 48 L192 42 Q186 54 196 64 L194 130 Z"/><path d="M200 74 L240 98 M198 84 L170 104" stroke="#1a0f08" stroke-width="4"/><path d="M160 20 L150 40 Q160 60 170 40 Z"/></g><path d="M30 140 H290 V160 H30Z" fill="#5a2f18"/><path d="M160 4 L156 18 h8 Z" fill="#ffb238"/></svg>`,
+flamenco:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#1a0b0d"/><circle cx="160" cy="70" r="80" fill="#8a1424" opacity=".5"/><g transform="translate(160 30)"><circle r="10" fill="#f0d9c0"/><path d="M-6 -8 q6 -10 12 0" fill="#1a0b0d"/><path d="M-8 12 L8 12 L10 50 L-10 50 Z" fill="#c0262d"/><path d="M-6 16 L-34 -4 M6 16 L30 4 L40 -10" stroke="#f0d9c0" stroke-width="4" stroke-linecap="round"/><path d="M-10 50 Q-60 90 -40 130 Q0 112 40 130 Q60 90 10 50 Z" fill="#c0262d"/>${[0,1,2,3].map(i=>`<path d="M${-42+i*4} ${120-i*12} Q0 ${102-i*12} ${42-i*4} ${120-i*12}" stroke="#fff" fill="none" opacity=".7"/>`).join('')}</g><path d="M0 165 H320" stroke="#5a2a2a"/></svg>`,
+didge:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2f"/><stop offset="1" stop-color="#7a1f0f"/></linearGradient></defs><rect width="320" height="180" fill="url(#g9)"/><circle cx="70" cy="50" r="22" fill="#ffd27a"/><path d="M0 140 H320 V180 H0Z" fill="#3b1a0c"/>${[[40,150],[90,160],[250,150],[290,162]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#f3e2b0"/>`).join('')}<g transform="translate(120 70)"><circle r="12" fill="#3b2414"/><path d="M-14 14 H14 L16 70 H-16 Z" fill="#3b2414"/><path d="M8 4 L150 64" stroke="#b5562a" stroke-width="12" stroke-linecap="round"/>${[30,60,90,120].map(x=>`<path d="M${x} ${8+x*.4} l4 -8" stroke="#f3e2b0" stroke-width="3"/>`).join('')}</g></svg>`,
+yurt:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ec9ec"/><stop offset="1" stop-color="#e8f3fb"/></linearGradient></defs><rect width="320" height="180" fill="url(#g10)"/><path d="M0 120 L60 70 L110 110 L170 60 L240 115 L320 80 V180 H0Z" fill="#7c8fa6"/><path d="M0 140 H320 V180 H0Z" fill="#8bb26a"/><g transform="translate(160 100)"><path d="M-50 40 V10 Q0 -30 50 10 V40 Z" fill="#fff"/><path d="M-50 10 Q0 -30 50 10" stroke="#c0262d" stroke-width="4" fill="none"/><rect x="-10" y="16" width="20" height="24" fill="#c0262d"/></g>${[0,1,2,3].map(i=>`<path d="M${70+i*8} 60 q8 -10 16 0 t16 0" stroke="#fff" fill="none" stroke-width="2" opacity="${.9-i*.2}"/>`).join('')}</svg>`,
+
 ardah:`<svg viewBox="0 0 320 180"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c76b"/><stop offset="1" stop-color="#e07b39"/></linearGradient></defs><rect width="320" height="180" fill="url(#g1)"/><rect y="138" width="320" height="42" fill="#c8823e"/>${[40,90,140,190,240,290].map((x,i)=>`<g transform="translate(${x} 70)"><circle cx="0" cy="0" r="9" fill="#3b2414"/><path d="M-12 12 L12 12 L16 70 L-16 70 Z" fill="#fff8ec"/><path d="M-10 6 Q0 -6 10 6" fill="#e8e1d2"/><path d="M8 18 L${i%2?28:-28} -14" stroke="#cfd4da" stroke-width="3"/></g>`).join('')}<g transform="translate(160 22)"><path d="M0 0 V60" stroke="#3b2414" stroke-width="3"/><path d="M0 2 H40 V26 H0 Z" fill="#1f7a3a"/></g><ellipse cx="110" cy="150" rx="18" ry="7" fill="#7a4520"/><ellipse cx="210" cy="150" rx="18" ry="7" fill="#7a4520"/></svg>`,
 sema:`<svg viewBox="0 0 320 180"><defs><radialGradient id="g2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#3a2a5e"/><stop offset="1" stop-color="#120c22"/></radialGradient></defs><rect width="320" height="180" fill="url(#g2)"/>${[80,160,240].map((x,i)=>`<g transform="translate(${x} 40)"><rect x="-7" y="-26" width="14" height="22" rx="3" fill="#a5714a"/><circle cx="0" cy="0" r="8" fill="#f0d9c0"/><path d="M-4 8 L-40 40 M4 8 L38 ${i===1?-2:0}" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M0 8 L-${46+i*4} 120 Q0 ${108+i*4} ${46+i*4} 120 Z" fill="#fff" opacity=".95"/><path d="M-30 100 Q0 92 30 100" stroke="#ddd" fill="none"/></g>`).join('')}<path d="M10 160 L310 160" stroke="#6b5a9a" stroke-dasharray="2 6"/></svg>`,
 gnawa:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#1b0f2e"/>${[30,290].map(x=>`<g transform="translate(${x} 40)"><rect x="-4" y="0" width="8" height="40" fill="#f3e2b0"/><path d="M0 -14 Q8 -4 0 0 Q-8 -4 0 -14" fill="#ffb238"/></g>`).join('')}<g transform="translate(120 70)"><circle r="10" fill="#6b3b1d"/><path d="M-14 12 H14 L18 80 H-18 Z" fill="#1565c0"/><path d="M-30 30 L40 20" stroke="#c9802f" stroke-width="6"/><rect x="28" y="10" width="26" height="20" rx="4" fill="#c9802f"/></g><g transform="translate(210 70)"><circle r="10" fill="#6b3b1d"/><path d="M-14 12 H14 L18 80 H-18 Z" fill="#c62828"/><path d="M-16 30 h-14 M16 30 h14" stroke="#cfd4da" stroke-width="7" stroke-linecap="round"/></g><path d="M0 160 H320" stroke="#3b2a55"/></svg>`,
@@ -3179,69 +3220,151 @@ solfa:`<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#f7f0e1"/
 const D=[
 {k:'gulf',n:'الخليج والجزيرة العربية',e:'🕌',c:[
  {n:'السعودية',f:[
-  {t:'العرضة: رقصة حرب صارت فرحة',tag:'طقس',img:'ardah',ins:['tar','marwas'],x:'العرضة النجدية تجمع الرقص والطبول والشعر. يصطف الرجال صفين متقابلين كتف بكتف وبأيديهم سيوف خفيفة، والطبّالة في النص، وواحد بلبس كامل شايل العَلَم. الشاعر يقول البيت بصوت عالي والصفوف تردّ عليه، وفي النهاية يتجمعون حول العلم.',s:'UNESCO – Alardah Alnajdiyah (2015)'},
-  {t:'الشاعر اللي ينشال على الأكتاف',tag:'غريبة',x:'في العرضة زمان كان الشاعر يرتفع على أكتاف الناس وهو يلقي. ولو ما وفّق في أبياته، ينزّلونه ويرفعون شاعر ثاني مكانه!',s:'UNESCO – قرار اللجنة 9.COM 10.38'},
-  {t:'متى تنعزف؟',tag:'متى يعزفونها',x:'العرضة تعلن بداية ونهاية المناسبات الكبيرة: الأعياد، والأعراس، والمواليد، والتخرّج، والمناسبات الوطنية. وكانت قديماً لجمع الناس للدفاع والاحتفال بالانتصار.',s:'UNESCO – Alardah Alnajdiyah'}]},
+  {t:'العرضة: رقصة حرب صارت فرحة',tag:'طقس',img:'ardah',ins:['tar','marwas'],x:'العرضة النجدية تجمع الرقص والطبول والشعر. يصطف الرجال صفين متقابلين كتف بكتف وبأيديهم سيوف خفيفة، والطبّالة في النص، وواحد بلبس كامل شايل العَلَم.',s:'UNESCO – Alardah Alnajdiyah (2015)'},
+  {t:'الشاعر اللي ينشال على الأكتاف',tag:'غريبة',x:'في العرضة كان الشاعر يرتفع على أكتاف الناس وهو يلقي. ولو ما وفّق في أبياته، ينزّلونه ويرفعون شاعر ثاني مكانه!',s:'UNESCO – قرار 9.COM 10.38'},
+  {t:'كيف تمشي العرضة خطوة خطوة',tag:'طقس',x:'الشاعر يقول البيت بصوت عالي، والصفوف تردّه عليه. بعدها الطبول الكبيرة تضرب ضربات سريعة، وتلحقها الطبول الصغيرة. وكل المؤدين يتمايلون قدام وورا ويمين ويسار ويرفعون السيوف وينزلونها مع الإيقاع، ولما تخلص القصيدة يتجمعون حول العلم.',s:'UNESCO – Alardah Alnajdiyah'},
+  {t:'متى تنعزف العرضة؟',tag:'متى يعزفونها',x:'تعلن بداية ونهاية المناسبات الكبيرة: الأعياد، والأعراس، والمواليد، والتخرّج، والمناسبات الوطنية. وكانت قديماً لجمع الناس للدفاع والاحتفال بالانتصار.',s:'UNESCO – Alardah Alnajdiyah'},
+  {t:'المزمار الحجازي: رقصة العصي',tag:'طقس',ins:['darbuka'],x:'المزمار فن جماعي يمارسه أهل الحجاز في المناسبات العائلية والوطنية والأعياد. صفّين متقابلين، وفي النص زوجين يلفّون عصي كبيرة، والطبّالة في طرف الصفين. ويشارك فيه من 15 لين 100 رجل.',s:'UNESCO – Almezmar (2016) · العربية'},
+  {t:'المزمار بدون مزمار!',tag:'غريبة',x:'الغريب إن رقصة المزمار ما فيها أي آلة نفخ، كلها طبول! وكلمة "مزمار" في الحجاز وعسير اسم عام لأي آلة نفخ تقريباً.',s:'Wikipedia – Mezmar (عن Lisa Urkevich)'},
+  {t:'المزمار بالليل وفي الشوارع',tag:'متى يعزفونها',x:'عادةً ينعزف بالليل وفي الهواء الطلق، في الشوارع والساحات، في مكة والمدينة وجدة وينبع والطائف. والنساء يشاركن في تجهيز الملابس، والحرفيين المحليين يصنعون الطبول والعصي.',s:'UNESCO – ملف الترشيح · Almezmar'}]},
+ {n:'الإمارات وعُمان',f:[
+  {t:'التغرودة: شعر على ظهر الجمل',tag:'طقس',img:'camels',x:'التغرودة شعر بدوي يرتجله الرجال وهم مسافرين على الجمال في الصحراء. قصائد قصيرة، سبعة أبيات أو أقل، يقولها قائد وترد عليه مجموعة، بيت ورا بيت.',s:'UNESCO – Al-Taghrooda (2012) · Abu Dhabi Culture'},
+  {t:'الشعر يمشّي الجمال',tag:'غريبة',x:'البدو يعتقدون إن الغناء يسلّي الراكبين ويخلّي الجمال تمشي على الإيقاع. واسم "التغرودة" معناه قريب من "التغريد".',s:'UNESCO Silk Roads · ملف الترشيح'},
+  {t:'وين تنسمع التغرودة اليوم؟',tag:'متى يعزفونها',x:'حول نار المخيّم، وفي الأعراس، وفي سباقات الهجن والمهرجانات. وبعض البدويات يألفن ويغنين وهن يشتغلن شغل جماعي.',s:'UNESCO – Al-Taghrooda'}]},
+ {n:'البحرين والكويت',f:[
+  {t:'الفجيري: أغاني الغواصين',tag:'طقس',img:'dhow',ins:['marwas'],x:'الفجيري هو غناء غواصي اللؤلؤ في البحرين والكويت. فيه مغني رئيسي اسمه "النهّام"، ومعه كورس يردّ ويصفّق ويضرب على الطبول.',s:'Smithsonian Folklife · Wikipedia – Fijiri'},
+  {t:'النهّام يدير السفينة بصوته',tag:'غريبة',x:'أغاني النهّام كانت تنظّم شغل رحلة الغوص كلها: متى يعدّلون الأشرعة، ومتى ينزلون المرساة، ومتى ينزل الغواصين البحر، والأهم متى يطلّعونهم بأمان.',s:'AramcoWorld'},
+  {t:'النهّام كان أهم واحد في السفينة',tag:'تاريخ',x:'النهّام كان مغني محترف ياخذ أجر، ويعتبرونه من أهم الناس في أي مركب. وكان النوخذة (قبطان السفينة) هو اللي يستأجره.',s:'Qatar Digital Library · easteast.world'},
+  {t:'أغاني للشغل وأغاني للراحة',tag:'متى يعزفونها',x:'فيه أغاني للشغل اسمها "بحري"، وأغاني للراحة والسمر اسمها "فجيري"، وأغاني لما يسحبون السفينة للبر. وكل حركة لها أغنيتها، مثل أغنية "الدواري" للمرساة.',s:'Artforum'},
+  {t:'"الدار" بيت الموسيقى على البحر',tag:'طقس',x:'زمان كان "الدار" (في البحرين وقطر) أو "الديوانية" (في الكويت) كوخ صغير على البحر، يجتمع فيه البحّارة يسولفون ويشربون شاي وقهوة، وأهم شي يعزفون ويغنون.',s:'Qatar Digital Library'}]},
  {n:'اليمن',f:[
-  {t:'الغناء الصنعاني: شعر من القرن الرابع عشر',tag:'تاريخ',ins:['oud'],x:'الغناء الصنعاني مجموعة أغاني من تقليد موسيقي يمني غني، وأصله الشعري يرجع للقرن الرابع عشر. ورغم اسمه، يُسمع في مدن وأرياف اليمن كلها، وشعره ياخذ من لهجات مختلفة.',s:'UNESCO – Song of Sana’a'},
+  {t:'الغناء الصنعاني: شعر من القرن الرابع عشر',tag:'تاريخ',ins:['oud'],x:'الغناء الصنعاني تقليد يمني غني، أصله الشعري يرجع للقرن الرابع عشر. ورغم اسمه يُسمع في مدن وأرياف اليمن كلها، وشعره ياخذ من لهجات مختلفة.',s:'UNESCO – Song of Sana’a'},
   {t:'السمرة والمقيل',tag:'طقس',x:'الغناء الصنعاني جزء من مناسبتين: سهرات الأعراس اللي اسمها "السمرة"، والمقيل، وهو جلسة العصر اليومية بين الأصحاب والزملاء.',s:'UNESCO – Song of Sana’a'}]}]},
+{k:'egypt',n:'مصر',e:'🎙️',c:[
+ {n:'أم كلثوم',f:[
+  {t:'أول خميس من كل شهر',tag:'طقس',img:'radio',ins:['oud','qanun','violin','ney'],x:'من سنة 1934 لما غنّت في افتتاح إذاعة القاهرة، صارت أم كلثوم تحيي حفلة في أول خميس من كل شهر، واستمر هالموعد أربعين سنة.',s:'Wikipedia – Umm Kulthum'},
+  {t:'الشوارع تفضى',tag:'غريبة',x:'لما تبدأ الحفلة كانت الحياة توقف من المدينة لمراكش، والمحلات تسكّر، والعائلات تتجمع حول الراديو أربع وخمس وحتى ست ساعات.',s:'NPR'},
+  {t:'خطب عبدالناصر بعد أم كلثوم',tag:'غريبة',x:'جمال عبدالناصر كان يرتّب خطاباته عشان ما تتعارض مع حفلاتها في الراديو، وكثير من رسائل الحكومة كانت تنذاع بعد حفلتها على طول.',s:'Wikipedia – Umm Kulthum'},
+  {t:'أغنية وحدة ساعة كاملة',tag:'متى يعزفونها',x:'الحفلة كانت أغنيتين أو ثلاث بس. كل أغنية من نص ساعة لساعة، والجمهور يطلب إعادة المقاطع، فنفس الأغنية تطلع مرة 45 دقيقة ومرة 90!',s:'Gulf News (عن Virginia Danielson)'},
+  {t:'التقليد مستمر لليوم',tag:'تاريخ',x:'تكريماً لحفلاتها، الإذاعة المصرية للحين تذيع أغانيها الساعة 10 بالليل في أول خميس من كل شهر.',s:'Texas Public Radio'}]}]},
 {k:'levant',n:'الشام والعراق',e:'🏛️',c:[
  {n:'سوريا',f:[
-  {t:'القدود الحلبية: لحن واحد وكلام يتغيّر',tag:'غريبة',ins:['oud','qanun','riq'],x:'القدود الحلبية لها لحن ثابت، والكلام هو اللي يتغيّر حسب المناسبة، دينية أو للفرح. المغنّي الشاطر يرتجل كلام على اللي يصير حوله، والحلبيون للحين يغنونها في أزقة وأسواق المدينة القديمة.',s:'UNESCO – Al-Qudoud al-Halabiya (2021)'},
-  {t:'من الأندلس لحلب',tag:'تاريخ',x:'حسب ويكيبيديا أصل القدود من الأندلس، وطوّرها موسيقيو حلب. ومن أشهر من نشرها في القرن العشرين صباح فخري.',s:'Wikipedia – Qudud Halabiya'}]},
+  {t:'القدود الحلبية: لحن واحد وكلام يتغيّر',tag:'غريبة',ins:['oud','qanun','riq'],x:'القدود لها لحن ثابت، والكلام هو اللي يتغيّر حسب المناسبة، دينية أو للفرح. والمغنّي الشاطر يرتجل كلام على اللي يصير حوله.',s:'UNESCO – Al-Qudoud al-Halabiya (2021)'},
+  {t:'يرقصون بأيديهم ممدودة',tag:'طقس',x:'اللي يسمعون القدود يرقصون عليها وأيديهم ممدودة وهم يحرّكون أعلى الجسم. والحلبيون للحين يغنّونها في أزقة وأسواق المدينة القديمة.',s:'UNESCO – Qudoud Halabiya'},
+  {t:'مصدر صمود في الحرب',tag:'تاريخ',x:'انضافت للقدود كلمات غير دينية عن الحياة والحب والشرف، والحلبيون يعتبرونها مصدر صمود، خصوصاً وقت الحرب.',s:'UNESCO – Qudoud Halabiya'},
+  {t:'من حلب لمصر سنة 1840',tag:'تاريخ',x:'حسب ملف الترشيح، سافر شاكر أفندي من حلب لمصر سنة 1840 يعلّم القدود للمطربين المصريين. ومن أشهر من نشرها في القرن العشرين صباح فخري.',s:'UNESCO – ملف الترشيح · Wikipedia'}]},
  {n:'العراق',f:[
-  {t:'المقام العراقي ما تغرّب',tag:'تاريخ',ins:['cimbalom','oud','ney'],x:'في وقت اختفت فيه أنماط عربية كثيرة أو تغرّبت، بقي المقام العراقي محافظ على أسلوبه الصوتي المزخرف وطابعه الارتجالي. وجذوره ترجع لزمن الخلافة العباسية لما كانت بغداد عاصمتها.',s:'UNESCO – Iraqi Maqam · Wikipedia'},
-  {t:'الفصل وآلاته',tag:'طقس',x:'الحفلة الكاملة اسمها "فصل"، وتاخذ اسم أول مقام فيها: بيات أو حجاز أو رست أو نوى أو حسيني. ومن آلاته السنطور والجوزة والعود والناي.',s:'Wikipedia – Iraqi maqam'}]}]},
+  {t:'المقام العراقي ما تغرّب',tag:'تاريخ',ins:['cimbalom','oud','ney'],x:'في وقت اختفت فيه أنماط عربية كثيرة أو تغرّبت، بقي المقام العراقي محافظ على أسلوبه الصوتي المزخرف وطابعه الارتجالي.',s:'UNESCO – Iraqi Maqam'},
+  {t:'جذور من بغداد العباسية',tag:'تاريخ',x:'جذور المقام العراقي الحديث ترجع لزمن الخلافة العباسية، لما كانت بغداد تحكم إمبراطورية كبيرة.',s:'Wikipedia – Iraqi maqam'},
+  {t:'الفصل وآلاته',tag:'طقس',x:'الحفلة الكاملة اسمها "فصل"، وتاخذ اسم أول مقام فيها: بيات أو حجاز أو رست أو نوى أو حسيني. ومن آلاته السنطور والجوزة والعود والناي.',s:'Wikipedia – Iraqi maqam'},
+  {t:'قريب من إيران وأذربيجان وأوزبكستان',tag:'غريبة',x:'المقام العراقي قريب في بنيته وآلاته من الأشكال الموسيقية التقليدية في إيران وأذربيجان وأوزبكستان.',s:'UNESCO – Iraqi Maqam'}]}]},
 {k:'maghreb',n:'المغرب العربي',e:'🌴',c:[
  {n:'المغرب',f:[
-  {t:'ليلة كناوة: موسيقى للعلاج',tag:'طقس',img:'gnawa',x:'كناوة يسوّون طقس علاجي في "الليلة"، سهرة طول الليل كلها إيقاع وجذبة، تجمع بين ممارسات أفريقية قديمة وتأثيرات عربية إسلامية وأمازيغية. يقودها "المعلّم".',s:'UNESCO – Gnawa (2019) · Wikipedia'},
-  {t:'آلات كناوة',tag:'آلات',x:'عندهم آلات وترية بالقوس مثل "الكوكو"، وآلات نقر مثل "الهجهوج"، وطبول كبيرة اسمها "الطبل"، وصنوج حديد اسمها "القراقب".',s:'Wikipedia – Gnawa music'}]}]},
+  {t:'ليلة كناوة: موسيقى للعلاج',tag:'طقس',img:'gnawa',x:'كناوة يسوّون طقس علاجي في "الليلة"، سهرة طول الليل كلها إيقاع وجذبة، تجمع ممارسات أفريقية قديمة وتأثيرات عربية إسلامية وأمازيغية. يقودها "المعلّم".',s:'UNESCO – Gnawa (2019)'},
+  {t:'آلات كناوة',tag:'آلات',x:'عندهم آلات وترية بالقوس مثل "الكوكو"، وآلات نقر مثل "الهجهوج"، وطبول كبيرة اسمها "الطبل"، وصنوج حديد اسمها "القراقب".',s:'Wikipedia – Gnawa music'},
+  {t:'من القرن السادس عشر',tag:'تاريخ',x:'ثقافة كناوة ترجع على الأقل للقرن السادس عشر، وصارت جزء من الهوية المغربية. وفرقها اليوم تقيم مهرجانات طول السنة.',s:'UNESCO – Gnawa'}]}]},
 {k:'turkey',n:'تركيا وإيران',e:'🌙',c:[
- {n:'تركيا',f:[
-  {t:'المهتر: أول فرقة عسكرية مسجّلة',tag:'تاريخ',x:'فرق المهتر العثمانية هي أول فرق موسيقى عسكرية مسجّلة في التاريخ، وفكرة الفرقة العسكرية اللي نعرفها اليوم انتقلت لأوروبا منها من القرن السادس عشر.',s:'Wikipedia – Ottoman military band'},
-  {t:'السماع المولوي يبدأ بالناي',tag:'طقس',img:'sema',ins:['ney','kemence'],x:'الحفل يبدأ بنعت شريف في مدح النبي ﷺ، وبعده تقسيم ناي منفرد، ولما يخلص الناي يبدأ الدراويش يدورون. والطريقة تأسست سنة 1273 في قونية.',s:'وزارة الثقافة التركية · UNESCO'},
-  {t:'1001 يوم تدريب',tag:'غريبة',x:'الراقص المولوي زمان كان يتدرّب 1001 يوم في عزلة داخل "المولوي خانة"، يتعلم الأخلاق والسلوك والصلاة والموسيقى والشعر والرقص.',s:'UNESCO – Mevlevi Sema ceremony (2008)'}]},
+ {n:'المولوية',f:[
+  {t:'السماع يبدأ بالناي',tag:'طقس',img:'sema',ins:['ney','kemence'],x:'الحفل يبدأ بنعت في مدح النبي ﷺ، وينتهي النعت بتقسيم ناي مرتجل يرمز لـ"النفَس الإلهي"، وبعدها يبدأ الدراويش يدورون.',s:'Wikipedia – Mevlevi Order · وزارة الثقافة التركية'},
+  {t:'الطربوش شاهد قبر',tag:'غريبة',x:'الطربوش الطويل البني (السِّكّة) يرمز لشاهد القبر وموت الأنا، والعباءة السودا ترمز للموت والقبر، يشيلونها قبل الدوران. والثوب الأبيض تحتها يرمز للبعث.',s:'Wikipedia – Mevlevi Order'},
+  {t:'يد فوق ويد تحت',tag:'طقس',x:'الكف اليمين لفوق تستقبل الرحمة، والكف اليسار لتحت توصّلها للعالم. ويدورون عكس عقارب الساعة، القدم اليسار ثابتة كمحور واليمين تدفع.',s:'Wikipedia – Mevlevi Order'},
+  {t:'السلامات الأربعة',tag:'متى يعزفونها',x:'قلب السماع أربع حركات موسيقية اسمها "السلامات"، كل وحدة لها معنى، من المعرفة للدهشة للحب للتسليم.',s:'Wikipedia – Mevlevi Order'},
+  {t:'1001 يوم تدريب',tag:'غريبة',x:'الراقص المولوي زمان كان يتدرّب 1001 يوم في عزلة داخل "المولوي خانة"، يتعلم الأخلاق والصلاة والموسيقى والشعر والرقص.',s:'UNESCO – Mevlevi Sema (2008)'},
+  {t:'شب عروس: عرس جلال الدين',tag:'متى يعزفونها',x:'كل سنة في قونية أسبوع احتفال بذكرى وفاة جلال الدين الرومي، يسمّونه "شب عروس" يعني ليلة العرس، لأنهم يعتبرون وفاته لقاء بالله.',s:'Wikipedia – Mevlevi Order'}]},
+ {n:'العثمانيين',f:[
+  {t:'المهتر: أول فرقة عسكرية مسجّلة',tag:'تاريخ',x:'فرق المهتر العثمانية أول فرق موسيقى عسكرية مسجّلة في التاريخ، وفكرة الفرقة العسكرية انتقلت لأوروبا منها من القرن السادس عشر.',s:'Wikipedia – Ottoman military band'},
+  {t:'طبول من جلد الأسد',tag:'غريبة',x:'لما يطلع الجيش العثماني من إسطنبول، كانت فرق المهتر تتجمع في أدرنة وتعزف بطبول "الكوس" الضخمة اللي صوتها مثل الرعد.',s:'Hürriyet Daily News'}]},
  {n:'إيران',f:[
-  {t:'الرديف: كنز يحفظونه بالسماع',tag:'تاريخ',ins:['tarp','cimbalom','kamancheh'],x:'الرديف هو المخزون التقليدي للموسيقى الإيرانية الكلاسيكية: ألحان قديمة يحفظها التلميذ من أستاذه جيل بعد جيل. والعازف يقضي سنين يتقن الرديف قبل ما يرتجل.',s:'UNESCO – Radif (2009) · Wikipedia'},
-  {t:'الارتجال حسب مزاج الجمهور',tag:'متى يعزفونها',x:'العزف الإيراني التقليدي أغلبه ارتجال، يمشي حسب مزاج العازف وتجاوب الجمهور معه.',s:'UNESCO – Radif of Iranian music'}]}]},
+  {t:'الرديف: كنز يحفظونه بالسماع',tag:'تاريخ',ins:['tarp','cimbalom','kamancheh'],x:'الرديف هو المخزون التقليدي للموسيقى الإيرانية الكلاسيكية: ألحان قديمة يحفظها التلميذ من أستاذه جيل بعد جيل، والعازف يقضي سنين يتقنه.',s:'UNESCO – Radif (2009)'},
+  {t:'الارتجال حسب مزاج الجمهور',tag:'متى يعزفونها',x:'العزف الإيراني التقليدي أغلبه ارتجال، يمشي حسب مزاج العازف وتجاوب الجمهور معه.',s:'UNESCO – Radif'}]}]},
 {k:'india',n:'الهند',e:'🪷',c:[
- {n:'الشمال (هندوستاني)',f:[
-  {t:'ساعة الراغ: لكل وقت لحنه',tag:'متى يعزفونها',img:'raga',ins:['sitar','tabla','bansuri'],x:'يقسّمون اليوم 8 أجزاء اسمها "براهار"، كل واحد 3 ساعات، ولكل جزء راغات تناسبه. مثلاً راغ بهيرو للفجر وبداية الصبح.',s:'Swarganga · Wikipedia – Prahar'},
-  {t:'تحذير من 1000 سنة',tag:'غريبة',x:'من أقدم النصوص اللي تربط الراغ بالوقت كتاب "سنغيتا مكرندا" لنارادا (بين القرن السابع والحادي عشر)، ويحذّر العازفين من عزف الراغ في غير وقته!',s:'Wikipedia – Prahar'},
+ {n:'ساعة الراغ',f:[
+  {t:'8 أوقات لليوم',tag:'متى يعزفونها',img:'raga',ins:['sitar','tabla','bansuri'],x:'يقسّمون اليوم 8 أجزاء اسمها "براهار"، كل واحد 3 ساعات، ولكل جزء راغات تناسب مزاجه. هالنظام اسمه "عجلة الوقت".',s:'Swarganga'},
+  {t:'الفجر (3–6): بهيرو وتودي',tag:'متى يعزفونها',x:'قبل الفجر وقت روحاني وتأملي، ينعزف فيه بهيرو وتودي، وهي راغات جادة وفيها تأمل.',s:'HindustaniClassical.com'},
+  {t:'الصبح (6–9): أهير بهيرو',tag:'متى يعزفونها',x:'الصبح وقت منعش وروحاني، وينعزف فيه أهير بهيرو الهادي.',s:'HindustaniClassical.com'},
+  {t:'الضحى والظهر: ديسكار وسارنغ',tag:'متى يعزفونها',x:'من 9 لـ 12 راغ ديسكار المشرق، ومن 12 لـ 3 راغ سارنغ الهادي والمسترخي.',s:'HindustaniClassical.com'},
+  {t:'العصر والغروب: باتديب ويمن',tag:'متى يعزفونها',x:'من 3 لـ 6 العصر وقت الحنين، فيه باتديب الرومانسي اللي فيه حزن خفيف. ومن 6 لـ 9 أول الليل، فيه راغ يمن.',s:'HindustaniClassical.com'},
+  {t:'يمن بالفجر؟ غريبة!',tag:'غريبة',x:'راغ يمن مرتبط بأول الليل، وغناءه وقت الشروق يعتبرونه شي غير معتاد. ويربطون الما المرفوعة (تيفرا ما) فيه بالمساء.',s:'Swarganga · HindustaniClassical.com'},
+  {t:'الليل: باگيشري ومالكونس',tag:'متى يعزفونها',x:'من 9 لـ 12 باگيشري العميق الهادي، ومن 12 لـ 3 الفجر مالكونس الغامض والمهيب.',s:'HindustaniClassical.com'},
+  {t:'راغات "الوصل" بين الليل والنهار',tag:'متى يعزفونها',x:'فيه راغات اسمها "سندهي بركاش"، مرتبطة بلحظات الالتقاء بين الليل والنهار: الفجر والغسق.',s:'Swarganga'},
+  {t:'تحذير من 1000 سنة',tag:'غريبة',x:'من أقدم النصوص اللي تربط الراغ بالوقت كتاب "سنغيتا مكرندا" لنارادا (بين القرن السابع والحادي عشر)، ويحذّر العازفين من عزف الراغ في غير وقته!',s:'Wikipedia – Prahar'}]},
+ {n:'أساطير',f:[
+  {t:'راغ ديبك يشعل القناديل',tag:'غريبة',x:'تقول الأسطورة إن الإمبراطور أكبر طلب من تانسن يغني راغ ديبك (راغ النار)، فاشتعلت كل القناديل في الساحة، وسخن جسمه لدرجة إنه نزل النهر يبرد، والنهر بدا يغلي!',s:'Wikipedia – Malhar (أسطورة)'},
+  {t:'ميگ ملهار ينزّل المطر',tag:'غريبة',x:'حسب الأسطورة، حاشية الحاسدين خططوا يخلّون تانسن يغني ديبك عشان يحترق. فعلّم بنته راغ ميگ ملهار، ولما غنّته وهو يغني، انفتحت السماء ونزل المطر وطفّى النار.',s:'Outlook Traveller · Live History India'},
+  {t:'ملهار للمطر لليوم',tag:'متى يعزفونها',x:'راغ ملهار مرتبط بالمطر الغزير، وللحين يغنّون ميگ ملهار احتفالاً بأول مطر بعد الصيف. وراغ ميگ (يعني غيمة بالسنسكريتية) ينعزف أي وقت في موسم الأمطار.',s:'Wikipedia – Malhar · Megh'},
   {t:'راغات للفصول',tag:'متى يعزفونها',x:'النصوص القديمة ربطت بعض الراغات بالفصول بعد، مثل مالكونس وهندول للربيع.',s:'University of Delhi e-journal'}]},
  {n:'الجنوب (كارناتك)',f:[
-  {t:'الجنوب ما يهتم بالساعة',tag:'غريبة',ins:['veena','mridangam'],x:'على عكس الشمال، الموسيقى الكارناتكية ما فيها راغات صباحية ومسائية بالمعنى هذا.',s:'Scroll.in'}]}]},
+  {t:'الجنوب ما يهتم بالساعة',tag:'غريبة',ins:['veena','mridangam'],x:'على عكس الشمال، الموسيقى الكارناتكية ما فيها راغات صباحية ومسائية، والارتباط القديم بالوقت والفصول اختفى عندهم.',s:'Scroll.in · Gandharv Kendra'}]}]},
 {k:'eastasia',n:'شرق آسيا',e:'🏯',c:[
  {n:'الصين',f:[
-  {t:'الگوتشين سافر للفضاء',tag:'غريبة',img:'guqin',x:'سنة 1977 حطّت ناسا على مركبتي فوياجر أسطوانة ذهبية فيها موسيقى من الأرض، ومنها مقطوعة "الماء الجاري" على الگوتشين بعزف گوان پينغهو، مدتها 7 دقايق و37 ثانية.',s:'NASA – Golden Record · Wikipedia'},
-  {t:'سبعة أوتار بدون فرسات',tag:'آلات',x:'الگوتشين فيه 7 أوتار بدون فرسات، فيقدر العازف يسحب ويهمس بالصوت. وهو أول الفنون الأربعة للمثقف الصيني: الگوتشين، والشطرنج، والخط، والرسم. واليونسكو أعلنته تراث إنساني سنة 2003.',s:'UNESCO · LCSD Hong Kong'}]},
+  {t:'الگوتشين سافر للفضاء',tag:'غريبة',img:'guqin',x:'سنة 1977 حطّت ناسا على مركبتي فوياجر أسطوانة ذهبية فيها موسيقى من الأرض، ومنها مقطوعة "الماء الجاري" على الگوتشين بعزف گوان پينغهو، مدتها 7 دقايق و37 ثانية.',s:'NASA – Golden Record'},
+  {t:'طوله على عدد أيام السنة',tag:'غريبة',x:'طول الگوتشين حوالي 136 سم، ويقولون إن مقاسه يمثّل 365 يوم في السنة.',s:'CGTN'},
+  {t:'"الجبال العالية والماء الجاري"',tag:'تاريخ',x:'المثل الصيني اللي يوصف الصديق اللي يفهمك جاي من قصة عازفين الگوتشين "يو بويا" و"تشونغ تسيتشي"، اللي صارت صداقتهم من فهمهم لموسيقى بعض.',s:'CGTN'},
+  {t:'سبعة أوتار بدون فرسات',tag:'آلات',x:'الگوتشين فيه 7 أوتار بدون فرسات، فيقدر العازف يسحب ويهمس بالصوت. وهو أول الفنون الأربعة للمثقف الصيني: الگوتشين والشطرنج والخط والرسم.',s:'UNESCO · LCSD Hong Kong'}]},
  {n:'اليابان',f:[
-  {t:'رهبان السلّة',tag:'طقس',img:'komuso',ins:['shakuhachi'],x:'رهبان "الكوموسو" كانوا يمشون في اليابان لابسين سلّة قش تغطي الراس كله، ويعزفون الشاكوهاتشي كتأمل بدل قراءة النصوص. السلّة ترمز لإلغاء الأنا.',s:'Atlas Obscura · Japan House (Illinois)'},
-  {t:'تصريح سفر بالناي',tag:'غريبة',x:'الحكومة أعطت رهبان الكوموسو تصاريح يتنقلون فيها بين المقاطعات بحرية في زمن كان السفر ممنوع، فانضم لهم ساموراي كثير عشان التخفي! والطائفة انمنعت في عصر ميجي.',s:'UCLA Ethnomusicology Review'},
-  {t:'الغاغاكو: موسيقى القصر',tag:'تاريخ',x:'الغاغاكو أقدم فنون الأداء اليابانية التقليدية، وأول أكاديمية موسيقى إمبراطورية له تأسست سنة 701. وللحين يعزفه موسيقيو القصر الإمبراطوري، وكثير منهم من عائلات توارثته.',s:'UNESCO – Gagaku (2009) · Wikipedia'}]}]},
+  {t:'رهبان السلّة',tag:'طقس',img:'komuso',ins:['shakuhachi'],x:'رهبان "الكوموسو" كانوا يمشون لابسين سلّة قش تغطي الراس كله، ويعزفون الشاكوهاتشي كتأمل بدل قراءة النصوص. السلّة ترمز لإلغاء الأنا.',s:'Atlas Obscura · Japan House (Illinois)'},
+  {t:'تصريح سفر بالناي',tag:'غريبة',x:'الحكومة أعطت رهبان الكوموسو تصاريح يتنقلون فيها بحرية في زمن كان السفر ممنوع، فانضم لهم ساموراي كثير عشان التخفي! والطائفة انمنعت في عصر ميجي.',s:'UCLA Ethnomusicology Review'},
+  {t:'الغاغاكو: موسيقى القصر',tag:'تاريخ',ins:['koto'],x:'الغاغاكو أقدم فنون الأداء اليابانية التقليدية، وأول أكاديمية موسيقى إمبراطورية له تأسست سنة 701. وللحين يعزفه موسيقيو القصر، وكثير منهم من عائلات توارثته.',s:'UNESCO – Gagaku (2009) · Wikipedia'},
+  {t:'أقدم أوركسترا مستمرة في العالم',tag:'غريبة',x:'أوركسترا الغاغاكو في القصر الإمبراطوري الياباني تنعزف من أكثر من 1300 سنة، ويعتبرونها أقدم أوركسترا مستمرة في العالم.',s:'UCSB – Sound of a Thousand Years'}]},
+ {n:'منغوليا',f:[
+  {t:'صوتين من حنجرة وحدة',tag:'غريبة',img:'yurt',x:'الخوومي غناء من غرب منغوليا في جبال ألتاي: المغني يطلّع صوتين مع بعض، صوت ثابت عميق ومعه لحن من الأصوات العالية. وكلمة خوومي معناها "البلعوم".',s:'UNESCO – Khöömei (2010)'},
+  {t:'تعلّموه من الطيور',tag:'طقس',x:'يعتقدون إن الخوومي تعلّموه من الطيور، وأرواح الطيور مهمة في طقوس الشامان عندهم. وفيه أسلوبين: العميق "خارخيرا" والصفّير "إسگيري".',s:'UNESCO – Khöömei'},
+  {t:'ينوّم الأطفال',tag:'متى يعزفونها',x:'البدو المنغول يغنّون الخوومي في كل المناسبات، من الاحتفالات الرسمية للعائلية، وأثناء الرعي، وداخل الخيمة (اليورت) عشان ينوّمون الأطفال!',s:'UNESCO – Khöömei'}]},
+ {n:'كوريا',f:[
+  {t:'البانسوري: حكاية بصوت وطبل',tag:'طقس',x:'البانسوري فن حكاية موسيقية فيه مغنّي واحد وطبّال واحد بس. "پان" يعني مكان يتجمع فيه الناس، و"سوري" يعني أغنية.',s:'UNESCO – Pansori'},
+  {t:'حفلة 8 ساعات',tag:'غريبة',x:'عرض البانسوري ممكن يطول لين ثماني ساعات، والمغني يرتجل على نصوص تجمع بين كلام الريف والأدب الراقي، ومعه طبل برميلي واحد.',s:'UNESCO – Pansori'},
+  {t:'جاي من أغاني الشامان',tag:'تاريخ',x:'البانسوري طلع في جنوب غرب كوريا في القرن السابع عشر، وغالباً هو امتداد لأغاني الحكايات عند الشامان.',s:'UNESCO – Pansori'}]}]},
 {k:'sea',n:'جنوب شرق آسيا',e:'🌋',c:[
- {n:'إندونيسيا',f:[
-  {t:'لا تتخطّى الآلة!',tag:'طقس',img:'gamelan',ins:['gamelan'],x:'في الگاملان تشيل حذاءك وما تتخطّى أي آلة احتراماً لها، وبعض الناس يعتقدون إن فيها روح وقوة. وموسيقيو القصر يسلّمون على الآلات قبل ما يجلسون وبعد ما يقومون.',s:'Anthropology News · Grinnell College · Roots.sg'},
-  {t:'وش معنى گاملان؟',tag:'غريبة',x:'كلمة "گاملان" تعني فعل الطَّرق على آلات البرونز، والفرقة أغلبها آلات نحاسية مطروقة باليد: گونغات وزايلوفونات وطبول، ومعها آلات وترية وناي قصب.',s:'Roots.sg · UNESCO – Gamelan (2021)'},
-  {t:'الگاملان غيّر موسيقى ديبوسي',tag:'تاريخ',x:'في معرض باريس العالمي سنة 1889 سمع المؤلف الفرنسي ديبوسي الگاملان الجاوي لأول مرة، وأثّرت سلالمه وإيقاعاته في موسيقاه بعدين.',s:'Wikipedia – Debussy · UC Irvine'}]}]},
+ {n:'الگاملان',f:[
+  {t:'لا تتخطّى الآلة!',tag:'طقس',img:'gamelan',ins:['gamelan'],x:'في الگاملان تشيل حذاءك وما تتخطّى أي آلة احتراماً لها، وبعض الناس يعتقدون إن فيها روح وقوة. وموسيقيو القصر يسلّمون على الآلات قبل ما يجلسون وبعد ما يقومون.',s:'Anthropology News · Grinnell · Roots.sg'},
+  {t:'وش معنى گاملان؟',tag:'غريبة',x:'كلمة "گاملان" تعني فعل الطَّرق على آلات البرونز. والفرقة أغلبها آلات نحاسية مطروقة باليد، ومعها آلات وترية وناي قصب.',s:'Roots.sg · UNESCO'},
+  {t:'سلّمين مو موجودين في الغرب',tag:'آلات',x:'الگاملان له دوزانين: "سليندرو" بخمس نوتات و"پيلوگ" بسبع نوتات، ونغماتهم ما تطابق السلم الغربي أبداً.',s:'Museum of International Folk Art'},
+  {t:'الگاملان غيّر موسيقى ديبوسي',tag:'تاريخ',x:'في معرض باريس العالمي 1889 سمع المؤلف الفرنسي ديبوسي الگاملان الجاوي لأول مرة، وأثّرت سلالمه وإيقاعاته في موسيقاه.',s:'Wikipedia – Debussy'}]},
+ {n:'خيال الظل (وايانگ)',f:[
+  {t:'من 9 بالليل لين 7 الصبح',tag:'متى يعزفونها',img:'wayang',x:'عرض "وايانگ كوليت" (خيال الظل الجاوي) يطول الليل كله، تقريباً من 9 بالليل لين 7 الصبح، وهو طقس ودراما مع بعض.',s:'Encyclopedia.com'},
+  {t:'الليل كله مراحل العمر',tag:'غريبة',x:'العرض مقسوم ثلاث مراحل كل وحدة لها مقام اسمه "پاتيت": "نيم" لين نص الليل ويرمز للشباب، و"سانگا" للنضج، و"مانيورا" للحكمة والشيخوخة.',s:'Pamiętnik Teatralny'},
+  {t:'يطردون الأرواح الشريرة',tag:'طقس',x:'خيال الظل ينعرض في الأعراس والطهور، ولطرد الأرواح الشريرة وللعلاج. والدالانگ (محرّك الدمى) يحرّك شخصيات جلد قدام قنديل زيت عشان تطلع ظلالها على شاشة بيضا.',s:'Encyclopedia.com'},
+  {t:'شهر كامل لصنع دمية وحدة',tag:'غريبة',x:'كل دمية تحتاج فريق حرفيين وعلى الأقل شهر كامل عشان تنصنع، والدمى من جلد الجاموس.',s:'Google Arts & Culture · UC Irvine'}]}]},
 {k:'africa',n:'أفريقيا',e:'🌍',c:[
  {n:'غرب أفريقيا',f:[
-  {t:'الجالي: تاريخ القبيلة بصوت مغنّي',tag:'طقس',img:'griot',x:'"الجالي" أو الغريو هم مؤرخين وشعراء وموسيقيين، ومهنتهم وراثية. كلمة "جالي" جايّة من "الدم". هم اللي يحفظون قصص العائلات والقبائل ويغنونها، ويحترمونهم لدرجة إنهم كانوا يتوسطون بين المتخاصمين.',s:'Wikipedia – Griot · Met Museum'},
+  {t:'الجالي: تاريخ القبيلة بصوت مغنّي',tag:'طقس',img:'griot',x:'"الجالي" أو الغريو مؤرخين وشعراء وموسيقيين، ومهنتهم وراثية. كلمة "جالي" جايّة من "الدم". يحفظون قصص العائلات والقبائل ويغنّونها.',s:'Wikipedia – Griot'},
+  {t:'الوسيط اللي ما أحد يأذيه',tag:'غريبة',x:'احترام الناس للغريو كان يخلّيه يقدر يروح للطرفين المتخاصمين بدون ما أحد يأذيه، ويبدأ الصلح بينهم.',s:'Wikipedia – Griot'},
+  {t:'ملحمة سونجاتا تحتاج أيام',tag:'غريبة',x:'يقول بعض المؤرخين إن لو جمعنا كل فصول ملحمة البطل "سونجاتا" اللي يحكيها الغريو، تحتاج أيام عشان تنحكى كلها!',s:'Met Museum'},
   {t:'الكورا: 21 وتر',tag:'آلات',x:'الكورا فيها 21 وتر بالعادة: 11 تعزفها اليد اليسرى و10 اليمنى. تجمع بين العود والهارب، وحسب متحف المتروبوليتان أول من صنعها جالي مادي وولنغ في القرن الثامن عشر.',s:'Wikipedia – Kora · Met Museum'}]},
  {n:'إثيوبيا',f:[
-  {t:'القنت: سلالم المزاج',tag:'متى يعزفونها',ins:['krar','masenqo'],x:'الموسيقى الإثيوبية مبنية على 4 قنت رئيسية: تزيتا، وباتي، وأمباسل، وأنشيهوي. "تزيتا" يعني الحنين، وفيه أغاني كثيرة باسمه. وأمباسل يستخدمونه للأغاني اللي مواضيعها تاريخية.',s:'Wikipedia – Qenet · Ambassel scale'}]}]},
+  {t:'القنت: سلالم المزاج',tag:'متى يعزفونها',ins:['krar','masenqo'],x:'الموسيقى الإثيوبية مبنية على 4 قنت رئيسية: تزيتا وباتي وأمباسل وأنشيهوي. "تزيتا" يعني الحنين، وأمباسل للأغاني اللي مواضيعها تاريخية.',s:'Wikipedia – Qenet · Ambassel'}]}]},
 {k:'europe',n:'أوروبا',e:'🎻',c:[
  {n:'إيطاليا',f:[
-  {t:'دو ري مي جاية من ترنيمة!',tag:'غريبة',img:'solfa',x:'أسماء النوتات طلعت من ترنيمة لاتينية للقديس يوحنا: كل شطر يبدأ بنوتة أعلى من اللي قبله، فأخذ الراهب گيدو الأريتسوي (القرن الحادي عشر) أول مقطع من كل شطر: Ut, Re, Mi, Fa, Sol, La.',s:'Wikipedia – Ut queant laxis · Larousse'},
-  {t:'وين راحت Ut؟ ومن وين جت Si؟',tag:'تاريخ',x:'"Ut" تبدّلت بعدين بـ "Do"، بس للحين يسمّون فيها مفتاح دو. و"Si" ما كانت موجودة، انضافت في القرن الثامن عشر من أول حرفين في "Sancte Iohannes".',s:'Wikipedia · Larousse'}]},
+  {t:'دو ري مي جاية من ترنيمة!',tag:'غريبة',img:'solfa',x:'أسماء النوتات طلعت من ترنيمة لاتينية للقديس يوحنا، كل شطر يبدأ بنوتة أعلى. فأخذ الراهب گيدو الأريتسوي (القرن 11) أول مقطع من كل شطر: Ut, Re, Mi, Fa, Sol, La.',s:'Wikipedia – Ut queant laxis · Larousse'},
+  {t:'وين راحت Ut؟ ومن وين جت Si؟',tag:'تاريخ',x:'"Ut" تبدّلت بعدين بـ "Do"، بس للحين يسمّون فيها مفتاح دو. و"Si" انضافت في القرن الثامن عشر من أول حرفين في "Sancte Iohannes".',s:'Wikipedia · Larousse'}]},
  {n:'إسبانيا',f:[
-  {t:'الفلامنكو تراث إنساني',tag:'تاريخ',ins:['guitar'],x:'اليونسكو سجّلت الفلامنكو في قائمة التراث الثقافي غير المادي للإنسانية سنة 2009.',s:'UNESCO – Flamenco (2009)'}]}]},
+  {t:'"الدويندي": سحر الفلامنكو',tag:'غريبة',img:'flamenco',ins:['guitar'],x:'المغني مانويل توري قال للشاعر لوركا: "كل شي فيه أصوات غامقة فيه دويندي". والدويندي هو الروح والسحر اللي يحسّه الجمهور في الفلامنكو.',s:'Google Arts & Culture'},
+  {t:'أكثر من 50 "پالو"',tag:'متى يعزفونها',x:'الفلامنكو مو نوع واحد، فيه أكثر من 50 أسلوب اسمها "پالو"، كل واحد له إيقاعه ولحنه ومواضيعه ويعكس مشاعر مختلفة من حياة الأندلس.',s:'Euronews'},
+  {t:'السوليا: أم الفلامنكو',tag:'طقس',x:'السوليا تعتبر أم الفلامنكو، إيقاعها 12 ضربة والنبر على 3 و6 و8 و10 و12. والبوليريا نفس الـ 12 ضربة بس أسرع بكثير.',s:'Chromatone · Euronews'},
+  {t:'اليونسكو 2010',tag:'تاريخ',x:'اليونسكو سجّلت الفلامنكو تراث إنساني يوم 16 نوفمبر 2010، وصار هاليوم اليوم العالمي للفلامنكو.',s:'Euronews · Google Arts & Culture'}]},
+ {n:'البرتغال',f:[
+  {t:'الفادو وبيوته الصغيرة',tag:'طقس',ins:['guitar'],x:'الفادو غناء وشعر من أحياء لشبونة، ينغنّى في الحفلات وفي بيوت صغيرة اسمها "بيوت الفادو"، والكبار يعلّمونه للصغار جيل ورا جيل داخل نفس العائلات.',s:'UNESCO – Fado (2011)'},
+  {t:'جيتار على شكل كمّثرى بـ 12 وتر',tag:'آلات',x:'الفادو يغنّيه مغني واحد، رجل أو امرأة، ومعه جيتار عادي و"الجيتار البرتغالي" اللي شكله مثل الكمّثرى وفيه 12 وتر معدن.',s:'UNESCO – Fado'}]}]},
 {k:'americas',n:'الأمريكتان',e:'🌎',c:[
- {n:'الأرجنتين والأوروغواي',f:[
-  {t:'التانغو وُلد في الأحياء الشعبية',tag:'تاريخ',img:'tango',ins:['accordion','violin','piano'],x:'التانغو وُلد في حوض نهر "ريو دي لا بلاتا" بين الطبقات الشعبية في بوينس آيرس ومونتيفيديو، وصار موسيقى ورقص وشعر. واليونسكو سجّلته باسم البلدين سنة 2009.',s:'UNESCO – Tango (2009)'}]},
+ {n:'أمريكا (البلوز)',f:[
+  {t:'البلوز طلع من الحقول',tag:'تاريخ',ins:['guitar','harmonica'],x:'البلوز طلع بين الأمريكيين الأفارقة في جنوب أمريكا حوالي 1860، من الترانيم وأغاني الشغل وصيحات الحقول. وأغلب المؤرخين يقولون مركزه دلتا المسيسيبي.',s:'Wikipedia – Blues · Mississippi History Now'},
+  {t:'النوتات "الزرقاء"',tag:'آلات',x:'"البلو نوتس" هي الثالثة والخامسة والسابعة لما تنزل شوي. وعازفين الجيتار يحنون الوتر أو يزحلقون عليه عنق قارورة عشان يقلّدون انزلاق الصوت.',s:'Wikipedia · Carnegie Hall'},
+  {t:'وش معنى "بلوز"؟',tag:'غريبة',x:'كلمة "البلوز" بمعنى الحزن ممكن تكون اختصار لعبارة "الشياطين الزرق" اللي كانت بنفس المعنى في بريطانيا في القرن الثامن عشر.',s:'Tulane University'},
+  {t:'12 مازورة',tag:'طقس',x:'أشهر شكل للبلوز 12 مازورة على ثلاث كوردات: الأولى والرابعة والخامسة. والمغني يقول جملة والجيتار يرد عليه.',s:'Carnegie Hall · Fiveable'}]},
+ {n:'أمريكا اللاتينية',f:[
+  {t:'التانغو وُلد في الأحياء الشعبية',tag:'تاريخ',img:'tango',ins:['accordion','violin','piano'],x:'التانغو وُلد في حوض "ريو دي لا بلاتا" بين الطبقات الشعبية في بوينس آيرس ومونتيفيديو. واليونسكو سجّلته باسم الأرجنتين والأوروغواي سنة 2009.',s:'UNESCO – Tango (2009)'},
+  {t:'المارياتشي',tag:'آلات',ins:['trumpet','violin','guitar'],x:'موسيقى المارياتشي المكسيكية فيها غالباً ترومبيت وكمانات وجيتار "الفيويلا" والجيتارون (جيتار باص)، واليونسكو سجّلتها سنة 2011.',s:'UN News'},
+  {t:'سامبا دي رودا',tag:'طقس',x:'سامبا دي رودا موسيقى ورقص وشعر، احتفال شعبي تطوّر في ولاية باهيا البرازيلية في القرن السابع عشر.',s:'UNESCO'}]},
  {n:'جامايكا',f:[
-  {t:'الريغي: صوت المهمّشين',tag:'تاريخ',ins:['guitar'],x:'الريغي طلع من غرب كينغستون من مجتمعات مهمّشة، وصار خليط من أشكال جامايكية أقدم ومؤثرات كاريبية وأمريكية. واليونسكو سجّلته سنة 2018.',s:'UNESCO – Reggae music of Jamaica (2018)'}]}]},
+  {t:'الريغي: صوت المهمّشين',tag:'تاريخ',ins:['guitar'],x:'الريغي طلع من غرب كينغستون من مجتمعات مهمّشة، خليط من أشكال جامايكية أقدم ومؤثرات كاريبية وأمريكية. واليونسكو سجّلته 2018.',s:'UNESCO – Reggae (2018)'}]}]},
+{k:'oceania',n:'أستراليا',e:'🪃',c:[
+ {n:'السكان الأصليين',f:[
+  {t:'الديجريدو اسمه "يداكي"',tag:'آلات',img:'didge',x:'"ديجريدو" مو اسم أصلي، عند شعب اليولنگو في شمال شرق أرنهم لاند اسمه "يداكي"، وفيه أكثر من 45 اسم عند السكان الأصليين.',s:'Wikipedia – Didgeridoo · Simple Wikipedia'},
+  {t:'النمل الأبيض يصنع الآلة!',tag:'غريبة',x:'اليداكي ينصنع من أغصان الأوكالبتوس اللي جوّفها النمل الأبيض، والقنوات اللي يتركها النمل جوا الخشب هي اللي تعطيه صوته الخاص.',s:'Melbourne Symphony Orchestra'},
+  {t:'التنفّس الدائري',tag:'طقس',x:'العازف يطلّع صوت متواصل بشفايفه وهو يتنفس من خشمه في نفس الوقت، وهالطريقة اسمها التنفّس الدائري.',s:'Wikipedia · Simple Wikipedia'},
+  {t:'كم عمرها؟',tag:'تاريخ',x:'رسومات الصخور في أرنهم لاند تثبت إنها مستخدمة من أكثر من 1500 سنة. وفيه ادعاءات بأعمار أكبر بكثير، بس ما فيها دليل موثوق.',s:'Simple Wikipedia · New World Encyclopedia'}]}]},
 ];
+
 const TAGC={'طقس':'#7b3fe4','غريبة':'#e0242c','متى يعزفونها':'#0f8a5f','تاريخ':'#b8901c','آلات':'#1f8fff'};
 let R=0,C=0;try{const s=JSON.parse(localStorage.getItem('minfo')||'{}');R=s.R||0;C=s.C||0}catch(e){}
 const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -3256,7 +3379,7 @@ window.MI_draw=draw;window.MI_DATA=D;
 
 </script>
 <script>
-window.APPV='v30 · 26 ديسمبر';
+window.APPV='v31 · 26 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
@@ -3277,14 +3400,26 @@ addEventListener('load',()=>{const f=document.createElement('button');f.id='fab'
  let pos={x:1,y:.72};try{pos=JSON.parse(localStorage.getItem('fabpos'))||pos}catch(e){}
  const place=()=>{const W=innerWidth,H=innerHeight,s=58,m=10;f.style.left=(m+pos.x*(W-s-2*m))+'px';f.style.top=Math.max(m,Math.min(H-s-m,pos.y*H))+'px'};place();addEventListener('resize',place);
  const say=(t)=>{tip.textContent=t;tip.hidden=false;const r=f.getBoundingClientRect();tip.style.top=Math.max(8,r.top-44)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+29-tip.offsetWidth/2))+'px';clearTimeout(say.t);say.t=setTimeout(()=>tip.hidden=true,2600)};
+ const volPop=()=>{let p=document.getElementById('volpop');if(p){p.remove();return}p=document.createElement('div');p.id='volpop';
+  let kv=100;try{kv=+(localStorage.getItem('kbvol')||100)}catch(_){}const av=Math.round(AUD.vol*100);
+  p.innerHTML=`<div class="vh"><b>🔊 الفوليوم</b><button data-vx aria-label="إغلاق">✕</button></div>
+  <label>صوت التطبيق (الجهاز) <output id="vav">${av}</output></label><input type="range" id="vapp" min="0" max="100" value="${av}">
+  <label>صوت الكيبورد <span class="small">(CC7 على قناة الأورج)</span> <output id="vkv">${kv}</output></label><input type="range" id="vkb" min="0" max="127" value="${kv}">
+  <p class="small" id="vkst">${window.ST&&ST.out?'متصل ✓ أي تحريك يرسل للكيبورد على طول':'الكيبورد مو متصل: صوت الكيبورد يشتغل بعد الاتصال'}</p>`;document.body.append(p);
+  const r=f.getBoundingClientRect();p.style.top=Math.max(8,Math.min(innerHeight-p.offsetHeight-8,r.top-p.offsetHeight/2+29))+'px';p.style.left=(r.left<innerWidth/2?Math.min(innerWidth-p.offsetWidth-8,r.right+10):Math.max(8,r.left-p.offsetWidth-10))+'px';
+  p.querySelector('#vapp').addEventListener('input',e=>{AUD.setVol(e.target.value/100);p.querySelector('#vav').textContent=e.target.value});
+  p.querySelector('#vkb').addEventListener('input',e=>{const v=+e.target.value;p.querySelector('#vkv').textContent=v;try{localStorage.setItem('kbvol',v)}catch(_){}if(window.ST&&ST.out){ST.raw([0xB0|ST.ch(),7,v],true)}});
+  p.querySelector('[data-vx]').addEventListener('click',()=>p.remove())};
+ document.addEventListener('pointerdown',e=>{const p=document.getElementById('volpop');if(p&&!e.target.closest('#volpop,#fab,#fabmenu'))p.remove()},true);
  const menu=document.createElement('div');menu.id='fabmenu';menu.hidden=true;document.body.append(menu);
  const closeM=()=>{menu.hidden=true};
- const openM=()=>{const mono=window.RS_get?RS_get().mono:false;menu.innerHTML=`<button data-fa="reset">رجّع الكل 0</button><button data-fa="mp" class="${mono?'mono':''}">${mono?'MONO → POLY':'POLY → MONO'}</button><button data-fa="rib">⛶ شاشة الريبون</button><button data-fa="conn">🎹 اتصل بالكيبورد</button>`;menu.hidden=false;
+ const openM=()=>{const mono=window.RS_get?RS_get().mono:false;menu.innerHTML=`<button data-fa="reset">رجّع الكل 0</button><button data-fa="mp" class="${mono?'mono':''}">${mono?'MONO → POLY':'POLY → MONO'}</button><button data-fa="vol">🔊 الفوليوم</button><button data-fa="rib">⛶ شاشة الريبون</button><button data-fa="conn">🎹 اتصل بالكيبورد</button>`;menu.hidden=false;
   const r=f.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let left=r.left<innerWidth/2?r.right+10:r.left-mw-10;left=Math.max(8,Math.min(innerWidth-mw-8,left));let top=Math.max(8,Math.min(innerHeight-mh-8,r.top+29-mh/2));menu.style.left=left+'px';menu.style.top=top+'px'};
  menu.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b)return;const a=b.dataset.fa;closeM();
   if(a==='reset'){document.getElementById('reset').click();say('رجّعت كل النوتات 0 وأرسلتها')}
   if(a==='mp'){const x=document.querySelector('.card [data-mp]');if(x){x.click();say(x.textContent==='MONO'?'MONO: نوتة وحدة':'POLY: عادي')}}
   if(a==='rib'){document.getElementById('rmodeOn').click()}
+  if(a==='vol'){volPop()}
   if(a==='conn'){say('جاري الاتصال…');document.getElementById('connect').click();setTimeout(()=>say(window.ST&&ST.out?'متصل ✓':(document.getElementById('status').textContent||'ما لقيت كيبورد')),1500)}});
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#fabmenu,#fab'))closeM()},true);
  let d=null,lpT=0,lp=false;f.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,l:f.offsetLeft,t:f.offsetTop,mv:false};lp=false;f.setPointerCapture(e.pointerId);clearTimeout(lpT);lpT=setTimeout(()=>{if(d&&!d.mv){lp=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}openM()}},480)});
