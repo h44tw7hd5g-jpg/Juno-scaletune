@@ -2181,7 +2181,25 @@ $('cofd').addEventListener('click',e=>{const sb=e.target.closest('[data-cofs]');
  if(b.dataset.cc)play(notesOf(JSON.parse(b.dataset.cc)),0,1.4,$('ssrc').value);
  if(b.dataset.cpp){const cs=JSON.parse(b.dataset.cpp);cs.forEach((c,i)=>play(notesOf(c),.1+i*1.3,1.25,$('ssrc').value))}
  if(b.dataset.cpa){const cs=JSON.parse(b.dataset.cpa);snap();appendBars(cs);saveS();flash(b,'✓ انضاف')}});
-$('cofb').onclick=()=>$('cofi').hidden=!$('cofi').hidden;
+$('cofb').onclick=()=>{const b=$('cofi');b.hidden=!b.hidden;if(!b.hidden&&!b.dataset.rules){b.dataset.rules=1;b.insertAdjacentHTML('beforeend',cofRules())}};
+function cofRules(){const rest=`<note print-object="no"><rest/><duration>4</duration><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note print-object="no"><rest/><duration>4</duration><type>whole</type><staff>2</staff></note>`;
+ const ex=(fi)=>VRV.box(cofXML(fi,{m:[rest]},2),{minH:90,scale:44});
+ return `<h3 style="margin-top:12px">كيف تعرف السلم بمجرد ما تشوف المفتاح؟</h3>
+ <ol style="padding-inline-start:20px;line-height:1.9">
+ <li><b>ولا علامة:</b> دو ماجور أو لا مينور.</li>
+ <li><b>دييزات:</b> شوف <b>آخر دييز</b> (أقصى اليمين) وطلع منه <b>نص تون</b> = اسم السلم الماجور.<br>مثال: آخر دييز صول دييز ← نص تون فوقه لا ← <b>لا ماجور</b> (٣ دييز).</li>
+ <li><b>بيمولات:</b> <b>البيمول اللي قبل الأخير</b> هو اسم السلم الماجور.<br>مثال: سي♭ مي♭ <b>لا♭</b> ري♭ ← اللي قبل الأخير لا بيمول ← <b>لا بيمول ماجور</b> (٤ بيمول).<br>الاستثناء الوحيد: <b>بيمول واحد = فا ماجور</b>، احفظه.</li>
+ <li><b>ترتيب الدييزات ثابت:</b> فا – دو – صول – ري – لا – مي – سي (F C G D A E B).<br><b>ترتيب البيمولات بالعكس:</b> سي – مي – لا – ري – صول – دو – فا (B E A D G C F).</li>
+ <li><b>المينور الشقيق:</b> نفس العلامات، والتونيك <b>٣ أنصاف تون تحت</b> الماجور (أو الدرجة السادسة منه).<br>مثال: لا ماجور ← فا دييز مينور، لا بيمول ماجور ← فا مينور.</li>
+ <li><b>ماجور ولا مينور؟</b> المفتاح ما يفرق بينهم، شوف القطعة نفسها:
+  <ul><li>آخر نوتة بالباص وآخر كورد غالباً هي التونيك.</li><li>إذا تكررت <b>علامة عارضة ترفع الدرجة السابعة</b> للمينور (مثل صول♯ في لا مينور) فالقطعة مينور.</li><li>أول كورد وآخر كورد يكونون نفس المفتاح في أغلب القطع.</li></ul></li>
+ <li><b>احفظ العدد:</b><br>دييز: صول ١ · ري ٢ · لا ٣ · مي ٤ · سي ٥ · فا♯ ٦ · دو♯ ٧<br>بيمول: فا ١ · سي♭ ٢ · مي♭ ٣ · لا♭ ٤ · ري♭ ٥ · صول♭ ٦ · دو♭ ٧</li>
+ <li><b>قاعدة السبعة:</b> المفتاح الطبيعي ونفس الحرف بالبيمول مجموع علاماتهم ٧: دو (٠) ودو♭ (٧♭)، صول (١♯) وصول♭ (٦♭)، ري (٢♯) وري♭ (٥♭)، لا (٣♯) ولا♭ (٤♭)، مي (٤♯) ومي♭ (٣♭)، سي (٥♯) وسي♭ (٢♭). وبنفس الطريقة: فا♯ (٦♯) وفا (١♭)، ودو♯ (٧♯) ودو (٠).</li>
+ <li><b>اسم السلم يدل:</b> إذا اسم الماجور فيه بيمول (سي♭، مي♭…) فعلاماته بيمولات، وإذا فيه دييز (فا♯، دو♯) فعلاماته دييزات. والأسماء الطبيعية: صول، ري، لا، مي، سي كلها دييزات، ودو بدون علامات، وفا هي الوحيدة الطبيعية اللي فيها بيمول.</li>
+ <li><b>على الدائرة:</b> كل خطوة مع عقارب الساعة (خامسة لفوق) تزيد دييز، وكل خطوة عكسها (رابعة لفوق) تزيد بيمول.</li>
+ </ol>
+ <div class="small"><b>تمرين نظر:</b> هذا المفتاح فيه ٣ دييز، آخرها صول♯، فهو لا ماجور أو فا♯ مينور:</div>${ex(3)}
+ <div class="small"><b>وهذا فيه ٤ بيمول، واللي قبل الأخير لا♭</b>، فهو لا♭ ماجور أو فا مينور:</div>${ex(-4)}`}
 // ===== sub tabs & pages =====
 let cTab='song';
 function drawC(){document.querySelectorAll('#csub button').forEach(b=>b.classList.toggle('act',b.dataset.c===cTab));['song','dict','prog','cof'].forEach(x=>$('c-'+x).hidden=x!==cTab);
@@ -4127,7 +4145,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v43 · 27 ديسمبر';
+window.APPV='v44 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
