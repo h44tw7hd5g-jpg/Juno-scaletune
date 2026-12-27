@@ -3455,6 +3455,9 @@ const save=()=>{try{localStorage.setItem('pnset',JSON.stringify(S));localStorage
 let loading=null;const data=()=>{if(window.PN_DATA)return Promise.resolve(PN_DATA);if(loading)return loading;loading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='pieces.js';sc.onload=()=>res(window.PN_DATA);sc.onerror=()=>{loading=null;rej()};document.head.append(sc)});return loading};
 let CUR=null,TM=null,STEP=-1,P=null,MQ={},RESUME=null;
 const cur=()=>window.PN_DATA&&PN_DATA.find(x=>x.id===S.id);
+// كل مقطوعة تنحمل لحالها لما تنفتح
+const pload={};function loadPiece(d){if(d.xml)return Promise.resolve(d);const g=window.PN_PIECE&&PN_PIECE[d.id];if(g){Object.assign(d,g);return Promise.resolve(d)}if(pload[d.id])return pload[d.id];
+ pload[d.id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='pieces/'+d.id+'.js';sc.onload=()=>{Object.assign(d,PN_PIECE[d.id]);res(d)};sc.onerror=()=>{delete pload[d.id];rej()};document.head.append(sc)});return pload[d.id]}
 const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};
 function tmLine(d){const I=d.info||{};let h='';if(I.tm)h+=`🎼 المؤلف كتب: <b dir="ltr">${esc(I.tm)}</b>${I.tm_ar?' — '+esc(I.tm_ar):''}`;if(I.mm_comp)h+=` · مترونوم المؤلف <b dir="ltr">${esc(I.mm_comp)}</b>`;if(I.perf)h+=` · سرعة العازفين التقريبية <b dir="ltr">${esc(I.perf)}</b>`;h+=` · سرعة التمرين الأصلية هنا ${AR(d.bpm)} ♩/دقيقة`;if(I.perf_q&&I.perf_q[0]){const r=Math.round(100*d.bpm*spd(d)/I.perf_q[0]);h+=` (يعني تقريباً ${AR(Math.min(r,999))}٪ من أبطأ سرعة عزف معتادة)`}return h}
 function infoHTML(d){const I=d.info;if(!I)return '';const row=(k,v)=>v?`<div><b>${k}:</b> ${v}</div>`:'';
@@ -3488,12 +3491,12 @@ function play(d,q0){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();let[a,
  const end=Math.max(...L.map(n=>Math.min(n[0]+n[1],b)))-a;P.tm.push(setTimeout(stop,(end*spq+1)*1000));const bt=$('pnplay');if(bt)bt.textContent='⏸ وقف'}
 function draw(){const el=$('ptool');if(!el)return;stop();
  el.innerHTML=`<h2>مقطوعات بيانو عالمية بترقيم الأصابع</h2><p class="small">مقطوعات مشهورة كاملة أو مقاطع طويلة منها، مرتبة بخمس مستويات. كل نوتة عليها رقم الإصبع <b class="fr">بالأحمر</b>: فوق النوتة لليد اليمين، وتحتها لليد اليسار. واضغط 🎹 عشان تشوف النوتات على بيانو ٨٨ مفتاح.</p><div id="pnin"><p class="small">⏳ يحمّل المقطوعات…</p></div>`;
- data().then(D=>{const L=D.filter(d=>d.lv===S.lv);if(!S.id||!L.some(d=>d.id===S.id)){S.id=L[0].id;S.sec=-1}const d=cur(),i=L.indexOf(d);CUR=d;TM=null;STEP=0;
+ data().then(D=>{const L0=D.filter(d=>d.lv===S.lv);if(!S.id||!L0.some(d=>d.id===S.id)){S.id=L0[0].id;S.sec=-1}return loadPiece(cur()).then(()=>D)}).then(D=>{const L=D.filter(d=>d.lv===S.lv);const d=cur(),i=L.indexOf(d);CUR=d;TM=null;STEP=0;
   const nDone=D.filter(x=>done[x.id]).length;const m1=d.m0,m2=d.m0+d.nm-1;
   $('pnin').innerHTML=`<div class="sub" id="pnlv">${[1,2,3,4,5].map(l=>`<button data-pnl="${l}" class="${l===S.lv?'act':''}">${LVN[l]}</button>`).join('')}</div>
   <p class="small">خلّصت ${AR(nDone)} من ${AR(D.length)}</p>
   <div class="row"><select id="pnsel" style="flex:1;min-width:220px">${L.map((x,k)=>`<option value="${x.id}" ${x.id===S.id?'selected':''}>${done[x.id]?'✓ ':''}${AR(k+1)}. ${esc(x.t)} – ${esc(x.c)}</option>`).join('')}</select></div>
-  <div class="card" style="margin:8px 0;padding:10px 12px"><b style="font-size:17px">${esc(d.t)}</b> <span class="small">— ${esc(d.c)}</span><div class="small" dir="ltr" style="text-align:right">${esc(d.te)} — ${esc(d.ce)}</div><div class="small">🎯 ${esc(d.f)}</div><div class="small">📏 ${m1===0?`من الدخلة إلى المازورة ${AR(m2)}`:`المازورات ${AR(m1)}–${AR(m2)}`} من النوتة المطبوعة</div></div>
+  <div class="card" style="margin:8px 0;padding:10px 12px"><b style="font-size:17px">${esc(d.t)}</b> <span class="small">— ${esc(d.c)}</span><div class="small" dir="ltr" style="text-align:right">${esc(d.te)} — ${esc(d.ce)}</div><div class="small">🎯 ${esc(d.f)}</div><div class="small">📏 ${d.part==='full'?`المقطوعة كاملة (${AR(d.nm)} مازورة، والتكرارات تنعزف مرة وحدة)`:esc(d.part||'')+` · ${AR(d.nm)} مازورة`}</div></div>
   <div class="row"><button id="pnprev" ${i<=0?'disabled':''}>→ المقطوعة السابقة</button><button id="pnnext" ${i>=L.length-1?'disabled':''}>المقطوعة التالية ←</button><button id="pndone" class="${done[d.id]?'act':''}">${done[d.id]?'✓ خلّصته':'علّمه خلّصته'}</button></div>
   <div id="pninfo">${infoHTML(d)}</div>
 
@@ -4177,7 +4180,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v49 · 27 ديسمبر';
+window.APPV='v50 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
