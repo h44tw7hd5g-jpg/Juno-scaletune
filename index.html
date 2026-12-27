@@ -3449,7 +3449,7 @@ function scrubber(box,getTM,cb){if(!box||box._scr)return;box._scr=1;box.style.to
 window.SCRUB=scrubber;
 // ---------- البيانات ----------
 const LVN=[null,'١ · مبتدئ','٢ · سهل','٣ · متوسط','٤ · متقدم','٥ · صعب جداً'];
-let S={lv:1,id:null,spd:{},src:'web',kb:true,fing:true,sec:-1};try{Object.assign(S,JSON.parse(localStorage.getItem('pnset')||'{}'))}catch(e){}
+let S={lv:1,id:null,spd:{},src:'web',kb:true,fing:true,chd:true,sec:-1};try{Object.assign(S,JSON.parse(localStorage.getItem('pnset')||'{}'))}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('pndone')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('pnset',JSON.stringify(S));localStorage.setItem('pndone',JSON.stringify(done))}catch(e){}};
 let loading=null;const data=()=>{if(window.PN_DATA)return Promise.resolve(PN_DATA);if(loading)return loading;loading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='pieces.js';sc.onload=()=>res(window.PN_DATA);sc.onerror=()=>{loading=null;rej()};document.head.append(sc)});return loading};
@@ -3486,10 +3486,10 @@ function draw(){const el=$('ptool');if(!el)return;stop();
   <div id="pninfo">${infoHTML(d)}</div>
 
   <div class="card" style="margin:8px 0;padding:8px 10px"><b>أجزاء المقطوعة</b> <span class="small">(اضغط على جزء عشان تسمعه لحاله، أو اضغط على أي مازورة في النوتة ويبدأ العزف من أولها)</span><div class="pnsecs" id="pnsecs"><button data-sec="-1" class="${S.sec<0?'act':''}">كل المقطوعة</button>${d.secs.map((s,k)=>{const e=d.secs[k+1]?d.secs[k+1][0]-1:m2;return `<button data-sec="${k}" class="${S.sec===k?'act':''}"><span class="rmk">${AR(k+1)}</span> ${esc(s[1])} <span class="small">(م.${AR(s[0])}${e>s[0]?'–'+AR(e):''})</span></button>`}).join('')}</div><div class="small" id="pnsecd">${S.sec>=0&&d.secs[S.sec]?esc(d.secs[S.sec][2]):'الرقم اللي داخل المربع فوق النوتة يوريك وين يبدأ كل جزء.'}</div></div>
-  <div class="pnbar" id="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="pnplay" class="big">▶ اسمع</button><button id="pnsa" title="النوتة السابقة">◀</button><button id="pnsb" title="النوتة التالية">▶</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button></div>
+  <div class="pnbar" id="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="pnplay" class="big">▶ اسمع</button><button id="pnsa" title="النوتة السابقة">◀</button><button id="pnsb" title="النوتة التالية">▶</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button><button id="pnch" class="${S.chd!==false?'act':''}">${S.chd!==false?'الكوردات ✓':'الكوردات ✗'}</button></div>
   <div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.3" step=".05" value="${spd(d)}"> <b id="pnspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><button id="pnspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div><div class="small" id="pntm">${tmLine(d)}</div></div>
   <div id="pnkbp" style="display:${S.kb?'block':'none'}">${KB.html('pnkb')}<div class="small" id="pnstept" style="min-height:20px"></div><p class="small"><span class="rhc">■ يمين</span> · <span class="lhc">■ يسار</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة</p></div>
-  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>S.fing?m:m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,''),after:()=>{try{TM=VRV.tk.renderToTimemap({includeMeasures:true})}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
+  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>{if(!S.fing)m=m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,'');if(S.chd===false)m=m.replace(/<harm\b[^>]*>[\s\S]*?<\/harm>/g,'');return m},after:()=>{try{TM=VRV.tk.renderToTimemap({includeMeasures:true})}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
   <p class="small" style="opacity:.8">ترقيم الأصابع: الأرقام اللي كتبها المحرر في المصدر محطوطة مثل ما هي (${AR(d.nsrc)} رقم)، والباقي اقتراح محسوب بقواعد ترقيم أكاديمية منشورة (Parncutt وزملاؤه ١٩٩٧). إذا يدك ترتاح على إصبع ثاني فاعتمد اللي يريحك.</p>
   <p class="small" style="opacity:.75">المصدر: ${esc(d.src)} من Mutopia Project${d.by?` (تحرير: ${esc(d.by)})`:''} · الرخصة: ${esc(d.lic)} · التأليف نفسه ملكية عامة · الرسم بمحرك Verovio (LGPL).</p>`;
   {const ms=d.tl.map(n=>n[2]);KB.range('pnkb',Math.min(...ms),Math.max(...ms))}
@@ -3504,6 +3504,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool')||!$('pnin')
  if(b.id==='pnnext'&&i<L.length-1){S.id=L[i+1].id;S.sec=-1;save();draw()}
  if(b.id==='pnkbt'){S.kb=!S.kb;save();b.classList.toggle('act',S.kb);$('pnkbp').style.display=S.kb?'block':'none';if(S.kb){KB.render('pnkb');showStep(d)}}
  if(b.id==='pnfg'){S.fing=!S.fing;save();draw()}
+ if(b.id==='pnch'){S.chd=S.chd===false;save();draw()}
  if(b.id==='pndone'){done[S.id]=!done[S.id];if(!done[S.id])delete done[S.id];save();draw()}
  if(b.id==='pnsb'||b.id==='pnsa'){stop();STEP+=b.id==='pnsb'?1:-1;showStep(d);const os=onsets(d),q=os[STEP];if(q!=null&&window.PIANO){AUD.unlock&&AUD.unlock();d.tl.filter(n=>Math.abs(n[0]-q)<1e-6).forEach(n=>PIANO.note(n[2],.02,Math.min(1.2,n[1]*60/(d.bpm*spd(d))),.6,0))}}});
 document.addEventListener('change',e=>{if(!$('pnin'))return;if(e.target.id==='pnsel'){S.id=e.target.value;S.sec=-1;save();draw()}if(e.target.id==='pnsrc'){S.src=e.target.value;save()}});
@@ -4164,7 +4165,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v47 · 27 ديسمبر';
+window.APPV='v48 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
