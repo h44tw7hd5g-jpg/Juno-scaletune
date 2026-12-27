@@ -8,6 +8,20 @@
 <meta name="application-name" content="Badr Scale Pro">
 <meta name="theme-color" content="#16181b">
 <style>
+#curx .prohead h2{margin:0 0 6px}#curx .probar{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin:8px 0}#curx .probar i{display:block;height:100%;background:var(--acc)}
+#curx .propart{margin:18px 0 8px;color:var(--acc);font-size:17px}#curx .prolist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+#curx .prolist button{text-align:right;display:flex;flex-direction:column;gap:3px;padding:10px 12px;line-height:1.5}#curx .prolist button small{opacity:.7;font-size:12px}#curx .prolist button.rd{border-color:#0F8A6C}
+#curx .pronav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}#curx .probody{line-height:1.95}#curx .probody h3{color:var(--acc);margin-top:22px}
+#curx .prosecs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}#curx .prosecs button{font-size:13px;padding:4px 10px}
+#curx table,#prox table{border-collapse:collapse;width:100%;margin:8px 0}#curx td,#curx th{border:1px solid var(--soft);padding:5px 8px}
+.curpcs{margin:16px 0}.curpcs button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:right;margin:5px 0;padding:9px 12px;gap:2px}.curpcs button small{opacity:.7;font-size:12px}
+.curtasks ol{line-height:1.9}
+.qz{margin:20px 0;padding:14px;border:2px solid var(--acc);border-radius:12px;background:var(--soft)}.qz h3{margin:0 0 6px}
+.qzq{margin:14px 0;padding:10px;border-radius:10px;background:var(--bg,#fff)}.qzq.ok{outline:2px solid #0F8A6C}.qzq.no{outline:2px solid #C0392B}
+.qzt{margin:0 0 8px;line-height:1.8}.qzo{display:grid;gap:6px}.qzo button{text-align:right;padding:9px 12px;line-height:1.6;white-space:normal}
+.qzo button.right{background:#0F8A6C;color:#fff;border-color:#0F8A6C}.qzo button.wrong{background:#C0392B;color:#fff;border-color:#C0392B}.qzo button:disabled{opacity:1}
+.qze{margin:8px 0 0;font-size:14px;line-height:1.7}.qzs{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#pncat{margin-bottom:6px}
 #prox .prohead h2{margin:0 0 6px}
 #prox .probar{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin:8px 0}#prox .probar i{display:block;height:100%;background:var(--acc)}
 #prox .propart{margin:18px 0 8px;color:var(--acc);font-size:17px}
@@ -104,7 +118,7 @@ header p{margin:0;color:#b9bec4}
 <span id="status"></span>
 </div>
 </div></header>
-<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button data-p="info">📚 معلومات موسيقية</button><button data-p="pro">🎓 الاحتراف</button><button data-p="set" title="الإعدادات">⚙️ الإعدادات</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
+<nav id="pages"><button data-p="tune">السكيل تيون</button><button data-p="ch">الكوردات</button><button data-p="tr">التدريب</button><button data-p="lk">حركات بركات 😉</button><button data-p="tq">التقاسيم 🎻</button><button data-p="info">📚 معلومات موسيقية</button><button data-p="cur">📘 منهج البيانو</button><button data-p="pro">🎓 الاحتراف</button><button data-p="set" title="الإعدادات">⚙️ الإعدادات</button><button id="sndbtn" title="اختبار الصوت">🔊</button></nav>
 
 
 <style>
@@ -311,6 +325,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <main id="pg-info" hidden>
 <section class="card"><h2>معلومات موسيقية</h2><p class="small">معلومات وطقوس وغرائب من موسيقى العالم، مقسّمة على 12 قسم (31 بلد، أكثر من 240 معلومة) وكل قسم فيه بلدان. كل معلومة تحتها مصدرها. الرسومات تمثيلية (مو صور حقيقية).</p><div id="minfo"></div></section>
 </main>
+<main id="pg-cur" hidden><section class="card" id="curx"></section></main>
 <main id="pg-pro" hidden><section class="card" id="prox"></section></main>
 <main id="pg-set" hidden>
 <section class="card">
@@ -2206,7 +2221,7 @@ function drawC(){document.querySelectorAll('#csub button').forEach(b=>b.classLis
  if(cTab==='song')drawSongs();if(cTab==='dict'){drawDict();drawDView()}if(cTab==='prog')drawProg();if(cTab==='cof')drawCof()}
 $('csub').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cTab=b.dataset.c;drawC()}};
 let page='tune';try{page=localStorage.getItem('page')||'tune'}catch(e){}
-function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';$('pg-set').hidden=page!=='set';$('pg-info').hidden=page!=='info';if(page==='info')window.MI_draw&&MI_draw();$('pg-pro').hidden=page!=='pro';if(page==='pro')window.PRO_draw&&PRO_draw();
+function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('act',b.dataset.p===page));$('pg-tune').hidden=page!=='tune';$('pg-ch').hidden=page!=='ch';$('pg-tr').hidden=page!=='tr';$('pg-lk').hidden=page!=='lk';$('pg-tq').hidden=page!=='tq';$('pg-set').hidden=page!=='set';$('pg-info').hidden=page!=='info';if(page==='info')window.MI_draw&&MI_draw();$('pg-pro').hidden=page!=='pro';if(page==='pro')window.PRO_draw&&PRO_draw();{const pc=$('pg-cur');if(pc){pc.hidden=page!=='cur';if(page==='cur')window.CUR_draw&&CUR_draw();}}
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
@@ -2406,7 +2421,7 @@ const HELP={note:['اسمع "دو" المرجع وبعدها نوتة من ال�
  cof:['مفاتيح لين علامتين.','لين 4 علامات.','كل المفاتيح.']};
 const TITLE={note:'سماع النوتات',chord:'سماع الكوردات',int:'المسافات',scale:'السلالم والمقامات بالأذن',prog:'البروجريشن بالأذن',inv:'الانقلابات بالأذن',dict:'إملاء لحني (اسمع واعزف)',staff:'قراءة النوتة على المدرج',keysig:'قراءة الأرمادورة',cof:'اختبار دائرة الخمسات'};
 const MODES={ear:[['note','النوتات'],['chord','الكوردات'],['int','المسافات'],['scale','السلالم والمقامات'],['prog','البروجريشن'],['inv','الانقلابات'],['dict','إملاء لحني']],
- pno:[['pn','مقطوعات عالمية بالأصابع (42)'],['cls','تمارين كلاسيكية (50)'],['runs','الرانز'],['scales','السلالم بالأصابع'],['voic','الفويسنغ والانقلابات'],['metro','المترونوم والإيقاعات']],
+ pno:[['pn','مقطوعات عالمية + تمارين كلاسيكية بالأصابع'],['cls','تمارين كلاسيكية (50)'],['runs','الرانز'],['scales','السلالم بالأصابع'],['voic','الفويسنغ والانقلابات'],['metro','المترونوم والإيقاعات']],
  thy:[['staff','قراءة النوتة (سول وفا)'],['keysig','الأرمادورة'],['cof','دائرة الخمسات']],rhy:[['rhy','تمارين الإيقاع (200)']],plan:[['plan','خطة اليوم']]};
 const SECS={note:[['one','نغمة واحدة'],['oct','نغمة بأوكتافين'],['pair','نغمتين مختلفتين']],int:[['w','غربي'],['a','عربي (أرباع)']],scale:[['e','شرقي (عربي وتركي)'],['w','غربي وعالمي']],prog:[['w','غربي'],['a','عربي (مينور ومقامات)']],runs:[['w','غربي'],['a','شرقي']],metro:[['w','غربي'],['a','عربي']]};
 const secOf=()=>{const L=SECS[mode];if(!L)return null;return L.some(x=>x[0]===sec)?sec:L[0][0]};
@@ -3505,11 +3520,12 @@ function play(d,q0){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();let[a,
   T+=e-s});
  if(!any){stop();return}
  P.tm.push(setTimeout(stop,(.3+T*spq+1)*1000));const bt=$('pnplay');if(bt)bt.textContent='⏸ وقف'}
+window.PN_open=function(id){const D0=window.PN_DATA;const go=()=>{const d=(window.PN_DATA||[]).find(x=>x.id===id);if(!d)return;S.cat=d.cat||'pn';S.lv=d.lv;S.id=id;S.sec=-1;save();const pb=document.querySelector('#pages [data-p=tr]');pb&&pb.click();setTimeout(()=>{const g=document.querySelector('#tgrp [data-g=pno]');g&&g.click();setTimeout(()=>{const m=document.querySelector('#tsub [data-x=pn]');if(m&&!m.classList.contains('act'))m.click();setTimeout(()=>{window.PN_draw&&PN_draw();window.scrollTo(0,0)},60)},60)},60)};if(D0)go();else{const sc=document.createElement('script');sc.src='pieces.js';sc.onload=go;document.head.append(sc)}};
 function draw(){const el=$('ptool');if(!el)return;stop();
  el.innerHTML=`<h2>مقطوعات بيانو عالمية بترقيم الأصابع</h2><p class="small">مقطوعات مشهورة كاملة أو مقاطع طويلة منها، مرتبة بخمس مستويات. كل نوتة عليها رقم الإصبع <b class="fr">بالأحمر</b>: فوق النوتة لليد اليمين، وتحتها لليد اليسار. واضغط 🎹 عشان تشوف النوتات على بيانو ٨٨ مفتاح.</p><div id="pnin"><p class="small">⏳ يحمّل المقطوعات…</p></div>`;
- data().then(D=>{const L0=D.filter(d=>d.lv===S.lv);if(!S.id||!L0.some(d=>d.id===S.id)){S.id=L0[0].id;S.sec=-1}return loadPiece(cur()).then(()=>D)}).then(D=>{const L=D.filter(d=>d.lv===S.lv);const d=cur(),i=L.indexOf(d);CUR=d;TM=null;STEP=0;
+ data().then(D=>{const L0=D.filter(d=>d.lv===S.lv&&(d.cat||"pn")===(S.cat||"pn"));if(!S.id||!L0.some(d=>d.id===S.id)){S.id=L0[0].id;S.sec=-1}return loadPiece(cur()).then(()=>D)}).then(D=>{const L=D.filter(d=>d.lv===S.lv&&(d.cat||"pn")===(S.cat||"pn"));const d=cur(),i=L.indexOf(d);CUR=d;TM=null;STEP=0;
   const nDone=D.filter(x=>done[x.id]).length;const m1=d.m0,m2=d.m0+d.nm-1;
-  $('pnin').innerHTML=`<div class="sub" id="pnlv">${[1,2,3,4,5].map(l=>`<button data-pnl="${l}" class="${l===S.lv?'act':''}">${LVN[l]}</button>`).join('')}</div>
+  $('pnin').innerHTML=`<div class="sub" id="pncat"><button data-pncat="pn" class="${(S.cat||"pn")==="pn"?"act":""}">🎼 مقطوعات (${AR(D.filter(x=>(x.cat||"pn")==="pn").length)})</button><button data-pncat="et" class="${S.cat==="et"?"act":""}">🏋️ تمارين كلاسيكية (${AR(D.filter(x=>x.cat==="et").length)})</button></div><div class="sub" id="pnlv">${[1,2,3,4,5].filter(l=>D.some(x=>x.lv===l&&(x.cat||"pn")===(S.cat||"pn"))).map(l=>`<button data-pnl="${l}" class="${l===S.lv?'act':''}">${LVN[l]}</button>`).join('')}</div>
   <p class="small">خلّصت ${AR(nDone)} من ${AR(D.length)}</p>
   <div class="row"><select id="pnsel" style="flex:1;min-width:220px">${L.map((x,k)=>`<option value="${x.id}" ${x.id===S.id?'selected':''}>${done[x.id]?'✓ ':''}${AR(k+1)}. ${esc(x.t)} – ${esc(x.c)}</option>`).join('')}</select></div>
   <div class="card" style="margin:8px 0;padding:10px 12px"><b style="font-size:17px">${esc(d.t)}</b> <span class="small">— ${esc(d.c)}</span><div class="small" dir="ltr" style="text-align:right">${esc(d.te)} — ${esc(d.ce)}</div><div class="small">🎯 ${esc(d.f)}</div><div class="small">📏 ${d.part==='full'?`المقطوعة كاملة (${AR(d.nm)} مازورة، والتكرارات تنعزف مرة وحدة)`:esc(d.part||'')+` · ${AR(d.nm)} مازورة`}</div></div>
@@ -3526,8 +3542,8 @@ function draw(){const el=$('ptool');if(!el)return;stop();
   {const ms=d.tl.map(n=>n[2]);KB.range('pnkb',Math.min(...ms),Math.max(...ms))}
   save()}).catch(()=>{$('pnin').innerHTML='<p class="small">ما قدرت أحمّل المقطوعات، سوي تحديث.</p>'})}
 document.addEventListener('click',e=>{if(!e.target.closest('#ptool')||!$('pnin'))return;const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pnl){S.lv=+b.dataset.pnl;S.id=null;S.sec=-1;save();draw();return}
- const d=cur();if(!d)return;const L=PN_DATA.filter(x=>x.lv===S.lv),i=L.indexOf(d);
+ if(b.dataset.pnl){S.lv=+b.dataset.pnl;S.id=null;S.sec=-1;save();draw();return}if(b.dataset.pncat){S.cat=b.dataset.pncat;S.id=null;S.sec=-1;const D0=window.PN_DATA||[];const lvs=[...new Set(D0.filter(x=>(x.cat||'pn')===S.cat).map(x=>x.lv))];if(!lvs.includes(S.lv))S.lv=lvs.sort()[0]||1;save();draw();return}
+ const d=cur();if(!d)return;const L=PN_DATA.filter(x=>x.lv===S.lv&&(x.cat||"pn")===(S.cat||"pn")),i=L.indexOf(d);
  if(b.dataset.sec!=null){stop();S.sec=+b.dataset.sec;save();document.querySelectorAll('#pnsecs button').forEach(x=>x.classList.toggle('act',x===b));$('pnsecd').textContent=S.sec>=0?d.secs[S.sec][2]:'الرقم اللي داخل المربع فوق النوتة يوريك وين يبدأ كل جزء.';STEP=0;if(S.kb)showStep(d);else{const os=onsets(d);hl(os.length?idsAt(os[0]):[])}return}
  if(b.id==='pnplay'){if(P)stop();else{const r=RESUME;RESUME=null;play(d,r==null?undefined:r)}}
  if(b.id==='pnspr'){stop();delete S.spd[d.id];save();$('pnsp').value=1;$('pnspv').textContent=AR(d.bpm);b.classList.remove('act');$('pntm').innerHTML=tmLine(d)}
@@ -4145,6 +4161,32 @@ window.MI_draw=draw;window.MI_DATA=D;
 
 </script>
 <script>
+// ===== اختبارات اختيار من متعدد داخل صفحات المذاكرة =====
+(()=>{
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ST={};try{ST=JSON.parse(localStorage.getItem('qz')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('qz',JSON.stringify(ST))}catch(e){}};
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+// stable shuffle of options per question (so the right answer is not always in the same place)
+function order(key,i,n){let h=0;const s=key+':'+i;for(let k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))>>>0;const o=[...Array(n).keys()];for(let k=n-1;k>0;k--){h=(h*1103515245+12345)>>>0;const j=h%(k+1);[o[k],o[j]]=[o[j],o[k]]}return o}
+function score(key,qs){const a=ST[key]||{};let ok=0,done=0;qs.forEach((q,i)=>{if(a[i]!=null){done++;if(a[i]===q.a)ok++}});return{ok,done,n:qs.length}}
+function html(qs,key,title){if(!qs||!qs.length)return'';const a=ST[key]||{};const sc=score(key,qs);
+ let h=`<section class="qz" data-qz="${esc(key)}"><h3>📝 ${esc(title||'اختبر نفسك')}</h3><p class="small">اختر الإجابة الصحيحة. تقدر تعيد الاختبار متى ما تبي.</p>`;
+ qs.forEach((q,i)=>{const o=order(key,i,q.o.length);const ch=a[i];const ans=ch!=null;
+  h+=`<div class="qzq${ans?(ch===q.a?' ok':' no'):''}" data-i="${i}"><p class="qzt"><b>${AR(i+1)}.</b> ${esc(q.q)}</p><div class="qzo">`+
+   o.map(k=>`<button data-qi="${i}" data-qo="${k}" class="${ans?(k===q.a?'right':(k===ch?'wrong':'')):''}" ${ans?'disabled':''}>${esc(q.o[k])}</button>`).join('')+
+   `</div>${ans?`<p class="qze">${ch===q.a?'✅ صح!':'❌ مو صح.'} ${esc(q.e||'')}</p>`:''}</div>`});
+ h+=`<div class="qzs"><b>النتيجة: ${AR(sc.ok)} من ${AR(sc.n)}</b>${sc.done===sc.n?(sc.ok===sc.n?' — ممتاز! 🌟':sc.ok>=sc.n*0.7?' — زين، راجع اللي غلطت فيه.':' — راجع الدرس وجرّب مرة ثانية.'):` <span class="small">(جاوبت ${AR(sc.done)})</span>`} <button data-qreset="${esc(key)}">↺ أعد الاختبار</button></div></section>`;
+ return h}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.qz');if(!box)return;const key=box.dataset.qz;const qs=QUIZ.reg[key];if(!qs)return;
+ if(b.dataset.qreset!=null){delete ST[key];save();box.outerHTML=html(qs,key,QUIZ.title[key]);return}
+ if(b.dataset.qi!=null){const i=+b.dataset.qi,k=+b.dataset.qo;ST[key]=ST[key]||{};if(ST[key][i]!=null)return;ST[key][i]=k;save();
+  const y=window.scrollY;box.outerHTML=html(qs,key,QUIZ.title[key]);window.scrollTo(0,y)}});
+window.QUIZ={reg:{},title:{},html:(qs,key,title)=>{QUIZ.reg[key]=qs;QUIZ.title[key]=title;return html(qs,key,title)},score};
+})();
+
+</script>
+<script>
 // ===== قسم الاحتراف: كتاب من الصفر إلى المايسترو =====
 (()=>{
 const $=id=>document.getElementById(id);
@@ -4163,14 +4205,14 @@ try{Object.assign(st,JSON.parse(localStorage.getItem('pro')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('pro',JSON.stringify(st))}catch(e){}};
 let loading=false;
 function ensure(cb){if(window.PRO_DATA)return cb();if(loading)return;loading=true;const el=$('prox');if(el)el.innerHTML='<p class="small" style="text-align:center;padding:30px">⏳ يجهّز الكتاب…</p>';
- const s=document.createElement('script');s.src='pro.js';s.onload=()=>{loading=false;cb()};s.onerror=()=>{loading=false;if(el)el.innerHTML='<p style="padding:20px">ما قدرت أحمّل القسم. تأكد من الاتصال وحدّث الصفحة.</p>'};document.head.append(s)}
+ const s=document.createElement('script');s.src='pro.js';s.onload=()=>{const q=document.createElement('script');q.src='proq.js';q.onload=q.onerror=()=>{loading=false;cb()};document.head.append(q)};s.onerror=()=>{loading=false;if(el)el.innerHTML='<p style="padding:20px">ما قدرت أحمّل القسم. تأكد من الاتصال وحدّث الصفحة.</p>'};document.head.append(s)}
 const by=n=>window.PRO_DATA.find(x=>x.n===n);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&#?\w+;/g,' ').replace(/\s+/g,' ');
 function toc(){const D=window.PRO_DATA;const words=D.reduce((a,x)=>a+x.w,0),done=st.read.length;
  let h=`<div class="prohead"><h2>🎓 قسم الاحتراف</h2><p class="small">كتاب كامل من الصفر لين مستوى المايسترو: ${D.length} فصل، حوالي ${Math.round(words/250)} صفحة. مرتّب على مراحل، والمعلومات من المراجع الأكاديمية المعتمدة (أسماؤها في الفصل 17).</p>
  <div class="probar"><i style="width:${Math.round(done/D.length*100)}%"></i></div><p class="small">قريت ${done} من ${D.length} فصل${st.c0!=null&&by(st.c0)?` · <button data-open="${st.c0}">كمّل من حيث وقفت ←</button>`:''}</p>
  <input id="proq" type="search" placeholder="🔍 دوّر في الكتاب (مثلاً: فيرماتا، سماعي، تريتون)" value="${esc(st.q||'')}" style="width:100%;font-size:16px"></div><div id="prores"></div>`;
- PARTS.forEach(([p,L])=>{h+=`<h3 class="propart">${p}</h3><div class="prolist">`+L.map(n=>{const c=by(n);if(!c)return'';const r=st.read.includes(n);return`<button data-open="${n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${Math.max(1,Math.round(c.w/250))} ص ${r?'· ✓ قريته':''}</small></button>`}).join('')+'</div>'});
+ PARTS.forEach(([p,L])=>{h+=`<h3 class="propart">${p}</h3><div class="prolist">`+L.map(n=>{const c=by(n);if(!c)return'';const r=st.read.includes(n);return`<button data-open="${n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${Math.max(1,Math.round(c.w/250))} ص ${r?'· ✓ قريته':''}${window.QUIZ&&window.PRO_Q&&PRO_Q[n]?(()=>{const sc=QUIZ.score('pro'+n,PRO_Q[n]);return sc.done?` · 📝 ${sc.ok}/${sc.n}`:''})():''}</small></button>`}).join('')+'</div>'});
  return h}
 function search(q){const D=window.PRO_DATA;q=q.trim();if(q.length<2)return'';const res=[];
  D.forEach(c=>{const t=plain(c.h);let i=t.indexOf(q),k=0;while(i>=0&&k<3){res.push({n:c.n,t:c.t,s:t.slice(Math.max(0,i-60),i+q.length+80),i});k++;i=t.indexOf(q,i+q.length)}});
@@ -4179,7 +4221,7 @@ function search(q){const D=window.PRO_DATA;q=q.trim();if(q.length<2)return'';con
 function chapter(n){const c=by(n);const D=window.PRO_DATA;const ord=PARTS.flatMap(p=>p[1]).filter(x=>by(x));const k=ord.indexOf(n),pv=ord[k-1],nx=ord[k+1];const r=st.read.includes(n);
  const nav=`<div class="pronav"><button data-toc="1">☰ الفهرس</button>${pv!=null?`<button data-open="${pv}">→ السابق</button>`:''}${nx!=null?`<button data-open="${nx}">التالي ←</button>`:''}<span style="flex:1"></span><button data-fs="-1" title="تصغير الخط">ا−</button><button data-fs="1" title="تكبير الخط">ا+</button></div>`;
  return nav+`<article class="probody" style="font-size:${st.fs}px"><h2>${esc(c.t)}</h2>${c.s.length?`<div class="prosecs">${c.s.map((s,i)=>`<button data-sec="${i+1}">${esc(s)}</button>`).join('')}</div>`:''}${c.h}</article>
- <div class="row" style="justify-content:center;margin:14px 0"><button data-read="${n}" class="${r?'':'pri'}">${r?'✓ قريته (اضغط للإلغاء)':'✔ علّم إني قريت الفصل'}</button></div>`+nav}
+ ${window.QUIZ&&window.PRO_Q&&PRO_Q[n]?QUIZ.html(PRO_Q[n],'pro'+n,'اختبار الفصل'):''}<div class="row" style="justify-content:center;margin:14px 0"><button data-read="${n}" class="${r?'':'pri'}">${r?'✓ قريته (اضغط للإلغاء)':'✔ علّم إني قريت الفصل'}</button></div>`+nav}
 function render(){const el=$('prox');if(!el)return;
  if(st.c==null||!by(st.c)){el.innerHTML=toc();const q=$('proq');q.oninput=()=>{st.q=q.value;save();$('prores').innerHTML=search(q.value)};if(st.q)$('prores').innerHTML=search(st.q);return}
  el.innerHTML=chapter(st.c)}
@@ -4196,7 +4238,48 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v56 · 27 ديسمبر';
+// ===== منهج البيانو: دروس مرتبة بالمستويات + مقطوعات للتطبيق + اختبارات =====
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const LVN={1:'المستوى ١ · مبتدئ',2:'المستوى ٢ · سهل',3:'المستوى ٣ · متوسط',4:'المستوى ٤ · متقدم',5:'المستوى ٥ · صعب جداً'};
+let st={c:null,done:[],fs:17};try{Object.assign(st,JSON.parse(localStorage.getItem('cur')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('cur',JSON.stringify(st))}catch(e){}};
+let loading=false;
+function load(src){return new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>r();document.head.append(s)})}
+function ensure(cb){if(window.CUR_DATA&&window.PN_DATA)return cb();if(loading)return;loading=true;const el=$('curx');if(el)el.innerHTML='<p class="small" style="text-align:center;padding:30px">⏳ يجهّز المنهج…</p>';
+ Promise.all([window.CUR_DATA?0:load('cur.js'),window.PN_DATA?0:load('pieces.js')]).then(()=>{loading=false;if(!window.CUR_DATA){if(el)el.innerHTML='<p style="padding:20px">ما قدرت أحمّل المنهج. تأكد من الاتصال وحدّث الصفحة.</p>';return}cb()})}
+const by=n=>window.CUR_DATA.find(x=>x.n===n);
+const pc=id=>(window.PN_DATA||[]).find(x=>x.id===id);
+function qsc(c){return window.QUIZ&&c.q?QUIZ.score('cur'+c.n,c.q):{ok:0,done:0,n:0}}
+function toc(){const D=window.CUR_DATA;const done=st.done.length;
+ let h=`<div class="prohead"><h2>📘 منهج البيانو</h2><p class="small">${AR(D.length)} درس من الصفر لين الاحتراف، مرتبة على خمس مستويات. كل درس فيه شرح، ومقطوعات من التطبيق تتمرن عليها مباشرة (بالأصابع والكوردات والتشغيل)، ومهام عملية، واختبار اختيار من متعدد في آخر الدرس.</p>
+ <div class="probar"><i style="width:${Math.round(done/D.length*100)}%"></i></div><p class="small">خلّصت ${AR(done)} من ${AR(D.length)} درس${st.c0!=null&&by(st.c0)?` · <button data-copen="${st.c0}">كمّل من حيث وقفت ←</button>`:''}</p></div>`;
+ [1,2,3,4,5].forEach(l=>{const L=D.filter(c=>c.lv===l);if(!L.length)return;h+=`<h3 class="propart">${LVN[l]}</h3><div class="prolist">`+L.map(c=>{const r=st.done.includes(c.n);const s=qsc(c);return`<button data-copen="${c.n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${AR((c.pieces||[]).length)} مقطوعة${s.done?` · 📝 ${AR(s.ok)}/${AR(s.n)}`:''}${r?' · ✓ خلّصته':''}</small></button>`}).join('')+'</div>'});
+ return h}
+function lesson(n){const c=by(n);const D=window.CUR_DATA;const ord=D.map(x=>x.n).sort((a,b)=>a-b);const k=ord.indexOf(n),pv=ord[k-1],nx=ord[k+1];const r=st.done.includes(n);
+ const nav=`<div class="pronav"><button data-ctoc="1">☰ الفهرس</button>${pv!=null?`<button data-copen="${pv}">→ السابق</button>`:''}${nx!=null?`<button data-copen="${nx}">التالي ←</button>`:''}<span style="flex:1"></span><button data-cfs="-1" title="تصغير الخط">ا−</button><button data-cfs="1" title="تكبير الخط">ا+</button></div>`;
+ const P=(c.pieces||[]).map(pc).filter(Boolean);
+ const pcs=P.length?`<div class="curpcs"><h3>🎹 مقطوعات للتطبيق</h3><p class="small">اضغط على المقطوعة وتنفتح لك في قسم المقطوعات بالأصابع والكوردات.</p>${P.map(d=>`<button data-cpiece="${esc(d.id)}"><b>${esc(d.t)}</b><small>${esc(d.c)} · ${LVN[d.lv].split(' · ')[1]}${d.cat==='et'?' · تمرين':''}</small></button>`).join('')}</div>`:'';
+ const tasks=(c.tasks||[]).length?`<div class="curtasks"><h3>✅ مهام التمرين</h3><ol>${c.tasks.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:'';
+ return nav+`<article class="probody" style="font-size:${st.fs}px"><p class="small">${LVN[c.lv]}</p><h2>${esc(c.t)}</h2>${(c.s||[]).length?`<div class="prosecs">${c.s.map((s,i)=>`<button data-csec="${i+1}">${esc(s)}</button>`).join('')}</div>`:''}${c.h}</article>${pcs}${tasks}
+ ${window.QUIZ&&c.q?QUIZ.html(c.q,'cur'+c.n,'اختبار الدرس'):''}
+ <div class="row" style="justify-content:center;margin:14px 0"><button data-cdone="${n}" class="${r?'':'pri'}">${r?'✓ خلّصت الدرس (اضغط للإلغاء)':'✔ علّم إني خلّصت الدرس'}</button></div>`+nav}
+function render(){const el=$('curx');if(!el)return;if(st.c==null||!by(st.c)){el.innerHTML=toc();return}el.innerHTML=lesson(st.c)}
+document.addEventListener('click',e=>{const el=$('curx');if(!el||!el.contains(e.target))return;const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.copen!=null){st.c=+b.dataset.copen;st.c0=st.c;save();render();window.scrollTo(0,0);return}
+ if(b.dataset.ctoc){st.c=null;save();render();window.scrollTo(0,0);return}
+ if(b.dataset.cfs){st.fs=Math.max(13,Math.min(26,st.fs+ +b.dataset.cfs));save();const a=el.querySelector('.probody');if(a)a.style.fontSize=st.fs+'px';return}
+ if(b.dataset.csec){const t=el.querySelector('.probody #s'+b.dataset.csec);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.dataset.cdone!=null){const n=+b.dataset.cdone;st.done=st.done.includes(n)?st.done.filter(x=>x!==n):[...st.done,n];save();render();return}
+ if(b.dataset.cpiece){window.PN_open&&PN_open(b.dataset.cpiece);return}});
+window.CUR_draw=()=>ensure(render);
+})();
+
+</script>
+<script>
+window.APPV='v57 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
