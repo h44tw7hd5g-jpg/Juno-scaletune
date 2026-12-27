@@ -36,7 +36,7 @@
 
 </style>
 <style>#clsbox svg,#pnbox svg{background:#fff}#pnbox g.fing,#pnbox g.fing *{fill:#C0392B!important}#pnbox .pnnow,#pnbox .pnnow *{fill:#0a7cff!important;stroke:#0a7cff;filter:drop-shadow(0 0 2px #00d5ff) drop-shadow(0 0 6px #0a7cff) drop-shadow(0 0 12px rgba(0,170,255,.85))}
-.hnd{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}.hnd .hg{transition:transform .45s ease}.pnbar{background:rgba(127,127,127,.12);border-radius:10px;padding:6px 8px;margin:8px 0 4px}.pnbar button.big{font-size:17px;padding:6px 16px;font-weight:700}.pninfo summary{cursor:pointer;padding:4px 0}.pninfo div{margin:3px 0;font-size:14px;line-height:1.6}.phead{position:absolute;width:4px;border-radius:3px;background:#0a7cff;box-shadow:0 0 6px #00d5ff,0 0 14px #0a7cff,0 0 24px rgba(0,170,255,.7);opacity:0;pointer-events:none;z-index:2;transition:left .2s linear,opacity .2s}.kbz{font-size:13px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.kbz button{min-height:30px;padding:2px 9px;font-size:13px}.kb88wrap{overflow-x:auto;direction:ltr;background:#2a2a2a;border-radius:8px;padding:4px 4px 6px;margin:6px 0;-webkit-overflow-scrolling:touch}.kb88{position:relative}
+.hnd{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}.hnd .hg{transition:transform .45s ease}.pnbar{background:rgba(127,127,127,.12);border-radius:10px;padding:6px 8px;margin:8px 0 4px}.pnbar button.big{font-size:17px;padding:6px 16px;font-weight:700}.pninfo summary{cursor:pointer;padding:4px 0}.pninfo div{margin:3px 0;font-size:14px;line-height:1.6}.phead{position:absolute;width:2px;border-radius:2px;background:#0a7cff;box-shadow:0 0 3px #00d5ff,0 0 7px #0a7cff,0 0 12px rgba(0,170,255,.7);opacity:0;pointer-events:none;z-index:2;transition:left .2s linear,opacity .2s}.kbz{font-size:13px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.kbz button{min-height:30px;padding:2px 9px;font-size:13px}.kb88wrap{overflow-x:auto;direction:ltr;background:#2a2a2a;border-radius:8px;padding:4px 4px 6px;margin:6px 0;-webkit-overflow-scrolling:touch}.kb88{position:relative}
 .k88.w{position:absolute;top:0;background:#fff;border:1px solid #888;border-radius:0 0 4px 4px;box-sizing:border-box}.k88.b{position:absolute;top:0;background:#111;z-index:2;border-radius:0 0 3px 3px}
 .k88 i{position:absolute;bottom:2px;left:0;right:0;font-size:9px;color:#888;text-align:center;font-style:normal}.k88.on.rh{background:#3d8bfd}.k88.on.lh{background:#2fb36b}.k88.on.held.rh{background:#bcd6fd}.k88.on.held.lh{background:#b8e8cd}
 .k88 b{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);background:#fff;color:#C0392B;border-radius:50%;width:calc(var(--kfs) + 6px);height:calc(var(--kfs) + 6px);line-height:calc(var(--kfs) + 6px);text-align:center;font-size:var(--kfs);font-weight:800;border:1.5px solid #C0392B}.k88.b b{bottom:6%}
@@ -3426,7 +3426,7 @@ function phead(box,ids){if(!box)return;let ph=box.querySelector('.phead');if(!id
  if(getComputedStyle(box).position==='static')box.style.position='relative';
  const br=box.getBoundingClientRect(),sr=sys.getBoundingClientRect();const xs=els.filter(e=>(e.closest('g.system')||sys)===sys).map(e=>{const r=e.getBoundingClientRect();return r.left+r.width/2});const x=Math.min(...xs)-br.left;
  if(!ph){ph=document.createElement('div');ph.className='phead';box.appendChild(ph)}const top=sr.top-br.top-4;const jump=Math.abs((parseFloat(ph.style.top)||0)-top)>2;
- ph.style.transition=jump?'none':'';Object.assign(ph.style,{left:(x-2)+'px',top:top+'px',height:(sr.height+8)+'px',opacity:1});if(jump){void ph.offsetWidth;ph.style.transition=''}}
+ ph.style.transition=jump?'none':'';Object.assign(ph.style,{left:(x-1)+'px',top:top+'px',height:(sr.height+8)+'px',opacity:1});if(jump){void ph.offsetWidth;ph.style.transition=''}}
 window.PHEAD=phead;
 // ---------- البيانات ----------
 const LVN=[null,'١ · مبتدئ','٢ · سهل','٣ · متوسط','٤ · متقدم','٥ · صعب جداً'];
@@ -4145,7 +4145,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v44 · 27 ديسمبر';
+window.APPV='v45 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
