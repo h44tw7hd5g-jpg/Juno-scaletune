@@ -3482,13 +3482,29 @@ function chordEvents(d,a,b){const ev=[];const CH=(d.ch||[]);if(!CH.length)return
   else if(pm==='arp'){const seq=[v.b,v.up[0],v.up[1],v.up[2]||v.up[0]+12,v.up[1]];const st=bt>=1.5?bt/3:bt/2;let k=0;for(let t=s0;t<e0-1e-6;t+=st,k++)ev.push([t,Math.min(st*1.6,e0-t),[seq[k%seq.length]]])}});
  return ev}
 function stop(){if(P){P.tm.forEach(clearTimeout);P=null}if(window.AUD&&AUD.cut)AUD.cut();if(window.CH&&CH.stopAll)CH.stopAll();hl([]);const b=$('pnplay');if(b)b.textContent='▶ اسمع'}
-function play(d,q0){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();let[a,b]=range(d);if(q0!=null){if(q0<a-1e-6||q0>=b-1e-6)b=1e9;a=q0}const spq=60/(d.bpm*spd(d)),kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
- const L=d.tl.filter(n=>n[0]>=a-1e-6&&n[0]<b-1e-6);if(!L.length)return;
+
+// Verovio's timemap follows the repeats (performance order). Convert it to printed time (bq) and keep each note once.
+function fixTM(raw,d){const box=$('pnbox');if(!box||!raw)return raw;const mids=[...box.querySelectorAll('g.measure')].map(g=>g.id);const idx={};mids.forEach((id,i)=>idx[id]=i);
+ let base=0,mi=0;const out=[],seen=new Set();
+ raw.forEach(e=>{if(e.measureOn&&idx[e.measureOn]!=null){mi=idx[e.measureOn];base=e.qstamp}const pq=+(((d.bq[mi]??0)+(e.qstamp-base))).toFixed(4);
+  const on=(e.on||[]).filter(id=>!seen.has(id));on.forEach(id=>seen.add(id));
+  const mo=e.measureOn&&!seen.has('m:'+e.measureOn)?e.measureOn:null;if(mo)seen.add('m:'+mo);
+  if(on.length||mo){const x=Object.assign({},e,{qstamp:pq,on});if(!mo)delete x.measureOn;out.push(x)}});
+ out.sort((a,b)=>a.qstamp-b.qstamp);return out}
+// performance segments (repeats, voltas, D.C./D.S., Fine, Coda) in printed time, starting at q0
+function segsFrom(d,a,b,q0){if(!d.rt||S.sec>=0)return[[q0!=null?q0:a,b]];const R=d.rt;let k=0;if(q0!=null){k=R.findIndex(r=>q0>=r[0]-1e-6&&q0<r[1]-1e-6);if(k<0)k=0}const out=[];for(let i=k;i<R.length;i++){const s=(i===k&&q0!=null)?Math.max(R[i][0],q0):R[i][0];out.push([s,R[i][1]])}return out}
+function play(d,q0){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();let[a,b]=range(d);if(q0!=null){if(q0<a-1e-6||q0>=b-1e-6)b=1e9;}const spq=60/(d.bpm*spd(d)),kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
  const pn=(m,t,du,v)=>{if(kb)CH.play([m],t,du*.95,'kb',null,v);else PIANO.note(m,t,du,v,0)};
- if(S.pm==='orig'||!(d.ch||[]).length)L.forEach(n=>pn(n[2],.3+(n[0]-a)*spq,Math.max(.08,Math.min(n[1],b-n[0])*spq),.62));
- else{L.filter(n=>n[3]===0).forEach(n=>pn(n[2],.3+(n[0]-a)*spq,Math.max(.08,Math.min(n[1],b-n[0])*spq),.66));chordEvents(d,a,b).forEach(([t,du,ms])=>ms.forEach(m=>pn(m,.3+(t-a)*spq,Math.max(.08,du*spq),.42)))}
- const os=onsets(d).filter(q=>q>=a-1e-6&&q<b-1e-6),os0=onsets(d);os.forEach((q,i0)=>{const i=os0.indexOf(q);P.tm.push(setTimeout(()=>{if(!P)return;STEP=i;if(S.kb)showStep(d);else hl(idsAt(q))},(.3+(q-a)*spq)*1000))});
- const end=Math.max(...L.map(n=>Math.min(n[0]+n[1],b)))-a;P.tm.push(setTimeout(stop,(end*spq+1)*1000));const bt=$('pnplay');if(bt)bt.textContent='⏸ وقف'}
+ const vel=(n,dflt)=>n[5]!=null?Math.max(.18,Math.min(1,n[5]*1.05)):dflt;
+ const segs=segsFrom(d,a,b,q0!=null?q0:(S.sec>=0?a:null));let T=0,any=false;const os0=onsets(d);
+ segs.forEach(([s,e])=>{e=Math.min(e,b);if(e<=s+1e-6)return;const L=d.tl.filter(n=>n[0]>=s-1e-6&&n[0]<e-1e-6);if(L.length)any=true;
+  const at=q=>.3+(T+q-s)*spq;
+  if(S.pm==='orig'||!(d.ch||[]).length)L.forEach(n=>pn(n[2],at(n[0]),Math.max(.08,Math.min(n[1],e-n[0])*spq),vel(n,.62)));
+  else{L.filter(n=>n[3]===0).forEach(n=>pn(n[2],at(n[0]),Math.max(.08,Math.min(n[1],e-n[0])*spq),vel(n,.66)));chordEvents(d,s,e).forEach(([t,du,ms])=>ms.forEach(m=>pn(m,at(t),Math.max(.08,du*spq),.42)))}
+  os0.filter(q=>q>=s-1e-6&&q<e-1e-6).forEach(q=>{const i=os0.indexOf(q);P.tm.push(setTimeout(()=>{if(!P)return;STEP=i;if(S.kb)showStep(d);else hl(idsAt(q))},at(q)*1000))});
+  T+=e-s});
+ if(!any){stop();return}
+ P.tm.push(setTimeout(stop,(.3+T*spq+1)*1000));const bt=$('pnplay');if(bt)bt.textContent='⏸ وقف'}
 function draw(){const el=$('ptool');if(!el)return;stop();
  el.innerHTML=`<h2>مقطوعات بيانو عالمية بترقيم الأصابع</h2><p class="small">مقطوعات مشهورة كاملة أو مقاطع طويلة منها، مرتبة بخمس مستويات. كل نوتة عليها رقم الإصبع <b class="fr">بالأحمر</b>: فوق النوتة لليد اليمين، وتحتها لليد اليسار. واضغط 🎹 عشان تشوف النوتات على بيانو ٨٨ مفتاح.</p><div id="pnin"><p class="small">⏳ يحمّل المقطوعات…</p></div>`;
  data().then(D=>{const L0=D.filter(d=>d.lv===S.lv);if(!S.id||!L0.some(d=>d.id===S.id)){S.id=L0[0].id;S.sec=-1}return loadPiece(cur()).then(()=>D)}).then(D=>{const L=D.filter(d=>d.lv===S.lv);const d=cur(),i=L.indexOf(d);CUR=d;TM=null;STEP=0;
@@ -3504,7 +3520,7 @@ function draw(){const el=$('ptool');if(!el)return;stop();
   <div class="pnbar" id="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="pnplay" class="big">▶ اسمع</button><button id="pnsa" title="النوتة السابقة">◀</button><button id="pnsb" title="النوتة التالية">▶</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button><select id="pnpm" title="محاكي الكوردات"><option value="orig" ${S.pm==='orig'?'selected':''}>🎼 العزف الأصلي</option><option value="block" ${S.pm==='block'?'selected':''}>🎹 اللحن + كوردات ممسوكة</option><option value="bc" ${S.pm==='bc'?'selected':''}>🎹 اللحن + باص وكورد</option><option value="arp" ${S.pm==='arp'?'selected':''}>🎹 اللحن + أربيج</option></select><button id="pnch" class="${S.chd!==false?'act':''}">${S.chd!==false?'الكوردات ✓':'الكوردات ✗'}</button></div>
   <div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.3" step=".05" value="${spd(d)}"> <b id="pnspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><button id="pnspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div><div class="small" id="pntm">${tmLine(d)}</div></div>
   <div id="pnkbp" style="display:${S.kb?'block':'none'}">${KB.html('pnkb')}<div class="small" id="pnstept" style="min-height:20px"></div><p class="small"><span class="rhc">■ يمين</span> · <span class="lhc">■ يسار</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة</p></div>
-  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>{if(!S.fing)m=m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,'');if(S.chd===false)m=m.replace(/<harm\b[^>]*>[\s\S]*?<\/harm>/g,'');return m},after:()=>{try{TM=VRV.tk.renderToTimemap({includeMeasures:true})}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
+  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>{if(!S.fing)m=m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,'');if(S.chd===false)m=m.replace(/<harm\b[^>]*>[\s\S]*?<\/harm>/g,'');return m},after:()=>{try{TM=fixTM(VRV.tk.renderToTimemap({includeMeasures:true}),d)}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
   <p class="small" style="opacity:.8">ترقيم الأصابع: الأرقام اللي كتبها المحرر في المصدر محطوطة مثل ما هي (${AR(d.nsrc)} رقم)، والباقي اقتراح محسوب بقواعد ترقيم أكاديمية منشورة (Parncutt وزملاؤه ١٩٩٧). إذا يدك ترتاح على إصبع ثاني فاعتمد اللي يريحك.</p>
   <p class="small" style="opacity:.75">المصدر: ${esc(d.src)} من Mutopia Project${d.by?` (تحرير: ${esc(d.by)})`:''} · الرخصة: ${esc(d.lic)} · التأليف نفسه ملكية عامة · الرسم بمحرك Verovio (LGPL).</p>`;
   {const ms=d.tl.map(n=>n[2]);KB.range('pnkb',Math.min(...ms),Math.max(...ms))}
@@ -4180,7 +4196,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v55 · 27 ديسمبر';
+window.APPV='v56 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
