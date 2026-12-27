@@ -3428,13 +3428,32 @@ function phead(box,ids){if(!box)return;let ph=box.querySelector('.phead');if(!id
  if(!ph){ph=document.createElement('div');ph.className='phead';box.appendChild(ph)}const top=sr.top-br.top-4;const jump=Math.abs((parseFloat(ph.style.top)||0)-top)>2;
  ph.style.transition=jump?'none':'';Object.assign(ph.style,{left:(x-1)+'px',top:top+'px',height:(sr.height+8)+'px',opacity:1});if(jump){void ph.offsetWidth;ph.style.transition=''}}
 window.PHEAD=phead;
+// لمس النوتة: ضغطة = يعزف من أول المازورة، سحب يمين/يسار = الخط يمشي مع الإصبع بسلاسة
+function phX(box,x,sr){let ph=box.querySelector('.phead');if(!ph){ph=document.createElement('div');ph.className='phead';box.appendChild(ph)}if(getComputedStyle(box).position==='static')box.style.position='relative';const br=box.getBoundingClientRect();ph.style.transition='none';Object.assign(ph.style,{left:(x-br.left-1)+'px',top:(sr.top-br.top-4)+'px',height:(sr.height+8)+'px',opacity:1})}
+function scrubber(box,getTM,cb){if(!box||box._scr)return;box._scr=1;box.style.touchAction='pan-y';let st=null;
+ const build=()=>{const S=new Map();(getTM()||[]).forEach(e=>{if(!e.on||!e.on.length)return;const el=box.querySelector('[id="'+e.on[0]+'"]');if(!el)return;const sys=el.closest('g.system');if(!sys)return;const r=el.getBoundingClientRect();if(!S.has(sys))S.set(sys,{el:sys,r:sys.getBoundingClientRect(),pts:[]});S.get(sys).pts.push({x:r.left+r.width/2,q:e.qstamp,ids:e.on})});S.forEach(v=>v.pts.sort((a,b)=>a.x-b.x));return S};
+ const sysAt=(S,y)=>{let best=null,bd=1e9;S.forEach(v=>{const d=y<v.r.top?v.r.top-y:y>v.r.bottom?y-v.r.bottom:0;if(d<bd){bd=d;best=v}});return best};
+ const near=(v,x)=>{let p=v.pts[0];v.pts.forEach(t=>{if(Math.abs(t.x-x)<Math.abs(p.x-x))p=t});return p};
+ box.addEventListener('pointerdown',e=>{if(e.button>0)return;st={x0:e.clientX,y0:e.clientY,S:build(),mv:false,id:e.pointerId,last:null}});
+ box.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+  if(!st.mv){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2){st.mv=true;try{box.setPointerCapture(e.pointerId)}catch(x){}cb.start&&cb.start()}else return}
+  e.preventDefault();const v=sysAt(st.S,st.y0);if(!v||!v.pts.length)return;const x=Math.max(v.r.left,Math.min(v.r.right,e.clientX));phX(box,x,v.r);const p=near(v,x);if(p!==st.last){st.last=p;cb.scrub(p.q,p.ids)}});
+ const up=e=>{if(!st||e.pointerId!==st.id)return;const s=st;st=null;
+  if(s.mv){cb.end&&cb.end(s.last?s.last.q:null);return}
+  if(e.type==='pointercancel')return;
+  // ضغطة: نلقى المازورة من مكان الإصبع (حتى لو الضغطة على فراغ)
+  const v=sysAt(s.S,s.y0);if(!v)return;let mm=null;v.el.querySelectorAll('g.measure').forEach(m=>{const r=m.getBoundingClientRect();if(s.x0>=r.left-2&&s.x0<=r.right+2)mm=m});
+  if(!mm){let bd=1e9;v.el.querySelectorAll('g.measure').forEach(m=>{const r=m.getBoundingClientRect(),d=Math.min(Math.abs(s.x0-r.left),Math.abs(s.x0-r.right));if(d<bd){bd=d;mm=m}})}
+  if(mm)cb.tap(mm.id)};
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
+window.SCRUB=scrubber;
 // ---------- البيانات ----------
 const LVN=[null,'١ · مبتدئ','٢ · سهل','٣ · متوسط','٤ · متقدم','٥ · صعب جداً'];
 let S={lv:1,id:null,spd:{},src:'web',kb:true,fing:true,sec:-1};try{Object.assign(S,JSON.parse(localStorage.getItem('pnset')||'{}'))}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('pndone')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('pnset',JSON.stringify(S));localStorage.setItem('pndone',JSON.stringify(done))}catch(e){}};
 let loading=null;const data=()=>{if(window.PN_DATA)return Promise.resolve(PN_DATA);if(loading)return loading;loading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='pieces.js';sc.onload=()=>res(window.PN_DATA);sc.onerror=()=>{loading=null;rej()};document.head.append(sc)});return loading};
-let CUR=null,TM=null,STEP=-1,P=null,MQ={};
+let CUR=null,TM=null,STEP=-1,P=null,MQ={},RESUME=null;
 const cur=()=>window.PN_DATA&&PN_DATA.find(x=>x.id===S.id);
 const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};
 function tmLine(d){const I=d.info||{};let h='';if(I.tm)h+=`🎼 المؤلف كتب: <b dir="ltr">${esc(I.tm)}</b>${I.tm_ar?' — '+esc(I.tm_ar):''}`;if(I.mm_comp)h+=` · مترونوم المؤلف <b dir="ltr">${esc(I.mm_comp)}</b>`;if(I.perf)h+=` · سرعة العازفين التقريبية <b dir="ltr">${esc(I.perf)}</b>`;h+=` · سرعة التمرين الأصلية هنا ${AR(d.bpm)} ♩/دقيقة`;if(I.perf_q&&I.perf_q[0]){const r=Math.round(100*d.bpm*spd(d)/I.perf_q[0]);h+=` (يعني تقريباً ${AR(Math.min(r,999))}٪ من أبطأ سرعة عزف معتادة)`}return h}
@@ -3470,7 +3489,7 @@ function draw(){const el=$('ptool');if(!el)return;stop();
   <div class="pnbar" id="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="pnplay" class="big">▶ اسمع</button><button id="pnsa" title="النوتة السابقة">◀</button><button id="pnsb" title="النوتة التالية">▶</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button></div>
   <div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.3" step=".05" value="${spd(d)}"> <b id="pnspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><button id="pnspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div><div class="small" id="pntm">${tmLine(d)}</div></div>
   <div id="pnkbp" style="display:${S.kb?'block':'none'}">${KB.html('pnkb')}<div class="small" id="pnstept" style="min-height:20px"></div><p class="small"><span class="rhc">■ يمين</span> · <span class="lhc">■ يسار</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة</p></div>
-  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>S.fing?m:m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,''),after:()=>{try{TM=VRV.tk.renderToTimemap({includeMeasures:true})}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});if(S.kb)showStep(d)}})}</div>
+  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>S.fing?m:m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,''),after:()=>{try{TM=VRV.tk.renderToTimemap({includeMeasures:true})}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
   <p class="small" style="opacity:.8">ترقيم الأصابع: الأرقام اللي كتبها المحرر في المصدر محطوطة مثل ما هي (${AR(d.nsrc)} رقم)، والباقي اقتراح محسوب بقواعد ترقيم أكاديمية منشورة (Parncutt وزملاؤه ١٩٩٧). إذا يدك ترتاح على إصبع ثاني فاعتمد اللي يريحك.</p>
   <p class="small" style="opacity:.75">المصدر: ${esc(d.src)} من Mutopia Project${d.by?` (تحرير: ${esc(d.by)})`:''} · الرخصة: ${esc(d.lic)} · التأليف نفسه ملكية عامة · الرسم بمحرك Verovio (LGPL).</p>`;
   {const ms=d.tl.map(n=>n[2]);KB.range('pnkb',Math.min(...ms),Math.max(...ms))}
@@ -3479,7 +3498,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool')||!$('pnin')
  if(b.dataset.pnl){S.lv=+b.dataset.pnl;S.id=null;S.sec=-1;save();draw();return}
  const d=cur();if(!d)return;const L=PN_DATA.filter(x=>x.lv===S.lv),i=L.indexOf(d);
  if(b.dataset.sec!=null){stop();S.sec=+b.dataset.sec;save();document.querySelectorAll('#pnsecs button').forEach(x=>x.classList.toggle('act',x===b));$('pnsecd').textContent=S.sec>=0?d.secs[S.sec][2]:'الرقم اللي داخل المربع فوق النوتة يوريك وين يبدأ كل جزء.';STEP=0;if(S.kb)showStep(d);else{const os=onsets(d);hl(os.length?idsAt(os[0]):[])}return}
- if(b.id==='pnplay'){if(P)stop();else play(d)}
+ if(b.id==='pnplay'){if(P)stop();else{const r=RESUME;RESUME=null;play(d,r==null?undefined:r)}}
  if(b.id==='pnspr'){stop();delete S.spd[d.id];save();$('pnsp').value=1;$('pnspv').textContent=AR(d.bpm);b.classList.remove('act');$('pntm').innerHTML=tmLine(d)}
  if(b.id==='pnprev'&&i>0){S.id=L[i-1].id;S.sec=-1;save();draw()}
  if(b.id==='pnnext'&&i<L.length-1){S.id=L[i+1].id;S.sec=-1;save();draw()}
@@ -3487,9 +3506,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool')||!$('pnin')
  if(b.id==='pnfg'){S.fing=!S.fing;save();draw()}
  if(b.id==='pndone'){done[S.id]=!done[S.id];if(!done[S.id])delete done[S.id];save();draw()}
  if(b.id==='pnsb'||b.id==='pnsa'){stop();STEP+=b.id==='pnsb'?1:-1;showStep(d);const os=onsets(d),q=os[STEP];if(q!=null&&window.PIANO){AUD.unlock&&AUD.unlock();d.tl.filter(n=>Math.abs(n[0]-q)<1e-6).forEach(n=>PIANO.note(n[2],.02,Math.min(1.2,n[1]*60/(d.bpm*spd(d))),.6,0))}}});
-document.addEventListener('click',e=>{const box=e.target.closest('#pnbox');if(!box)return;const m=e.target.closest('g.measure');if(!m)return;const d=cur();if(!d)return;const q=MQ[m.id];if(q==null)return;
- // نبدأ من أول المازورة (أول ضربة) عشان الإيقاع يكون مضبوط
- const os=onsets(d).length?null:null;STEP=Math.max(0,(()=>{const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);return o.findIndex(x=>x>=q-1e-6)})());play(d,q)});
 document.addEventListener('change',e=>{if(!$('pnin'))return;if(e.target.id==='pnsel'){S.id=e.target.value;S.sec=-1;save();draw()}if(e.target.id==='pnsrc'){S.src=e.target.value;save()}});
 document.addEventListener('input',e=>{if(e.target.id==='pnsp'){const d=cur();if(!d)return;const v=+e.target.value;if(Math.abs(v-1)<.001)delete S.spd[d.id];else S.spd[d.id]=v;save();$('pnspv').textContent=AR(Math.round(d.bpm*spd(d)));$('pnspr').classList.toggle('act',spd(d)!==1);$('pntm').innerHTML=tmLine(d)}});
 window.PN_draw=draw;window.PN_stop=stop;
@@ -3506,14 +3522,14 @@ const LVD=[null,'كورالات باخ بأربع أصوات: السوبرانو
  'قطع بيانو حقيقية، ورباعيات وترية متحوّلة للبيانو: اللحن باليمين والباص باليسار.',
  'بيانو أصعب، ورباعيات بثلاث أصوات: الكمانين يمين والتشيلو يسار.',
  'راغتايم، وشوبان، وبيتهوفن: سلالم بعيدة وإيقاعات مركّبة.'];
-let S={lv:1,id:null,spd:{},src:'web',kb:false,fg:true};let CN=null,STP=0,CMQ={};const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};try{Object.assign(S,JSON.parse(localStorage.getItem('clsset')||'{}'))}catch(e){}
+let S={lv:1,id:null,spd:{},src:'web',kb:false,fg:true};let CN=null,STP=0,CMQ={},CTM=null;const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};try{Object.assign(S,JSON.parse(localStorage.getItem('clsset')||'{}'))}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('clsdone')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('clsset',JSON.stringify(S));localStorage.setItem('clsdone',JSON.stringify(done))}catch(e){}};
 let loading=null;const data=()=>{if(window.CLS_DATA)return Promise.resolve(CLS_DATA);if(loading)return loading;loading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='cls.js';sc.onload=()=>res(window.CLS_DATA);sc.onerror=()=>{loading=null;rej()};document.head.append(sc)});return loading};
 let P=null;// التشغيل الحالي
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);const NN=['دو','دو#','ري','ري#','مي','فا','فا#','صول','صول#','لا','لا#','سي'];
 // نجمع النوتات بعد الرسم: وقت البداية والنهاية والنغمة واليد (المدرج الأعلى = يمين)
-function collect(box){const tk=VRV.tk;CN=null;CMQ={};if(!tk||!box)return;let tm=[];try{tm=tk.renderToTimemap({includeMeasures:true})}catch(e){return}tm.forEach(e=>{if(e.measureOn&&CMQ[e.measureOn]==null)CMQ[e.measureOn]=e.qstamp});const on={},off={};tm.forEach(e=>{(e.on||[]).forEach(id=>{if(on[id]==null)on[id]=e.qstamp});(e.off||[]).forEach(id=>{off[id]=e.qstamp})});
+function collect(box){const tk=VRV.tk;CN=null;CMQ={};if(!tk||!box)return;let tm=[];try{tm=tk.renderToTimemap({includeMeasures:true})}catch(e){return}tm.forEach(e=>{if(e.measureOn&&CMQ[e.measureOn]==null)CMQ[e.measureOn]=e.qstamp});CTM=tm;box._scr=0;window.SCRUB&&SCRUB(box,()=>CTM,{start:()=>stop(),scrub:(q,ids)=>{const O=ons();const k=O.findIndex(x=>Math.abs(x-q)<1e-3);if(k>=0)STP=k;box.querySelectorAll('.clsnow').forEach(e=>e.classList.remove('clsnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('clsnow')});if(S.kb&&CN){const ns=CN.filter(n=>n.q<=q+1e-6&&n.e>q+1e-6).map(n=>({m:n.m,h:n.h,f:n.f,held:n.q<q-1e-6}));KB88.show('clskb',ns)}},tap:mid=>{const q=CMQ[mid];if(q==null)return;const d=CLS_DATA.find(x=>x.id===S.id);if(!d)return;const O=ons();STP=Math.max(0,O.findIndex(x=>x>=q-1e-6));play(d,q)}});const on={},off={};tm.forEach(e=>{(e.on||[]).forEach(id=>{if(on[id]==null)on[id]=e.qstamp});(e.off||[]).forEach(id=>{off[id]=e.qstamp})});
  const FG={};try{const mei=tk.getMEI();mei.replace(/<fing\b[^>]*startid="#([^"]+)"[^>]*>\s*(\d)\s*<\/fing>/g,(a,id,n)=>{FG[id]=+n})}catch(e){}
  CN=[];Object.keys(on).forEach(id=>{let mv;try{mv=tk.getMIDIValuesForElement(id)}catch(e){}if(!mv||!mv.pitch)return;const el=box.querySelector('[id="'+id+'"]');let h=0;if(el){const st=el.closest('g.staff');if(st&&st.parentNode){h=[...st.parentNode.children].filter(x=>x.classList&&x.classList.contains('staff')).indexOf(st)>0?1:0}}CN.push({id,q:on[id],e:off[id]??on[id]+.5,m:mv.pitch,h,f:S.fg?(FG[id]||0):0})})}
 const ons=()=>CN?[...new Set(CN.map(n=>+n.q.toFixed(4)))].sort((a,b)=>a-b):[];
@@ -3556,7 +3572,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool'))return;cons
  if(b.id==='clskbt'){S.kb=!S.kb;save();b.classList.toggle('act',S.kb);$('clskbp').style.display=S.kb?'block':'none';if(S.kb){KB88.render('clskb');const O=ons();if(O.length)kbAt(O[Math.min(STP,O.length-1)])}}
  if(b.id==='clssb'||b.id==='clssa'){stop();const O=ons();if(!O.length)return;STP=Math.max(0,Math.min(O.length-1,STP+(b.id==='clssb'?1:-1)));const q=O[STP];kbAt(q);if(window.PIANO){AUD.unlock&&AUD.unlock();const spq=60/(L[i].bpm*spd(L[i]));CN.filter(n=>Math.abs(n.q-q)<1e-6).forEach(n=>PIANO.note(n.m,.02,Math.min(1.2,(n.e-n.q)*spq),.6,0))}}
  if(b.id==='clsdone'){done[S.id]=!done[S.id];if(!done[S.id])delete done[S.id];save();draw()}});
-document.addEventListener('click',e=>{const box=e.target.closest('#clsbox');if(!box||!window.CLS_DATA)return;const m=e.target.closest('g.measure');if(!m)return;const q=CMQ[m.id];if(q==null)return;const d=CLS_DATA.find(x=>x.id===S.id);if(!d)return;const O=ons();STP=Math.max(0,O.findIndex(x=>x>=q-1e-6));play(d,q)});
 document.addEventListener('change',e=>{if(e.target.id==='clssel'){S.id=e.target.value;save();draw()}if(e.target.id==='clssrc'){S.src=e.target.value;save()}});
 document.addEventListener('input',e=>{if(e.target.id==='clssp'){const d=window.CLS_DATA&&CLS_DATA.find(x=>x.id===S.id);if(!d)return;const v=+e.target.value;if(Math.abs(v-1)<.001)delete S.spd[d.id];else S.spd[d.id]=v;save();$('clsspv').textContent=AR(Math.round(d.bpm*spd(d)));$('clsspr').classList.toggle('act',spd(d)!==1)}});
 window.CLS_draw=draw;window.CLS_stop=stop;
@@ -4149,7 +4164,7 @@ window.PRO_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v46 · 27 ديسمبر';
+window.APPV='v47 · 27 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
