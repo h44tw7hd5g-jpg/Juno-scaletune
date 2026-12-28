@@ -611,6 +611,7 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 </div>
 <div id="xacc" class="sub" hidden></div>
 <div class="ans" id="xans"></div>
+<p class="small" style="margin:2px 0 6px;opacity:.85">🎹 الكيبورد متصل؟ تقدر تجاوب بالعزف بدل الأزرار: النوتة، الكورد (أي جذر بنفس الأبعاد)، المسافة، الانقلاب، الإملاء، وقراءة النوتة.</p>
 <div id="xkb" hidden></div>
 <div id="xfb"></div>
 </section>
@@ -2912,6 +2913,44 @@ function draw(){
  if(!['staff','keysig','cof'].includes(mode)){$('xans').innerHTML='<span class="small">اضغط "سؤال جديد" عشان تبدأ.</span>';$('xfb').innerHTML='';curQ=null}
  drawScore();
 }
+// ===== الإجابة من الكيبورد (MIDI): اعزف الجواب بدل ما تضغط الزر =====
+const MI={buf:[],t:null,acc:null,held:new Set(),seq:[]};
+function chordIds(){return CTL.map(x=>x.id)}
+// يلقى الكورد من النوتات: يرجّع [id,root] ويفضّل إن الجذر هو أوطى نوتة
+function matchChord(notes,ids){const P=[...new Set(notes.map(pc))];if(P.length<2)return null;const low=pc(Math.min(...notes));
+ const roots=[low,...P.filter(x=>x!==low)];
+ for(const r of roots)for(const id of ids){let S;try{S=[...new Set(C.tones(C.parse(id)).map(pc))]}catch(e){continue}
+  if(S.length!==P.length)continue;const rel=new Set(P.map(p=>pc(p-r)));if(S.every(x=>rel.has(x)))return[id,r]}
+ return null}
+function chordLabel(notes){const m=matchChord(notes,chordIds());if(!m)return null;const c=C.parse(m[0]);c.r=m[1];try{c.rn=rootName(m[1],C.tones(c),qOf(c))}catch(e){c.rn=RFL[m[1]]}let t=C.symTxt(c)||RFL[m[1]];const low=pc(Math.min(...notes));if(low!==m[1])t+='/'+RFL[low];return t}
+function miBadge(txt){let b=document.getElementById('mibadge');if(!b){b=document.createElement('div');b.id='mibadge';b.style.cssText='position:fixed;left:12px;bottom:84px;z-index:60;background:var(--acc,#e0242c);color:#fff;font:800 20px/1.2 system-ui,sans-serif;padding:6px 14px;border-radius:12px;box-shadow:0 3px 12px #0005;direction:ltr;pointer-events:none;transition:opacity .3s';document.body.append(b)}
+ b.textContent='🎹 '+txt;b.style.opacity='1';clearTimeout(b._t);b._t=setTimeout(()=>b.style.opacity='0',2500)}
+const answerWith=v=>{const b=[...$('xans').querySelectorAll('[data-v]')].find(x=>String(x.dataset.v)===String(v));if(b){b.click();return true}return false};
+function miNote(msg){$('xfb').innerHTML=`<div class="small" style="padding:6px 0">🎹 ${msg}</div>`}
+function trVisible(){const el=$('xans');return el&&el.offsetParent!==null}
+function miEval(){const notes=[...MI.buf].sort((a,b)=>a-b);MI.buf=[];if(!notes.length)return;
+ const lab=notes.length>1?(chordLabel(notes)||notes.map(n=>RFL[pc(n)]).join(' ')):RFL[pc(notes[0])]+(Math.floor(notes[0]/12)-1);miBadge(lab);
+ if(!trVisible()||!curQ)return;if(MI.q!==curQ){MI.q=curQ;MI.seq=[]}
+ if(mode==='dict'){if(answered)return;notes.forEach(m0=>{let m=m0;while(m<60)m+=12;while(m>83)m-=12;const k=$('xkb').querySelector(`[data-m="${m}"]`);if(k)k.dispatchEvent(new MouseEvent('click',{bubbles:true}))});return}
+ if(answered)return;
+ if(mode==='note'){if(curQ.kind==='pair'){notes.forEach(n=>{if(!answered)answerWith(pc(n))});return}
+  if(!answerWith(pc(notes[0])))miNote(`عزفت ${RFL[pc(notes[0])]} — مو من الاختيارات في هالمستوى`);return}
+ if(mode==='chord'){const m=matchChord(notes,curQ.ids);if(m){answerWith(m[0]);return}const any=chordLabel(notes);miNote(any?`عزفت ${any} — هالنوع مو من اختيارات السؤال`:'ما عرفت الكورد اللي عزفته، جرب مرة ثانية (اضغط النوتات مع بعض)');return}
+ if(mode==='int'){if(curQ.ai){miNote('المسافات العربية فيها ربع تون، اختارها بالأزرار');return}
+  MI.seq.push(...notes);if(MI.seq.length<2){miNote(`أول نوتة ${RFL[pc(MI.seq[0])]} … اعزف الثانية`);return}
+  const[a,b]=MI.seq.slice(0,2);MI.seq=[];let d=Math.abs(b-a);while(d>12)d-=12;if(!answerWith(d))miNote(`عزفت مسافة ${INT[d]} — مو من الاختيارات في هالمستوى`);return}
+ if(mode==='inv'){const iv=C.Q[curQ.q].iv;const P=[...new Set(notes.map(pc))];if(P.length!==iv.length){miNote(`لازم تعزف ${iv.length} نوتات مع بعض`);return}
+  for(let r=0;r<12;r++){const rel=new Set(P.map(p=>pc(p-r)));if(iv.every(x=>rel.has(pc(x)))){const k=iv.findIndex(x=>pc(x+r)===pc(notes[0]));if(k>=0&&answerWith(k))return}}
+  miNote('الكورد اللي عزفته مو من نفس النوع، جرب مرة ثانية');return}
+ if(mode==='staff'){const p=pc(notes[0]);if(p===pc(curQ.midi)){acc=lv===0?0:curQ.a;answerWith(curQ.d%7);return}
+  const sp=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]][p];acc=lv===0?0:sp[1];answerWith(sp[0]);return}
+ if(['scale','prog','keysig','cof'].includes(mode))miNote('هالتمرين جوابه بالأزرار')}
+function mih(e){const d=e.data;if(!d||d.length<2)return;const t=d[0]&0xF0;
+ if(t===0x90&&d[2]>0){MI.held.add(d[1]);MI.buf.push(d[1]);clearTimeout(MI.t);MI.t=setTimeout(miEval,140)}
+ else if(t===0x80||t===0x90){MI.held.delete(d[1])}}
+function miBind(){const A=window.ST&&ST.acc;if(!A)return;A.inputs.forEach(i=>{i.removeEventListener('midimessage',mih);i.addEventListener('midimessage',mih)});if(MI.acc!==A){MI.acc=A;A.addEventListener('statechange',()=>setTimeout(miBind,50))}}
+setInterval(miBind,1500);
+window.TR_MIDI={matchChord,chordLabel,eval:ns=>{MI.buf=ns;miEval()}};
 let first=true;
 window.TR_draw=()=>{draw();if(first&&['staff','keysig','cof'].includes(mode))make();first=false};
 window.TRN={playEvents,stopEv,kbHTML,isBlack,RFL};
@@ -4371,7 +4410,7 @@ window.CUR_draw=()=>ensure(render);
 (()=>{const $=id=>document.getElementById(id);if(!$('mbrhost')||!window.MIDIBR)return;const c=localStorage.getItem('mbr_code');if(c)$('mbrin').value=c;
  MIDIBR.on(s=>{$('mbrst').textContent=s.msg||'';$('mbrst').className=/✓/.test(s.msg||'')?'ok':'';$('mbrcode').textContent=s.role==='host'?s.code:'';if(s.role==='host'){const p=MIDIBR.hostPorts();$('mbrhp').textContent=(p.ins.length?'المداخل: '+p.ins.join('، '):'ما فيه مدخل ميدي — تأكد إن الجونو موصول')+(s.peers?' · متصل معه '+s.peers+' جهاز':'')}else $('mbrhp').textContent=''});
  $('mbrhost').addEventListener('click',()=>MIDIBR.host());$('mbrjoin').addEventListener('click',()=>MIDIBR.join($('mbrin').value));$('mbrstop').addEventListener('click',()=>MIDIBR.leave())})();
-window.APPV='v58 · 28 ديسمبر';
+window.APPV='v59 · 28 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
