@@ -48,6 +48,8 @@
 #prox .prosecs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}#prox .prosecs button{font-size:12.5px;padding:5px 9px}
 #prox button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 
+.tpbox{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--line);border-radius:10px}.tpbox button{min-height:34px;min-width:38px;font-weight:800;font-size:18px;padding:0 8px}.tpbox b{min-width:2.4ch;text-align:center;color:var(--acc)}
+#mbrst.ok{color:var(--acc)}
 </style>
 <style>#clsbox svg,#pnbox svg{background:#fff}#pnbox g.fing,#pnbox g.fing *{fill:#C0392B!important}#pnbox .pnnow,#pnbox .pnnow *{fill:#0a7cff!important;stroke:#0a7cff;filter:drop-shadow(0 0 2px #00d5ff) drop-shadow(0 0 6px #0a7cff) drop-shadow(0 0 12px rgba(0,170,255,.85))}
 .hnd{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}.hnd .hg{transition:transform .45s ease}.pnbar{background:rgba(127,127,127,.12);border-radius:10px;padding:6px 8px;margin:8px 0 4px}.pnbar button.big{font-size:17px;padding:6px 16px;font-weight:700}.pninfo summary{cursor:pointer;padding:4px 0}.pninfo div{margin:3px 0;font-size:14px;line-height:1.6}.phead{position:absolute;width:2px;border-radius:2px;background:#0a7cff;box-shadow:0 0 3px #00d5ff,0 0 7px #0a7cff,0 0 12px rgba(0,170,255,.7);opacity:0;pointer-events:none;z-index:2;transition:left .2s linear,opacity .2s}.chd{font-size:18px;color:#1a3d8f;background:rgba(10,124,255,.1);padding:1px 8px;border-radius:6px}#pnbox g.harm{fill:#1a3d8f}.kbz{font-size:13px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.kbz button{min-height:30px;padding:2px 9px;font-size:13px}.kb88wrap{overflow-x:auto;direction:ltr;background:#2a2a2a;border-radius:8px;padding:4px 4px 6px;margin:6px 0;-webkit-overflow-scrolling:touch}.kb88{position:relative}
@@ -328,6 +330,16 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <main id="pg-cur" hidden><section class="card" id="curx"></section></main>
 <main id="pg-pro" hidden><section class="card" id="prox"></section></main>
 <main id="pg-set" hidden>
+<section class="card" id="mbrcard">
+<h2>🖥️ الكيبورد موصول بالكمبيوتر</h2>
+<p class="small">وصّل الجونو بالكمبيوتر بكيبل USB. التطبيق على الآيباد (أو أي جهاز ثاني) يقرأ منه ويرسل له عن طريق الشبكة. الاتصال العادي اللي تستخدمه الحين يبقى زي ما هو، والاثنين يشتغلون مع بعض.</p>
+<div class="row" style="gap:8px;flex-wrap:wrap;align-items:stretch">
+<div class="card" style="flex:1 1 260px;margin:0"><b>١) على الكمبيوتر</b><p class="small">افتح هالصفحة في <b>Chrome</b> أو <b>Edge</b> واضغط الزر. خلّ الصفحة مفتوحة.</p><button id="mbrhost" class="big">شغّل الكمبيوتر كجسر</button><div id="mbrcode" style="font:800 34px/1.2 monospace;letter-spacing:6px;margin-top:8px;direction:ltr;text-align:center"></div><div class="small" id="mbrhp"></div></div>
+<div class="card" style="flex:1 1 260px;margin:0"><b>٢) على الآيباد</b><p class="small">اكتب الرقم اللي ظهر على الكمبيوتر واضغط اتصل. بعدها يتذكره ويتصل لحاله كل مرة.</p><div class="row" style="gap:6px"><input class="tx" id="mbrin" inputmode="numeric" maxlength="6" placeholder="123456" style="font-size:22px;letter-spacing:4px;max-width:160px;direction:ltr;text-align:center"><button id="mbrjoin" class="big">اتصل</button><button id="mbrstop">افصل</button></div></div>
+</div>
+<p id="mbrst" style="font-weight:700;margin:8px 0 0"></p>
+<p class="small">لازم الجهازين يكونون متصلين بالنت (أحسن شي على نفس الواي فاي عشان ما يصير تأخير). الصوت والسكيل تيون والكوردات تروح للجونو عن طريق الكمبيوتر، والنوتات اللي تعزفها توصل للتطبيق.</p>
+</section>
 <section class="card">
 <h2>المظهر</h2>
 <p class="small">اختار لون واحد للتطبيق كامل. يتطبّق على طول وينحفظ.</p>
@@ -391,8 +403,8 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 #sndpop{position:fixed;top:60px;left:12px;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;gap:8px;max-width:300px}
 /* staff paper */
 #chart{margin:10px 0}
-.page{background:#fff;color:#111;max-width:1000px;margin:0 auto 18px;padding:22px 14px 10px;border-radius:4px;box-shadow:0 2px 14px #0003;position:relative}
-.ptitle{text-align:center;font:700 26px/1.2 Georgia,"IBM Plex Sans Arabic",serif;margin-bottom:2px}
+.page{background:linear-gradient(180deg,#fffaf0,#fff 140px);color:#111;max-width:1000px;margin:0 auto 18px;padding:22px 14px 10px;border-radius:10px;box-shadow:0 2px 14px #0003;position:relative;border-top:6px solid transparent;border-image:linear-gradient(90deg,#e0242c,#d9860b,#14955a,#1f6fd6,#8e44ad) 1}
+.ptitle{text-align:center;font:800 28px/1.25 Georgia,"IBM Plex Sans Arabic",serif;margin-bottom:2px;color:#a5121a}#slibbox[hidden]{display:none!important}#slibbox button{min-height:40px}.slegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px;font-size:12px}.slegend span{padding:2px 9px;border-radius:9px;color:#fff;font-weight:700}.snote{font-size:12px;color:#7a4b00;background:#fff3dd;border:1px solid #f3c97a;border-radius:8px;padding:5px 9px;margin:4px 0 8px}
 .psub{display:flex;justify-content:space-between;font-size:13px;color:#555;margin-bottom:6px}
 .stf{display:block;max-width:100%}
 .rowt{display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 6px}
@@ -486,11 +498,12 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 <section class="card noprint">
 <div class="row">
 <select id="songs" aria-label="الأغنية"></select>
-<button id="snew">+ أغنية جديدة</button>
+<button id="slib" hidden style="background:linear-gradient(90deg,#e0242c,#d9860b);color:#fff;border:0;font-weight:700">📚 أغاني جاهزة بالكوردات</button><button id="snew">+ أغنية جديدة</button>
 <button id="sdupl">نسخة من الأغنية</button>
 <button id="sdel">حذف الأغنية</button>
 </div>
 <div class="row">
+<div id="slibbox" hidden style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px"></div></div><div class="row">
 <input class="tx" id="stitle" placeholder="اسم الأغنية" style="flex:1 1 200px">
 <input class="tx" id="ssub" placeholder="الفنان / ملاحظة" style="flex:1 1 160px">
 </div>
@@ -650,6 +663,72 @@ input.tx{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
 
 
 <script>
+// جسر الميدي: الكيبورد موصول بالكمبيوتر، والتطبيق على الآيباد (أو أي جهاز) يقرأ منه ويرسل له عبر الشبكة.
+// المنافذ الحقيقية (لو موجودة) تبقى زي ما هي، والمنافذ اللي من الكمبيوتر تنضاف معها.
+window.MIDIBR=(()=>{
+ const LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+ let libP=null;const lib=()=>libP||(libP=new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src=LIB;s.onload=res;s.onerror=()=>{libP=null;rej(new Error('lib'))};document.head.append(s)}));
+ const subs=new Set();const emit=()=>subs.forEach(f=>{try{f(st())}catch(e){}});
+ let role=null,peer=null,conns=[],code=null,msg='',vIns=new Map(),vOuts=new Map();
+ const st=()=>({role,code,msg,peers:conns.filter(c=>c.open).length,ins:[...vIns.values()].map(p=>p.name),outs:[...vOuts.values()].map(p=>p.name)});
+ // ===== المنافذ الافتراضية على الجهاز اللي يستقبل =====
+ const accSubs=new Set();const accChanged=()=>accSubs.forEach(a=>{try{a._fire()}catch(e){}});
+ function vIn(id,name){const t=new EventTarget();let h=null;Object.assign(t,{id:'br-in-'+id,name:'🖥️ '+name,manufacturer:'Computer',type:'input',state:'connected',connection:'open',open(){return Promise.resolve(t)},close(){return Promise.resolve(t)}});
+  Object.defineProperty(t,'onmidimessage',{get:()=>h,set:f=>{if(h)t.removeEventListener('midimessage',h);h=f;if(f)t.addEventListener('midimessage',f)}});return t}
+ function vOut(id,name,conn){return{id:'br-out-'+id,name:'🖥️ '+name,manufacturer:'Computer',type:'output',state:'connected',connection:'open',open(){return Promise.resolve(this)},close(){return Promise.resolve(this)},clear(){},
+  send(d,ts){const a=Array.from(d);const go=()=>{if(conn.open)conn.send({t:'o',p:id,d:a})};const now=performance.now();if(ts&&ts>now+2)setTimeout(go,ts-now);else go()}}}
+ function deliver(pid,d){const p=vIns.get(pid);if(!p)return;const e=new Event('midimessage');e.data=new Uint8Array(d);try{Object.defineProperty(e,'receivedTime',{value:performance.now()})}catch(_){}p.dispatchEvent(e)}
+ // تجميع المنافذ الحقيقية + منافذ الكمبيوتر في كائن واحد شكله مثل MIDIAccess
+ const real0=navigator.requestMIDIAccess?navigator.requestMIDIAccess.bind(navigator):null;
+ function combined(real){const t=new EventTarget();let h=null;const merge=(r,v)=>{const m=new Map();if(r)r.forEach((p,k)=>m.set(k,p));v.forEach(p=>m.set(p.id,p));return m};
+  Object.defineProperty(t,'inputs',{get:()=>merge(real&&real.inputs,vIns)});Object.defineProperty(t,'outputs',{get:()=>merge(real&&real.outputs,vOuts)});
+  t.sysexEnabled=true;Object.defineProperty(t,'onstatechange',{get:()=>h,set:f=>{h=f}});
+  t._fire=()=>{const e=new Event('statechange');if(h)try{h(e)}catch(_){}t.dispatchEvent(e)};
+  if(real){const prev=real.onstatechange;real.addEventListener('statechange',()=>t._fire())}
+  accSubs.add(t);return t}
+ navigator.requestMIDIAccess=async function(o){let real=null,err=null;if(real0){try{real=await real0(o)}catch(e){err=e}}
+  if(!real&&!vIns.size&&!vOuts.size&&!ls('mbr_code')){if(err)throw err;throw new Error('nomidi')}return combined(real)};
+ // ===== الجهاز اللي يستقبل (الآيباد) =====
+ async function join(c){c=String(c||'').replace(/\D/g,'');if(c.length<4){msg='اكتب الرقم اللي ظاهر على الكمبيوتر';emit();return}
+  leave(true);role='client';code=c;ls('mbr_code',c);msg='يدوّر على الكمبيوتر…';emit();
+  try{await lib()}catch(e){msg='ما قدرت أحمّل أداة الاتصال، تأكد من النت';emit();return}
+  peer=new Peer();peer.on('open',()=>{const conn=peer.connect('badrsp-'+c,{reliable:true});conns=[conn];
+   conn.on('open',()=>{msg='متصل بالكمبيوتر ✓';emit();conn.send({t:'hi'})});
+   conn.on('data',m=>{if(!m||!m.t)return;if(m.t==='ports'){vIns=new Map(m.ins.map(p=>[p.id,vIn(p.id,p.name)]));vOuts=new Map(m.outs.map(p=>[p.id,vOut(p.id,p.name,conn)]));
+     vIns.forEach((p,id)=>{vIns.set(id,p)});const byId=new Map();vIns.forEach((p,id)=>byId.set(id,p));vIns=byId;msg='متصل بالكمبيوتر ✓ ('+m.ins.length+' مدخل، '+m.outs.length+' مخرج)';emit();accChanged();autoConnect()}
+    else if(m.t==='i')deliver(m.p,m.d)});
+   conn.on('close',()=>{vIns=new Map();vOuts=new Map();accChanged();msg='انقطع الاتصال بالكمبيوتر — يحاول يرجع…';emit();retry()});
+   conn.on('error',()=>{msg='ما قدرت أوصل للكمبيوتر — تأكد إن صفحة الجسر مفتوحة عليه وإن الرقم صحيح';emit();retry()})});
+  peer.on('error',e=>{msg=(e&&e.type==='peer-unavailable')?'ما لقيت كمبيوتر بهالرقم — تأكد إن صفحة الجسر مفتوحة عليه':'مشكلة في الاتصال، يحاول مرة ثانية…';emit();retry()})}
+ let rt=null;function retry(){if(role!=='client'||rt)return;rt=setTimeout(()=>{rt=null;if(role==='client'&&code&&!conns.some(c=>c.open))join(code)},4000)}
+ // لما توصل منافذ الكمبيوتر، يشبكها التطبيق لحاله (زي ضغطة "اتصل بالكيبورد")
+ function autoConnect(){const b=document.getElementById('connect');if(b&&!(window.ST&&ST.acc))b.click()}
+ function leave(keep){if(rt){clearTimeout(rt);rt=null}conns.forEach(c=>{try{c.close()}catch(e){}});conns=[];if(peer){try{peer.destroy()}catch(e){}peer=null}
+  const had=vIns.size||vOuts.size;vIns=new Map();vOuts=new Map();if(had)accChanged();if(!keep){role=null;code=null;ls('mbr_code',null);msg='';emit()}}
+ // ===== الكمبيوتر (الجسر) =====
+ let hacc=null;
+ async function host(){if(!real0){msg='هالمتصفح ما يدعم MIDI. على الكمبيوتر افتح الصفحة في Chrome أو Edge.';emit();return}
+  leave(true);role='host';msg='يطلب إذن الميدي…';emit();
+  try{hacc=await real0({sysex:true})}catch(e){msg='لازم توافق على إذن MIDI والـ SysEx';role=null;emit();return}
+  try{await lib()}catch(e){msg='ما قدرت أحمّل أداة الاتصال، تأكد من النت';emit();return}
+  let c=ls('mbr_host');if(!c){c=String(100000+Math.floor(Math.random()*900000));ls('mbr_host',c)}code=c;
+  const start=()=>{peer=new Peer('badrsp-'+c);
+   peer.on('open',()=>{msg='الجسر شغّال ✓ — اكتب الرقم في الآيباد';emit()});
+   peer.on('connection',conn=>{conns.push(conn);conn.on('open',()=>{sendPorts(conn);emit()});conn.on('data',m=>{if(!m)return;if(m.t==='hi')sendPorts(conn);if(m.t==='o'){const o=hacc.outputs.get(m.p);if(o)try{o.send(m.d)}catch(e){}}});conn.on('close',()=>{conns=conns.filter(x=>x!==conn);emit()})});
+   peer.on('error',e=>{if(e&&e.type==='unavailable-id'){msg='الرقم مستخدم، يحاول مرة ثانية…';emit();try{peer.destroy()}catch(_){}setTimeout(start,3000)}else if(e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')){msg='انقطع النت — يحاول يرجع…';emit();try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
+   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})};
+  start();
+  const bind=()=>{hacc.inputs.forEach(i=>{i.onmidimessage=e=>{if(e.data[0]===0xF8||e.data[0]===0xFE)return;const d=Array.from(e.data);conns.forEach(cn=>{if(cn.open)cn.send({t:'i',p:i.id,d})})}})};
+  bind();hacc.onstatechange=()=>{bind();conns.forEach(sendPorts);emit()};emit()}
+ function sendPorts(conn){if(!hacc||!conn.open)return;conn.send({t:'ports',ins:[...hacc.inputs.values()].map(p=>({id:p.id,name:p.name})),outs:[...hacc.outputs.values()].map(p=>({id:p.id,name:p.name}))})}
+ function hostPorts(){return hacc?{ins:[...hacc.inputs.values()].map(p=>p.name),outs:[...hacc.outputs.values()].map(p=>p.name)}:{ins:[],outs:[]}}
+ // يرجع يتصل لحاله إذا كان متصل قبل
+ const saved=ls('mbr_code');if(saved)setTimeout(()=>join(saved),800);
+ return{join,host,leave:()=>leave(false),on:f=>{subs.add(f);f(st())},off:f=>subs.delete(f),st,hostPorts}})();
+
+</script>
+<script>
 // ===== unified audio engine + classical piano =====
 window.AUD=(()=>{let ctx=null,bus=null,comp=null,mv=null,unl=false,VOL=.9;try{const x=parseFloat(localStorage.getItem('appvol'));if(x>=0&&x<=1)VOL=x}catch(e){};const SIL='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
  const get=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){}return ctx};
@@ -684,8 +763,8 @@ window.VRV=(()=>{let tk=null,pr=null;const jobs={};let seq=0;
   if(window.verovio&&verovio.module){if(verovio.module.calledRun)go();else verovio.module.onRuntimeInitialized=go;return}
   const sc=document.createElement('script');sc.src='vrv.js';sc.onload=()=>{if(verovio.module.calledRun)go();else verovio.module.onRuntimeInitialized=go};sc.onerror=()=>{pr=null;rej(new Error('vrv'))};document.head.append(sc)});return pr};
  // يرسم MusicXML إلى SVG بعرض العنصر
- const svg=(xml,W,o={})=>{const sc=o.scale||(W<500?34:W<800?40:44);tk.setOptions(Object.assign({pageWidth:Math.round(W*100/sc),scale:sc,adjustPageHeight:true,pageHeight:60000,footer:'none',header:'none',breaks:o.breaks||'auto',svgViewBox:true,pageMarginLeft:30,pageMarginRight:30,pageMarginTop:20,pageMarginBottom:10,spacingSystem:o.sys||10,justifyVertically:false,svgRemoveXlink:true,xmlIdSeed:1},o.extra||{}));
-  tk.loadData(xml);if(o.mei)tk.loadData(o.mei(tk.getMEI()));let out='';const n=tk.getPageCount();for(let p=1;p<=n;p++)out+=tk.renderToSVG(p);return out};
+ const svg=(xml,W,o={})=>{const sc=o.scale||(W<500?34:W<800?40:44);tk.setOptions(Object.assign({pageWidth:Math.round(W*100/sc),scale:sc,adjustPageHeight:true,pageHeight:60000,footer:'none',header:'none',breaks:o.breaks||'auto',svgViewBox:true,pageMarginLeft:30,pageMarginRight:30,pageMarginTop:20,pageMarginBottom:10,spacingSystem:o.sys||10,justifyVertically:false,svgRemoveXlink:true,xmlIdSeed:1,transpose:''},o.extra||{},{transpose:''}));const tr=(o.extra||{}).transpose||'';
+  tk.loadData(xml);if(o.mei){const m=o.mei(tk.getMEI());if(tr)tk.setOptions({transpose:tr});tk.loadData(m)}else if(tr){tk.setOptions({transpose:tr});tk.loadData(xml)}let out='';const n=tk.getPageCount();for(let p=1;p<=n;p++)out+=tk.renderToSVG(p);return out};
  // مكان مؤقت داخل HTML، ويتعبّى بعد ما ينضاف للصفحة
  const box=(xml,o={})=>{const id='vb'+(++seq);jobs[id]={xml,o};requestAnimationFrame(fill);return `<div class="vrvbox" id="${id}" style="min-height:${o.minH||120}px;background:#fff;border-radius:10px;direction:ltr;overflow:hidden"><div class="small" style="padding:20px;color:#888;text-align:center">⏳ يجهّز النوتة…</div></div>`};
  function fill(){const ids=Object.keys(jobs).filter(id=>document.getElementById(id));if(!ids.length)return;load().then(()=>{ids.forEach(id=>{const el=document.getElementById(id),j=jobs[id];if(!el||!j)return;delete jobs[id];
@@ -1526,7 +1605,7 @@ function fill(){
 $('out').addEventListener('change',e=>{out=acc?.outputs.get(e.target.value)||null;$('status').textContent=out?'متصل: '+out.name:''});
 $('connect').addEventListener('click',async()=>{
  if(!navigator.requestMIDIAccess){$('status').textContent='هالمتصفح ما يدعم MIDI. افتحه في Chrome أو Edge.';return}
- try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent='رفض الإذن: لازم توافق على MIDI والـ SysEx'}
+ try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent=e&&e.message==='nomidi'?'هالمتصفح ما يدعم MIDI مباشرة — استخدم Chrome أو Edge، أو وصّل الكيبورد بالكمبيوتر من ⚙️ الإعدادات':'رفض الإذن: لازم توافق على MIDI والـ SysEx'}
 });
 window.SCALES={TR,ARQ,SAQ,EGQ,WEQ,WOQ,INQ,get q(){return q}};window.ST={tune:arr=>{t=arr.map(v=>Math.max(-64,Math.min(63,Math.round(v))));draw();send(true)},raw:(m,q)=>raw(m,q),get out(){return out},ch:()=>+$('bch').value,log,get acc(){return acc}};
 try{const m=localStorage.getItem("model");if(m&&location.pathname.indexOf("xps10")<0)$("model").value=m}catch(e){}
@@ -1731,6 +1810,7 @@ const SHP=[38,35,39,36,33,37,34],FLP=[34,37,33,36,32,35,31];
 const GLP={"E050":"M 441 -245 Q 407 -251 365 -251 Q 278 -251 235 -231 Q 103 -168 48 -77 Q 7 -8 0 99 Q 0 102 -0.5 108.5 Q -1 115 -1 118 Q -1 200 44 288 Q 88 374 154 436 Q 227 504 307 563 Q 300 601 294 655 Q 289 709 289 744 Q 289 831 303.5 884 Q 318 937 358 1001 Q 410 1083 447 1083 Q 477 1083 516 991 Q 554 901 557 832 L 557 817 Q 557 740 542 690 Q 527 640 490 576 Q 436 493 392 458 Q 379 449 355 429 L 386 248 Q 402 250 414 250 Q 500 250 547 215 Q 636 150 645 31 Q 646 24 646 9 Q 646 -78 594 -142.5 Q 542 -207 465 -239 Q 469 -264 473 -292 Q 477 -320 482 -351.5 Q 487 -383 490 -401 Q 496 -438 496 -481 Q 496 -525 482 -551 Q 429 -648 324 -654 Q 322 -654 316 -654.5 Q 310 -655 308 -655 Q 257 -655 200 -628 Q 124 -592 120 -523 L 120 -512 Q 120 -468 140 -436 Q 166 -395 219 -392 L 225 -392 Q 261 -392 290 -418.5 Q 319 -445 322 -479 L 322 -488 Q 322 -564 217 -594 Q 242 -630 319 -630 Q 363 -630 401 -604.5 Q 439 -579 459 -545 Q 472 -522 472 -471 Q 472 -435 467 -404 Q 463 -378 454 -325 Q 445 -272 441 -245 Z M 461 939 Q 427 939 400 910.5 Q 373 882 357.5 837.5 Q 342 793 334 745 Q 326 697 326 653 Q 326 620 331 582 Q 404 639 458 710 Q 518 790 518 850 L 518 858 Q 512 939 463 939 L 461 939 Z M 406 119 L 460 -207 Q 570 -169 570 -46 Q 570 -31 569 -23 Q 559 119 418 119 L 406 119 Z M 382 117 Q 326 115 290 82.5 Q 254 50 254 -3 L 254 -10 Q 255 -43 279 -77.5 Q 303 -112 329 -125 Q 322 -129 319 -135 Q 206 -82 196 37 L 196 48 Q 196 95 221.5 137 Q 247 179 284 207 Q 318 232 362 243 L 333 413 Q 298 391 241 340 Q 168 276 132 221 Q 65 118 65 39 L 65 26 Q 73 -78 158 -150 Q 244 -223 361 -223 Q 398 -223 436 -214 Q 425 -148 404.5 -23 Q 384 102 382 117 Z","E260":"M 20 110 Q 74 137 113 137 Q 142 137 167 124 Q 190 112 194 86 L 198 61 Q 198 22 153 -28 Q 104 -81 88 -96 L 0 -175 L 0 469 L 20 469 L 20 110 Z M 90 106 Q 54 106 20 77 L 20 -117 Q 63 -74 91 -33 Q 123 16 123 51 Q 123 56 123.5 63 Q 124 70 124 71 Q 124 89 113 101 L 105 104 L 90 106 Z","E262":"M 136 186 L 136 355 L 153 355 L 153 191 L 197 205 L 197 114 L 153 100 L 153 -65 L 197 -53 L 197 -144 L 153 -157 L 153 -312 L 136 -312 L 136 -162 L 60 -184 L 60 -339 L 43 -339 L 43 -190 L 0 -203 L 0 -113 L 43 -99 L 43 68 L 0 54 L 0 146 L 43 159 L 43 328 L 60 328 L 60 165 L 136 186 Z M 60 73 L 60 -94 L 136 -72 L 136 96 L 60 73 Z","E080":"M 229 251 L 229 251 Z M 230 -250 Q 150 -250 85 -180 Q 20 -110 20 1 Q 20 113 80 182 Q 140 251 229 251 Q 315 251 374.5 176 Q 434 101 434 1 Q 434 -101 371 -175.5 Q 308 -250 230 -250 Z M 139 1 Q 139 -34 142.5 -67 Q 146 -100 154.5 -135.5 Q 163 -171 182 -192.5 Q 201 -214 227 -214 Q 311 -214 311 1 Q 311 34 307.5 67.5 Q 304 101 295.5 136.5 Q 287 172 269 194.5 Q 251 217 227 217 Q 203 217 185 195 Q 167 173 157.5 138.5 Q 148 104 143.5 69 Q 139 34 139 1 Z","E081":"M 68 -250 L 68 -214 Q 104 -214 117 -196 Q 129 -175 129 -139 L 129 111 L 47 -18 L 20 -5 L 127 250 L 255 250 L 255 -144 Q 255 -180 269 -197 Q 283 -214 316 -214 L 316 -250 L 68 -250 Z","E082":"M 124 -185 Q 106 -185 86 -200.5 Q 66 -216 59 -250 L 23 -250 L 20 -220 Q 20 -184 38 -157 Q 52 -133 77 -114 L 198 -32 L 235 -3 Q 256 12 273 51 Q 291 87 291 121 Q 291 157 269.5 183 Q 248 209 197 209 Q 165 209 147 201 Q 125 193 121 179 Q 125 167 131 161 L 155 144 Q 169 136 182 123 Q 189 113 189 96 Q 189 39 110 22 Q 83 22 58.5 46 Q 34 70 34 116 Q 34 168 90.5 209.5 Q 147 251 231 251 Q 254 251 277.5 247 Q 301 243 325.5 232 Q 350 221 369 205 Q 388 189 400 162 Q 412 135 412 101 Q 412 21 299 -32 L 208 -73 Q 168 -90 151 -110 L 200 -103 Q 248 -103 293 -123.5 Q 338 -144 348 -144 Q 378 -144 387 -83 L 422 -83 Q 422 -137 411.5 -173 Q 401 -209 382 -224.5 Q 363 -240 346 -245.5 Q 329 -251 308 -251 Q 243 -251 229 -244 L 239 -244 L 211 -227 Q 161 -189 124 -185 Z","E083":"M 208 250 Q 281 250 333 216 Q 385 182 385 134 Q 385 30 267 9 Q 315 5 353.5 -26 Q 392 -57 392 -107 Q 392 -154 361 -185 Q 331 -218 283 -234 L 233 -245 Q 198 -252 178 -252 Q 112 -252 65 -214 Q 46 -202 31 -180 Q 20 -160 20 -142 Q 20 -108 39 -83.5 Q 58 -59 88 -59 L 91 -61 Q 132 -61 149 -82.5 Q 166 -104 166 -131 Q 166 -141 153.5 -161.5 Q 141 -182 140 -188 Q 150 -213 177 -213 Q 213 -213 242 -191.5 Q 271 -170 271 -135 Q 271 -10 133 -10 L 133 26 Q 200 26 232 47.5 Q 264 69 264 124 Q 264 164 239.5 188 Q 215 212 177 212 Q 138 212 126 190 Q 131 183 143.5 175.5 Q 156 168 163 156 Q 170 144 170 120 Q 170 93 148 75.5 Q 126 58 99 58 Q 76 58 53 76 Q 30 94 30 134 Q 30 189 86 219.5 Q 142 250 208 250 Z","E084":"M 20 -78 Q 82 -7 110.5 64.5 Q 139 136 154 251 L 324 251 Q 315 229 277.5 173 Q 240 117 225 100 L 141 3 Q 88 -55 61 -78 L 223 -78 L 223 24 L 350 147 L 350 -78 L 407 -78 L 407 -117 L 350 -117 L 350 -151 Q 350 -216 407 -216 L 407 -250 L 163 -250 L 163 -214 Q 197 -214 210 -197 Q 223 -180 223 -144 L 223 -117 L 20 -117 L 20 -78 Z","E085":"M 161 38 Q 109 38 69 -13 L 37 -13 L 42 250 Q 132 232 200 232 Q 258 232 334 249 Q 316 135 175 135 L 125 137 Q 97 140 76 147 L 71 36 Q 128 75 200 75 Q 273 75 325 30 Q 377 -15 377 -84 Q 377 -157 315 -203.5 Q 253 -250 166 -250 Q 102 -250 61 -216.5 Q 20 -183 20 -135 Q 20 -97 43 -74.5 Q 66 -52 95 -52 Q 123 -52 143.5 -73 Q 164 -94 164 -124 Q 164 -131 160 -142 L 133 -179 Q 130 -183 130 -193 Q 130 -216 166 -216 Q 216 -216 237 -176 Q 258 -136 258 -84 Q 258 -39 231.5 -0.5 Q 205 38 161 38 Z","E086":"M 284 -91 Q 284 -60 264 -29.5 Q 244 1 217 1 Q 191 1 171.5 -33 Q 152 -67 152 -110 Q 152 -152 170 -183 Q 188 -214 220 -214 Q 252 -214 268 -176.5 Q 284 -139 284 -91 Z M 230 214 Q 195 214 167.5 172.5 Q 140 131 140 30 L 142 -6 Q 202 30 262 30 Q 323 30 362.5 -3.5 Q 402 -37 402 -91 Q 402 -161 345 -205.5 Q 288 -250 220 -250 Q 164 -250 122 -222.5 Q 80 -195 59.5 -153.5 Q 39 -112 29.5 -74.5 Q 20 -37 20 -6 Q 20 26 27 65 L 37 100 Q 66 196 135 226 Q 187 250 238 250 Q 302 250 341 215.5 Q 380 181 380 145 Q 380 107 355.5 90 Q 331 73 307 73 Q 285 73 266.5 85 Q 248 97 242 108 Q 236 117 235 133 L 246 163 Q 255 185 255 198 Q 255 214 230 214 Z","E087":"M 350 125 Q 294 79 255 79 Q 228 82 211 96 Q 186 124 163 141 Q 143 158 121 158 Q 86 158 57 92 L 20 92 L 20 247 L 57 247 Q 63 220 78 217 Q 91 219 100 225 L 110 230 L 124 240 Q 132 245 145 247 L 156 249 Q 164 250 198 250 Q 228 250 246 241.5 Q 264 233 288 207 Q 304 186 332 181 Q 372 185 386 251 L 424 250 Q 415 165 395 126 Q 388 109 374 80 L 341 20 Q 301 -47 286.5 -106.5 Q 272 -166 272 -250 L 98 -250 Q 98 -182 131 -128 Q 164 -78 237 -11 Q 315 55 332.5 75.5 Q 350 96 350 125 Z","E088":"M 195 -214 Q 271 -214 285 -146 Q 285 -107 228 -73 L 176 -44 Q 146 -30 142 -24 Q 110 -51 96.5 -70 Q 83 -89 80 -116 Q 101 -214 195 -214 Z M 301 135 Q 301 163 280.5 181.5 Q 260 200 236.5 205.5 Q 213 211 188 211 Q 156 211 133.5 197.5 Q 111 184 111 160 Q 115 134 137 110 Q 161 89 185 76 L 250 48 Q 301 88 301 135 Z M 176 -250 Q 151 -250 125 -244 Q 99 -238 72 -224.5 Q 45 -211 27.5 -183 Q 10 -155 10 -118 Q 10 -47 99 -2 Q 70 11 45 44 Q 20 77 20 117 Q 20 175 73 212 Q 126 249 198 249 L 216 249 Q 240 249 244 248 Q 255 248 274.5 241.5 Q 294 235 316 223 Q 338 211 354 188.5 Q 370 166 370 138 Q 370 82 301 22 Q 336 2 360 -30.5 Q 384 -63 384 -97 Q 384 -167 318 -208.5 Q 252 -250 176 -250 Z","E089":"M 139 107 Q 139 65 156.5 34 Q 174 3 205 3 Q 233 3 251 34.5 Q 269 66 269 113 Q 269 151 249.5 182 Q 230 213 205 213 Q 176 213 157.5 180 Q 139 147 139 107 Z M 63.5 -95 Q 84 -74 114 -74 Q 144 -74 165 -92.5 Q 186 -111 186 -139 Q 186 -150 177 -173 L 170 -189 L 165 -204 Q 168 -216 196 -216 Q 280 -216 280 3 Q 232 -33 161 -33 Q 115 -33 82 -13 Q 64 -4 52 9 Q 40 22 33.5 41 Q 27 60 25 67.5 Q 23 75 20 95 Q 20 152 69 201 Q 118 250 208 250 Q 253 250 289 233.5 Q 325 217 346 191.5 Q 367 166 381 133 Q 395 100 400 70.5 Q 405 41 405 13 Q 405 -96 344.5 -173 Q 284 -250 198 -250 Q 125 -250 84 -215.5 Q 43 -181 43 -149 Q 43 -116 63.5 -95 Z","E101":"M 460 250 L 110 -250 L 0 -250 L 350 250 L 460 250 Z","E500":"M 508 242 L 146 -242 L 0 -242 L 362 242 L 508 242 Z M 52 118 Q 52 139 65 152 Q 79 166 97 167 Q 118 167 132 155 Q 146 143 147 122 Q 147 101 134 88 Q 120 74 102 73 Q 80 73 67 85 Q 54 97 52 118 Z M 361 -121 Q 361 -100 374 -87 Q 388 -73 406 -72 Q 428 -72 441 -84 Q 454 -96 456 -117 Q 456 -138 443 -151 Q 429 -165 411 -166 Q 390 -166 376 -154 Q 362 -142 361 -121 Z"},GLW={"E050":646.0,"E260":198.0,"E262":197.0,"E080":434.0,"E081":316.0,"E082":422.0,"E083":392.0,"E084":407.0,"E085":377.0,"E086":402.0,"E087":424.0,"E088":384.0,"E089":405.0,"E101":460.0,"E500":508.0};
 const GDEF='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+Object.entries(GLP).map(([k,d])=>`<path id="cg${k}" transform="scale(1,-1)" d="${d}"/>`).join('')+'</defs></svg>';
 const gU=(k,x,y,sc)=>`<use href="#cg${k}" transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${sc})" fill="#111" pointer-events="none"/>`;
+const SECC=['#e0242c','#1f6fd6','#14955a','#d9860b','#8e44ad','#0d97a6','#c2185b','#56657a'],SECD=['#a5121a','#124c9c','#0b6b3f','#94580a','#64287e','#08717c','#8a0f3f','#3a4757'];
 function rowSvg(s,row,ri,W,first,last){
  const H=124,top=56,sp=9,bot=top+4*sp,yd=d=>bot-(d-30)*sp/2,K=sp/250;
  const ks=keySig(s.key),nk=Math.abs(ks),ac=ks>0?'E262':'E260',step=GLW[ac]*K+sp*.22;
@@ -1738,7 +1818,8 @@ function rowSvg(s,row,ri,W,first,last){
  const[tsA,tsB]=s.ts.split('/'),dw=t=>[...t].reduce((a,c)=>a+GLW['E08'+c]*K,0),tsw=first?Math.max(dw(tsA),dw(tsB)):0;
  const xts=x0+nk*step+(nk?sp*.5:0),hx=xts+(first?tsw+sp*.9:sp*.4),mw=(W-hx-4)/row.length;
  let h=`<svg class="stf" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="direction:ltr">`;
- for(let i=0;i<5;i++)h+=`<line x1="2" x2="${W-2}" y1="${top+i*sp}" y2="${top+i*sp}" stroke="#222" stroke-width="1"/>`;
+ row.forEach((bi,k)=>{const b=s.bars[bi];if(b.sc==null)return;const x=hx+k*mw,c=SECC[b.sc%8];h+=`<rect x="${x}" y="${top-36}" width="${mw}" height="${bot-top+50}" fill="${c}" fill-opacity=".07"/><rect x="${x}" y="${bot+10}" width="${mw}" height="4" fill="${c}" fill-opacity=".55"/>`});
+ for(let i=0;i<5;i++)h+=`<line x1="2" x2="${W-2}" y1="${top+i*sp}" y2="${top+i*sp}" stroke="#2b3a55" stroke-width="1"/>`;
  h+=`<line x1="2" x2="2" y1="${top}" y2="${bot}" stroke="#222" stroke-width="1.2"/>`;
  h+=gU('E050',6,yd(32),K);
  for(let k=0;k<nk;k++){const d=(ks>0?SHP:FLP)[k];h+=gU(ac,x0+k*step,yd(d),K)}
@@ -1756,13 +1837,13 @@ function rowSvg(s,row,ri,W,first,last){
   if(b.re)h+=`<circle cx="${ex-11}" cy="${top+1.5*sp}" r="2"/><circle cx="${ex-11}" cy="${top+2.5*sp}" r="2"/><line x1="${ex-7}" x2="${ex-7}" y1="${top}" y2="${bot}" stroke="#111"/><line x1="${ex-2}" x2="${ex-2}" y1="${top}" y2="${bot}" stroke="#111" stroke-width="4"/>`;
   else if(last&&k===row.length-1)h+=`<line x1="${ex-7}" x2="${ex-7}" y1="${top}" y2="${bot}" stroke="#111"/><line x1="${ex-2}" x2="${ex-2}" y1="${top}" y2="${bot}" stroke="#111" stroke-width="4"/>`;
   else h+=`<line x1="${ex}" x2="${ex}" y1="${top}" y2="${bot}" stroke="#111" stroke-width="1.2"/>`;
-  if(b.n)h+=`<text x="${x+4}" y="14" font-size="12" font-weight="700" fill="#c41d24" direction="rtl" unicode-bidi="plaintext">${esc(b.n)}</text>`;
+  if(b.n){if(b.sc!=null){const c=SECC[b.sc%8],tw=Math.min(W-x-6,[...b.n].length*7.4+16);h+=`<rect x="${x+2}" y="1" width="${tw}" height="18" rx="9" fill="${c}"/><text x="${x+2+tw/2}" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" direction="rtl" unicode-bidi="plaintext">${esc(b.n)}</text>`}else h+=`<text x="${x+4}" y="14" font-size="12" font-weight="700" fill="#c41d24" direction="rtl" unicode-bidi="plaintext">${esc(b.n)}</text>`}
   const sw=mw/b.c.length;
   b.c.forEach((c,j)=>{const cx=x+j*sw+(b.rs&&j===0?14:4),isT=tgt&&tgt[0]===bi&&tgt[1]===j;
    h+=`<rect data-b="${bi}" data-s="${j}" x="${x+j*sw+1}" y="${top-34}" width="${sw-2}" height="30" rx="4" fill="${isT?'#e0242c22':'transparent'}" stroke="${isT?'#e0242c':c?'transparent':'#bbb'}" stroke-dasharray="${c?'':'3 3'}" style="cursor:pointer"/>`;
    if(c){if(c.sim){h+=gU('E500',x+mw/2-GLW.E500*K/2,top+2*sp,K)}
     else if(c.up){const u=c.up.rn+qsym(c.up),l=c.rn+qsym(c),fs=Math.min(15,(sw-6)/(Math.max(u.length,l.length)*.62));h+=`<g pointer-events="none" font-weight="800" font-size="${fs}" fill="#111"><text x="${cx}" y="${top-22}">${esc(u)}</text><line x1="${cx}" x2="${cx+Math.max(u.length,l.length)*fs*.6}" y1="${top-19}" y2="${top-19}" stroke="#111"/><text x="${cx}" y="${top-7}">${esc(l)}</text></g>`}
-    else{const t=symTxt(c),fs=Math.min(19,(sw-6)/(t.length*.6));h+=`<text x="${cx}" y="${top-12}" font-size="${fs}" font-weight="800" fill="#111" pointer-events="none" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif">${esc(t)}</text>`}}
+    else{const t=symTxt(c),fs=Math.min(19,(sw-6)/((t.length+(c.u?.7:0))*.6)),col=b.sc!=null?SECD[b.sc%8]:'#14213d';h+=`<text x="${cx}" y="${top-12}" font-size="${fs}" font-weight="800" fill="${col}" pointer-events="none" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif">${esc(t)}${c.u?`<tspan font-size="${(fs*.62).toFixed(1)}" fill="#f07800" dy="${(-fs*.38).toFixed(1)}">?</tspan>`:''}</text>`}}
   })});
  return h+'</svg>';
 }
@@ -1772,6 +1853,7 @@ function drawSongs(){
  const W=Math.max(300,Math.min(1000,($('chart').clientWidth||760)-28)),rows=rowsOf(s);let h='';
  for(let p=0;p*s.pp<rows.length||p===0;p++){h+=`<div class="page">`;
   if(p===0)h+=`<div class="ptitle">${esc(s.title)}</div><div class="psub"><span>${esc(s.sub||'')}</span><span dir="ltr">${KEYS[s.key]} · ♩=${s.bpm}</span></div>`;
+  if(p===0){const seen=new Map();s.bars.forEach(b=>{if(b.sc!=null&&b.n&&!seen.has(b.n))seen.set(b.n,b.sc)});if(seen.size)h+=`<div class="slegend">${[...seen].map(([n,c])=>`<span style="background:${SECC[c%8]}">${esc(n)}</span>`).join('')}</div>`;if(s.note)h+=`<div class="snote">${esc(s.note)}</div>`}
   rows.slice(p*s.pp,(p+1)*s.pp).forEach((row,k)=>{const ri=p*s.pp+k;h+=rowSvg(s,row,ri,W,ri===0,ri===rows.length-1)+`<div class="rowt noprint"><button data-ra="${ri}">+ مازورة</button><button data-rd="${ri}">− مازورة</button><button data-rn="${ri}">+ مدرج بعده</button><button data-rc="${ri}">نسخ المدرج</button><button data-rs="${ri}">حدد المدرج</button></div>`});
   h+=`<div class="pfoot">${p+1}</div></div>`}
  $('chart').innerHTML=GDEF+h;
@@ -1792,6 +1874,9 @@ $('chart').addEventListener('click',e=>{
  if(el.dataset.s!==undefined){openB(i,+el.dataset.s);return}
  selB=selB.includes(i)?selB.filter(x=>x!==i):[...selB,i].sort((a,b)=>a-b);drawSongs()});
 $('songs').addEventListener('change',e=>{si=+e.target.value;selB=[];undoS=[];drawSongs()});
+function libUse(L){const box=$('slibbox');box.hidden=!box.hidden;if(box.hidden)return;box.innerHTML=`<div class="small" style="margin-bottom:6px">اختار أغنية تنضاف لقائمتك (أغانيك الحالية ما تتغير):</div>`+L.map((x,i)=>`<button data-lib="${i}">➕ ${esc(x.title)} — ${esc(x.sub||'')}</button>`).join(' ')}
+$('slib').addEventListener('click',()=>{const go=()=>libUse(window.SONG_LIB||[]);if(window.SONG_LIB)go();else{const sc=document.createElement('script');sc.src='songs_lib.js';sc.onload=go;sc.onerror=()=>{$('slibbox').hidden=false;$('slibbox').textContent='ما قدرت أحمّل المكتبة، تأكد من النت وجرب مرة ثانية'};document.head.append(sc)}});
+$('slibbox').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;const x=window.SONG_LIB[+b.dataset.lib];const song={title:x.title,sub:x.sub||'',key:x.key,bpm:x.bpm,ts:x.ts||'4/4',pp:x.pp||8,note:x.note||'',bars:x.bars.map(B=>{const o={c:B.c.map(t=>{if(!t)return null;const c=parse(t.replace(/\?$/,''));if(c&&/\?$/.test(t))c.u=1;return c})};if(B.n)o.n=B.n;if(B.nl)o.nl=1;if(B.sc!=null)o.sc=B.sc;if(B.rs)o.rs=1;if(B.re)o.re=1;return o})};songs.push(song);si=songs.length-1;selB=[];undoS=[];$('slibbox').hidden=true;drawSongs();window.scrollTo(0,$('chart').offsetTop-60)});
 $('snew').addEventListener('click',()=>{songs.push(newSong());si=songs.length-1;selB=[];drawSongs();$('stitle').focus()});
 $('sdel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{delete b.dataset.sure;b.textContent='حذف الأغنية'},3000);return}
  songs.splice(si,1);if(!songs.length)songs=[newSong()];si=0;selB=[];delete b.dataset.sure;b.textContent='حذف الأغنية';drawSongs()});
@@ -3473,6 +3558,9 @@ const cur=()=>window.PN_DATA&&PN_DATA.find(x=>x.id===S.id);
 // كل مقطوعة تنحمل لحالها لما تنفتح
 const pload={};function loadPiece(d){if(d.xml)return Promise.resolve(d);const g=window.PN_PIECE&&PN_PIECE[d.id];if(g){Object.assign(d,g);return Promise.resolve(d)}if(pload[d.id])return pload[d.id];
  pload[d.id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='pieces/'+d.id+'.js';sc.onload=()=>{Object.assign(d,PN_PIECE[d.id]);res(d)};sc.onerror=()=>{delete pload[d.id];rej()};document.head.append(sc)});return pload[d.id]}
+const TP=()=>Math.max(-12,Math.min(12,S.tp|0));
+const TPN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function trSym(t,k){if(!k||!t)return t;return t.replace(/(^|\/)([A-G])([#b♯♭]?)/g,(m,p,L,a)=>{let v={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[L]+(a==='#'||a==='♯'?1:a==='b'||a==='♭'?-1:0);v=((v+k)%12+12)%12;return p+TPN[v]})}
 const spd=d=>{if(!S.spd||typeof S.spd!=='object')S.spd={};return S.spd[d.id]??1};
 function tmLine(d){const I=d.info||{};let h='';if(I.tm)h+=`🎼 المؤلف كتب: <b dir="ltr">${esc(I.tm)}</b>${I.tm_ar?' — '+esc(I.tm_ar):''}`;if(I.mm_comp)h+=` · مترونوم المؤلف <b dir="ltr">${esc(I.mm_comp)}</b>`;if(I.perf)h+=` · سرعة العازفين التقريبية <b dir="ltr">${esc(I.perf)}</b>`;h+=` · سرعة التمرين الأصلية هنا ${AR(d.bpm)} ♩/دقيقة`;if(I.perf_q&&I.perf_q[0]){const r=Math.round(100*d.bpm*spd(d)/I.perf_q[0]);h+=` (يعني تقريباً ${AR(Math.min(r,999))}٪ من أبطأ سرعة عزف معتادة)`}return h}
 function infoHTML(d){const I=d.info;if(!I)return '';const row=(k,v)=>v?`<div><b>${k}:</b> ${v}</div>`:'';
@@ -3480,15 +3568,15 @@ function infoHTML(d){const I=d.info;if(!I)return '';const row=(k,v)=>v?`<div><b>
 // حدود الجزء المختار بالأرباع
 function range(d){if(S.sec<0||!d.secs[S.sec])return[0,1e9];const s=d.secs[S.sec],n=d.secs[S.sec+1];const q0=d.bq[s[0]-d.m0]??0;const q1=n?(d.bq[n[0]-d.m0]??1e9):1e9;return[q0,q1]}
 function onsets(d){const[a,b]=range(d);const s=[...new Set(d.tl.filter(n=>n[0]>=a-1e-6&&n[0]<b-1e-6).map(n=>+n[0].toFixed(4)))];return s.sort((x,y)=>x-y)}
-function notesAt(d,q){return d.tl.filter(n=>n[0]<=q+1e-6&&n[0]+n[1]>q+1e-6).map(n=>({m:n[2],h:n[3],f:S.fing?n[4]:0,held:n[0]<q-1e-6}))}
+function notesAt(d,q){return d.tl.filter(n=>n[0]<=q+1e-6&&n[0]+n[1]>q+1e-6).map(n=>({m:n[2]+TP(),h:n[3],f:S.fing?n[4]:0,held:n[0]<q-1e-6}))}
 function idsAt(q){if(!TM)return[];const e=TM.find(e=>Math.abs(e.qstamp-q)<1e-3);return e&&e.on?e.on:[]}
 function hl(ids){const box=$('pnbox');if(!box)return;box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});phead(box,ids)}
 function barOf(d,q){let b=d.m0;d.bq.forEach((x,i)=>{if(x<=q+1e-6)b=d.m0+i});return b}
 function showStep(d){const os=onsets(d);if(!os.length)return;STEP=Math.max(0,Math.min(STEP,os.length-1));const q=os[STEP];let ns=notesAt(d,q);const cc=chordAt(d,q);if(S.pm!=='orig'&&cc){const v=voice(cc);ns=ns.filter(n=>n.h===0).concat([v.b,...v.up].map(m=>({m,h:1,f:0})))}KB.show('pnkb',ns);hl(idsAt(q));
- const nw=ns.filter(n=>!n.held).sort((a,b)=>b.m-a.m);const t=$('pnstept');if(t)t.innerHTML=`${cc?`<b class="chd" dir="ltr">${esc(cc[1])}</b> · `:''}المازورة ${AR(barOf(d,q))} · ${AR(STEP+1)}/${AR(os.length)} · ${nw.map(n=>`<span class="${n.h?'lhc':'rhc'}">${NN[n.m%12]}${n.f?` <b class="fr">${AR(n.f)}</b>`:''}</span>`).join(' ')}`}
+ const nw=ns.filter(n=>!n.held).sort((a,b)=>b.m-a.m);const t=$('pnstept');if(t)t.innerHTML=`${cc?`<b class="chd" dir="ltr">${esc(trSym(cc[1],TP()))}</b> · `:''}المازورة ${AR(barOf(d,q))} · ${AR(STEP+1)}/${AR(os.length)} · ${nw.map(n=>`<span class="${n.h?'lhc':'rhc'}">${NN[n.m%12]}${n.f?` <b class="fr">${AR(n.f)}</b>`:''}</span>`).join(' ')}`}
 // محاكي الكوردات: اللحن باليمين + اليسار من أسماء الكوردات
 function chordAt(d,q){let c=null;(d.ch||[]).forEach(x=>{if(x[0]<=q+1e-6)c=x});return c}
-function voice(c){const bp=c[4]>=0?c[4]:c[2];let b=36+bp;if(b<38)b+=12;const pcs=c[3].map(i=>(c[2]+i)%12);const up=pcs.map(p=>{let m=48+p;if(m<52)m+=12;return m}).sort((a,b)=>a-b);return{b,up}}
+function voice(c){const tp=((TP()%12)+12)%12;const bp=((c[4]>=0?c[4]:c[2])+tp)%12;let b=36+bp;if(b<38)b+=12;const pcs=c[3].map(i=>(c[2]+tp+i)%12);const up=pcs.map(p=>{let m=48+p;if(m<52)m+=12;return m}).sort((a,b)=>a-b);return{b,up}}
 function beatLen(d){const m=(d.info&&d.info.meter)||'4/4';const[a,b]=m.split('/').map(Number);if(b===8&&a%3===0)return 1.5;if(b===8)return .5;if(b===2)return 2;return 4/b}
 function chordEvents(d,a,b){const ev=[];const CH=(d.ch||[]);if(!CH.length)return ev;const end=Math.min(b,Math.max(...d.tl.map(n=>n[0]+n[1])));const bt=beatLen(d),pm=S.pm;
  CH.forEach((c,i)=>{const s0=Math.max(a,c[0]),e0=Math.min(end,i+1<CH.length?CH[i+1][0]:end);if(e0<=s0+1e-6)return;const v=voice(c);
@@ -3509,13 +3597,13 @@ function fixTM(raw,d){const box=$('pnbox');if(!box||!raw)return raw;const mids=[
 // performance segments (repeats, voltas, D.C./D.S., Fine, Coda) in printed time, starting at q0
 function segsFrom(d,a,b,q0){if(!d.rt||S.sec>=0)return[[q0!=null?q0:a,b]];const R=d.rt;let k=0;if(q0!=null){k=R.findIndex(r=>q0>=r[0]-1e-6&&q0<r[1]-1e-6);if(k<0)k=0}const out=[];for(let i=k;i<R.length;i++){const s=(i===k&&q0!=null)?Math.max(R[i][0],q0):R[i][0];out.push([s,R[i][1]])}return out}
 function play(d,q0){stop();if(!window.AUD)return;AUD.unlock&&AUD.unlock();let[a,b]=range(d);if(q0!=null){if(q0<a-1e-6||q0>=b-1e-6)b=1e9;}const spq=60/(d.bpm*spd(d)),kb=S.src==='kb'&&window.ST&&ST.out;P={tm:[]};
- const pn=(m,t,du,v)=>{if(kb)CH.play([m],t,du*.95,'kb',null,v);else PIANO.note(m,t,du,v,0)};
+ const pn=(m0,t,du,v)=>{const m=m0+(TP()&&!pn.ch?TP():0);if(kb)CH.play([m],t,du*.95,'kb',null,v);else PIANO.note(m,t,du,v,0)};
  const vel=(n,dflt)=>n[5]!=null?Math.max(.18,Math.min(1,n[5]*1.05)):dflt;
  const segs=segsFrom(d,a,b,q0!=null?q0:(S.sec>=0?a:null));let T=0,any=false;const os0=onsets(d);
  segs.forEach(([s,e])=>{e=Math.min(e,b);if(e<=s+1e-6)return;const L=d.tl.filter(n=>n[0]>=s-1e-6&&n[0]<e-1e-6);if(L.length)any=true;
   const at=q=>.3+(T+q-s)*spq;
   if(S.pm==='orig'||!(d.ch||[]).length)L.forEach(n=>pn(n[2],at(n[0]),Math.max(.08,Math.min(n[1],e-n[0])*spq),vel(n,.62)));
-  else{L.filter(n=>n[3]===0).forEach(n=>pn(n[2],at(n[0]),Math.max(.08,Math.min(n[1],e-n[0])*spq),vel(n,.66)));chordEvents(d,s,e).forEach(([t,du,ms])=>ms.forEach(m=>pn(m,at(t),Math.max(.08,du*spq),.42)))}
+  else{L.filter(n=>n[3]===0).forEach(n=>pn(n[2],at(n[0]),Math.max(.08,Math.min(n[1],e-n[0])*spq),vel(n,.66)));chordEvents(d,s,e).forEach(([t,du,ms])=>ms.forEach(m=>{pn.ch=1;pn(m,at(t),Math.max(.08,du*spq),.42);pn.ch=0}))}
   os0.filter(q=>q>=s-1e-6&&q<e-1e-6).forEach(q=>{const i=os0.indexOf(q);P.tm.push(setTimeout(()=>{if(!P)return;STEP=i;if(S.kb)showStep(d);else hl(idsAt(q))},at(q)*1000))});
   T+=e-s});
  if(!any){stop();return}
@@ -3534,9 +3622,9 @@ function draw(){const el=$('ptool');if(!el)return;stop();
 
   <div class="card" style="margin:8px 0;padding:8px 10px"><b>أجزاء المقطوعة</b> <span class="small">(اضغط على جزء عشان تسمعه لحاله، أو اضغط على أي مازورة في النوتة ويبدأ العزف من أولها)</span><div class="pnsecs" id="pnsecs"><button data-sec="-1" class="${S.sec<0?'act':''}">كل المقطوعة</button>${d.secs.map((s,k)=>{const e=d.secs[k+1]?d.secs[k+1][0]-1:m2;return `<button data-sec="${k}" class="${S.sec===k?'act':''}"><span class="rmk">${AR(k+1)}</span> ${esc(s[1])} <span class="small">(م.${AR(s[0])}${e>s[0]?'–'+AR(e):''})</span></button>`}).join('')}</div><div class="small" id="pnsecd">${S.sec>=0&&d.secs[S.sec]?esc(d.secs[S.sec][2]):'الرقم اللي داخل المربع فوق النوتة يوريك وين يبدأ كل جزء.'}</div></div>
   <div class="pnbar" id="pnbar"><div class="row" style="align-items:center;gap:6px"><button id="pnplay" class="big">▶ اسمع</button><button id="pnsa" title="النوتة السابقة">◀</button><button id="pnsb" title="النوتة التالية">▶</button><button id="pnkbt" class="${S.kb?'act':''}">🎹 بيانو</button><button id="pnfg" class="${S.fing?'act':''}">${S.fing?'أرقام الأصابع ✓':'أرقام الأصابع ✗'}</button><select id="pnpm" title="محاكي الكوردات"><option value="orig" ${S.pm==='orig'?'selected':''}>🎼 العزف الأصلي</option><option value="block" ${S.pm==='block'?'selected':''}>🎹 اللحن + كوردات ممسوكة</option><option value="bc" ${S.pm==='bc'?'selected':''}>🎹 اللحن + باص وكورد</option><option value="arp" ${S.pm==='arp'?'selected':''}>🎹 اللحن + أربيج</option></select><button id="pnch" class="${S.chd!==false?'act':''}">${S.chd!==false?'الكوردات ✓':'الكوردات ✗'}</button></div>
-  <div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.3" step=".05" value="${spd(d)}"> <b id="pnspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><button id="pnspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div><div class="small" id="pntm">${tmLine(d)}</div></div>
+  <div class="row" style="align-items:center;gap:6px"><label class="small">السرعة <input type="range" id="pnsp" min=".3" max="1.3" step=".05" value="${spd(d)}"> <b id="pnspv">${AR(Math.round(d.bpm*spd(d)))}</b> ♩/دقيقة</label><span class="tpbox" title="الطبقة (ترانسبوز)">🎚️ الطبقة <button id="pntdn" aria-label="نزّل نص تون">−</button><b id="pntpv" dir="ltr">${TP()>0?'+':''}${AR(TP())}</b><button id="pntup" aria-label="ارفع نص تون">+</button>${TP()?'<button id="pntp0">↺</button>':''}</span><button id="pnspr" class="${spd(d)===1?'':'act'}">↺ السرعة الأصلية</button><select id="pnsrc"><option value="web" ${S.src==='web'?'selected':''}>الصوت من الجهاز</option><option value="kb" ${S.src==='kb'?'selected':''}>الصوت من الكيبورد</option></select></div><div class="small" id="pntm">${tmLine(d)}</div></div>
   <div id="pnkbp" style="display:${S.kb?'block':'none'}">${KB.html('pnkb')}<div class="small" id="pnstept" style="min-height:20px"></div><p class="small"><span class="rhc">■ يمين</span> · <span class="lhc">■ يسار</span> · <b class="fr">الرقم الأحمر</b> = الإصبع · المفتاح الفاتح = نوتة ما زالت ممسوكة</p></div>
-  <div id="pnbox">${VRV.box(d.xml,{minH:420,mei:m=>{if(!S.fing)m=m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,'');if(S.chd===false)m=m.replace(/<harm\b[^>]*>[\s\S]*?<\/harm>/g,'');return m},after:()=>{try{TM=fixTM(VRV.tk.renderToTimemap({includeMeasures:true}),d)}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
+  <div id="pnbox">${VRV.box(d.xml,{minH:420,extra:TP()?{transpose:(TP()>0?'+':'')+TP()}:{transpose:''},mei:m=>{if(!S.fing)m=m.replace(/<fing\b[^>]*>[\s\S]*?<\/fing>/g,'');if(S.chd===false)m=m.replace(/<harm\b[^>]*>[\s\S]*?<\/harm>/g,'');return m},after:()=>{try{TM=fixTM(VRV.tk.renderToTimemap({includeMeasures:true}),d)}catch(e){TM=null}MQ={};(TM||[]).forEach(e=>{if(e.measureOn&&MQ[e.measureOn]==null)MQ[e.measureOn]=e.qstamp});const bx=$('pnbox');if(bx){bx._scr=0;scrubber(bx,()=>TM,{start:()=>stop(),scrub:(q,ids)=>{const os=onsets(d),i=os.findIndex(x=>Math.abs(x-q)<1e-3);if(i>=0)STEP=i;const box=$('pnbox');box.querySelectorAll('.pnnow').forEach(e=>e.classList.remove('pnnow'));ids.forEach(id=>{const el=box.querySelector('[id="'+id+'"]');if(el)el.classList.add('pnnow')});if(S.kb){KB.show('pnkb',notesAt(d,q));const t=$('pnstept');if(t)t.textContent='المازورة '+AR(barOf(d,q))}},end:q=>{if(q==null)return;const b=barOf(d,q);RESUME=d.bq[b-d.m0]??q},tap:mid=>{const q=MQ[mid];if(q==null)return;const o=[...new Set(d.tl.map(n=>+n[0].toFixed(4)))].sort((x,y)=>x-y);STEP=Math.max(0,o.findIndex(x=>x>=q-1e-6));play(d,q)}})}if(S.kb)showStep(d)}})}</div>
   <p class="small" style="opacity:.8">ترقيم الأصابع: الأرقام اللي كتبها المحرر في المصدر محطوطة مثل ما هي (${AR(d.nsrc)} رقم)، والباقي اقتراح محسوب بقواعد ترقيم أكاديمية منشورة (Parncutt وزملاؤه ١٩٩٧). إذا يدك ترتاح على إصبع ثاني فاعتمد اللي يريحك.</p>
   <p class="small" style="opacity:.75">المصدر: ${esc(d.src)} من Mutopia Project${d.by?` (تحرير: ${esc(d.by)})`:''} · الرخصة: ${esc(d.lic)} · التأليف نفسه ملكية عامة · الرسم بمحرك Verovio (LGPL).</p>`;
   {const ms=d.tl.map(n=>n[2]);KB.range('pnkb',Math.min(...ms),Math.max(...ms))}
@@ -3551,6 +3639,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ptool')||!$('pnin')
  if(b.id==='pnnext'&&i<L.length-1){S.id=L[i+1].id;S.sec=-1;save();draw()}
  if(b.id==='pnkbt'){S.kb=!S.kb;save();b.classList.toggle('act',S.kb);$('pnkbp').style.display=S.kb?'block':'none';if(S.kb){KB.render('pnkb');showStep(d)}}
  if(b.id==='pnfg'){S.fing=!S.fing;save();draw()}
+ if(b.id==='pntup'||b.id==='pntdn'||b.id==='pntp0'){stop();S.tp=b.id==='pntp0'?0:Math.max(-12,Math.min(12,TP()+(b.id==='pntup'?1:-1)));save();draw();return}
  if(b.id==='pnch'){S.chd=S.chd===false;save();draw()}
  if(b.id==='pndone'){done[S.id]=!done[S.id];if(!done[S.id])delete done[S.id];save();draw()}
  if(b.id==='pnsb'||b.id==='pnsa'){stop();STEP+=b.id==='pnsb'?1:-1;showStep(d);const os=onsets(d),q=os[STEP];if(q!=null&&window.PIANO){AUD.unlock&&AUD.unlock();d.tl.filter(n=>Math.abs(n[0]-q)<1e-6).forEach(n=>PIANO.note(n[2],.02,Math.min(1.2,n[1]*60/(d.bpm*spd(d))),.6,0))}}});
@@ -4279,7 +4368,10 @@ window.CUR_draw=()=>ensure(render);
 
 </script>
 <script>
-window.APPV='v57 · 27 ديسمبر';
+(()=>{const $=id=>document.getElementById(id);if(!$('mbrhost')||!window.MIDIBR)return;const c=localStorage.getItem('mbr_code');if(c)$('mbrin').value=c;
+ MIDIBR.on(s=>{$('mbrst').textContent=s.msg||'';$('mbrst').className=/✓/.test(s.msg||'')?'ok':'';$('mbrcode').textContent=s.role==='host'?s.code:'';if(s.role==='host'){const p=MIDIBR.hostPorts();$('mbrhp').textContent=(p.ins.length?'المداخل: '+p.ins.join('، '):'ما فيه مدخل ميدي — تأكد إن الجونو موصول')+(s.peers?' · متصل معه '+s.peers+' جهاز':'')}else $('mbrhp').textContent=''});
+ $('mbrhost').addEventListener('click',()=>MIDIBR.host());$('mbrjoin').addEventListener('click',()=>MIDIBR.join($('mbrin').value));$('mbrstop').addEventListener('click',()=>MIDIBR.leave())})();
+window.APPV='v58 · 28 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
