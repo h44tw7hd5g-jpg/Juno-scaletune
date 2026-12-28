@@ -3277,7 +3277,7 @@ const LVL=[null,
  {n:'السكستولة والتريبل كروش',d:'ست نوتات في الضربة، وتريبل كروش.',m:['4/4','2/4'],bpm:50,c:15},
  {n:'الدوبل كروش بنقطة',d:'دوبل بنقطة + تريبل كروش.',m:['4/4','2/4'],bpm:50,c:15},
  {n:'التوزيع 3+3+2 والموازين العرجاء',d:'تريسيو (3+3+2)، و 5/4 و 7/8 بكل اللي قبل.',m:['4/4','5/4','7/8'],bpm:56,c:15},
-];
+ {n:'تمارين إيقاع صغيرة',d:'تمارين قصيرة (مازورتين) من خلايا ضربة وحدة، تتدرج من النوار والثمن لين الدبل كروش والثلاثيات والنقطة. كل 5 تمارين تضيف شكل جديد.',m:['4/4'],bpm:70,c:50}];
 const FORMS={none:'مستقيم',rep:'إعادة',rep2:'إعادتين',volta:'نهاية أولى وثانية',volta3:'إعادة ×3 بنهايات',dcfine:'D.C. al Fine',dccoda:'D.C. al Coda',dsfine:'D.S. al Fine',dscoda:'D.S. al Coda',repds:'إعادة + D.S. al Coda',dss:'D.S. ثم D.S.S. al Coda',dsvolta:'نهايات + D.S. al Fine'};
 const formsFor=L=>L<=4?['none','rep']:L<=8?['rep','rep2','volta','dcfine']:L<=12?['volta','volta3','dcfine','dccoda','dsfine','rep2']:['volta3','dccoda','dsfine','dscoda','repds','dsvolta','volta'];
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -3295,7 +3295,16 @@ function gen78(R,V){const pick=L=>{const f=(L===36?C68[15].concat(C68[16]).map(c
 function endBar(R,V,barT,beatT,b){if(barT===84){const g=gen78(R,V);g[2]=[N(36)];return g}const bar=genBar(R,V,barT,beatT,b);
  let t=0;const out=[];for(const c of bar){const L=clen(c);if(t+L>barT-beatT)break;out.push(c);t+=L}const rest=barT-t;
  if(b!==8&&(rest===48||rest===72||rest===96||rest===24))out.push([N(rest)]);else{let r=rest;while(r>0){const d=r>=beatT?beatT:r;out.push([N(d)]);r-=d}}return out}
+// تمارين إيقاع صغيرة: 50 تمرين، كل واحد مازورتين من خلايا ضربة وحدة، من السهل للمتوسط
+const SMT=[[[N(24)],[N(24,1)]],[[N(12),N(12)]],CELLS[5],CELLS[8],CELLS[9],CELLS[10],CELLS[11],CELLS[12],CELLS[13],CELLS[19].filter(c=>clen(c)===24)];
+function genSmall(ex,pitched){const R=rng(ex*7907+31);const t=Math.min(9,Math.floor((ex-1)/5));const V=[];for(let k=0;k<=t;k++)SMT[k].forEach(c=>V.push(c));
+ const NEW=SMT[t];const cells=[];for(let i=0;i<8;i++)cells.push(V[Math.floor(R()*V.length)]);
+ const pos=[1,2,5,6].sort(()=>R()-.5);for(let k=0;k<2;k++)cells[pos[k]]=NEW[Math.floor(R()*NEW.length)];cells[7]=t<1?[N(24)]:cells[7];
+ const M=[{notes:cells.slice(0,4).map(c=>c.map(n=>[...n]))},{notes:cells.slice(4).map(c=>c.map(n=>[...n]))}];
+ if(pitched){let d=34;M.forEach(bar=>bar.notes.forEach(c=>c.forEach(nn=>{if(nn[1])return;d+=[-2,-1,0,1,2][Math.floor(R()*5)];d=Math.max(28,Math.min(40,d));nn[3]=d})))}
+ return{L:21,ex,m:'4/4',a:4,b:4,barT:96,beatT:24,form:'none',M,pitched}}
 function gen(L,ex,pitched){
+ if(L===21)return genSmall(ex,pitched);
  const R=rng(L*7919+ex*104729+(pitched?13:0));const lv=LVL[L],m=lv.m[Math.floor(R()*lv.m.length)];const[a,b]=m.split('/').map(Number);
  const barT=b===8?a*12:a*24,beatT=b===8?(a%3===0?36:12):24,V=vocab(L,m);
  const fl=formsFor(L),form=fl[Math.floor(R()*fl.length)];
@@ -3483,7 +3492,7 @@ function drawQuiz(){if(!rq)makeQuiz();let h=`<h2>اختبار الخريطة</h2
 // ---------------- UI ----------------
 function draw(){bindMidi();
  if(!cur||cur.L!==L||cur.ex!==EX||cur.pitched!==pitched)cur=gen(L,EX,pitched);
- const tabs=`<div class="sub"><button data-rt="ex" class="${tab==='ex'?'act':''}">🥁 التمارين (${total})</button><button data-rt="guide" class="${tab==='guide'?'act':''}">🧭 دليل علامات الإعادة والقفز</button><button data-rt="quiz" class="${tab==='quiz'?'act':''}">❓ اختبار الخريطة</button></div>`;
+ const tabs=`<div class="sub"><button data-rt="ex" class="${tab==='ex'?'act':''}">🥁 التمارين (${total})</button><button data-rt="sm" class="${tab==='ex'&&L===21?'act':''}">🎵 تمارين إيقاع صغيرة (٥٠)</button><button data-rt="guide" class="${tab==='guide'?'act':''}">🧭 دليل علامات الإعادة والقفز</button><button data-rt="quiz" class="${tab==='quiz'?'act':''}">❓ اختبار الخريطة</button></div>`;
  if(tab==='guide'){$('ptool').innerHTML=tabs+drawGuide();return}
  if(tab==='quiz'){$('ptool').innerHTML=tabs+drawQuiz();return}
  const lv=LVL[L],done=prog[L]||[],midiOk=!!(window.ST&&ST.acc),allDone=Object.values(prog).reduce((s,x)=>s+x.length,0),ord=road(cur);
@@ -3503,7 +3512,7 @@ function draw(){bindMidi();
  <p class="small">"أنا أعزف" يعدّ لك مازورة، وبعدين اعزف التمرين كامل مع الإعادات والقفزات بالترتيب الصح. ${midiOk?'':'عشان تعزف من الجونو، اضغط "اتصل بالكيبورد" فوق أول. '}لو كل ضرباتك متأخرة بنفس المقدار (بلوتوث أو شاشة)، حط الرقم في "تعويض تأخير".</p>`}
 $('ptool').addEventListener('change',e=>{if(!$('ptool').querySelector('[data-rt]'))return;const id=e.target.id;if(id==='rhL'){L=+e.target.value;EX=1;bpm=null;save();draw()}if(id==='rhE'){EX=+e.target.value;save();draw()}if(id==='rhB')bpm=+e.target.value||null;if(id==='rhC')clickOn=e.target.checked;if(id==='rhP'){pitched=e.target.checked;save();draw()}if(id==='rhLat'){lat=+e.target.value||0;save()}});
 $('ptool').addEventListener('click',e=>{if(!$('ptool').querySelector('[data-rt]'))return;const id=e.target.id,b=e.target.closest('button');
- if(b&&b.dataset.rt){stop();tab=b.dataset.rt;save();draw();return}
+ if(b&&b.dataset.rt){stop();if(b.dataset.rt==='sm'){tab='ex';L=21;EX=1;bpm=null}else{tab=b.dataset.rt;if(tab==='ex'&&L===21){L=1;EX=1}}save();draw();return}
  if(b&&b.dataset.gp){playIt(false,demoOf(b.dataset.gp));return}
  if(b&&b.dataset.q!=null&&rq&&rq.ans==null){rq.ans=+b.dataset.q;if(!rq.retry){qs.n++;if(rq.opts[rq.ans]===rq.ok)qs.ok++}draw();return}
  if(b&&b.dataset.qp){playIt(false,rq.ex);return}
@@ -4434,7 +4443,7 @@ window.CUR_draw=()=>ensure(render);
 (()=>{const $=id=>document.getElementById(id);if(!$('mbrhost')||!window.MIDIBR)return;const c=localStorage.getItem('mbr_code');if(c)$('mbrin').value=c;
  MIDIBR.on(s=>{$('mbrst').textContent=s.msg||'';$('mbrst').className=/✓/.test(s.msg||'')?'ok':'';$('mbrcode').textContent=s.role==='host'?s.code:'';if(s.role==='host'){const p=MIDIBR.hostPorts();$('mbrhp').textContent=(p.ins.length?'المداخل: '+p.ins.join('، '):'ما فيه مدخل ميدي — تأكد إن الجونو موصول')+(s.peers?' · متصل معه '+s.peers+' جهاز':'')}else $('mbrhp').textContent=''});
  $('mbrhost').addEventListener('click',()=>MIDIBR.host());$('mbrjoin').addEventListener('click',()=>MIDIBR.join($('mbrin').value));$('mbrstop').addEventListener('click',()=>MIDIBR.leave())})();
-window.APPV='v60 · 28 ديسمبر';
+window.APPV='v61 · 28 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
