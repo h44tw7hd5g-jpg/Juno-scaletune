@@ -2515,6 +2515,8 @@ const secOf=()=>{const L=SECS[mode];if(!L)return null;return L.some(x=>x[0]===se
 function opts(a){$('xans').innerHTML=a.map(([v,l])=>`<button data-v="${esc(v)}">${l}</button>`).join('')}
 function make(){
  answered=false;$('xfb').innerHTML='';$('xkb').hidden=true;const S2=secOf();
+ if(mode==='note'&&S2==='one'&&NO.on){const[lo,hi]=noRange();const pcs=NO.lvl===0?[0,2,4,5,7,9,11]:[...Array(12).keys()];const L=[];for(let m=lo;m<=hi;m++)if(pcs.includes(pc(m)))L.push(m);const m=rnd(L);curQ={kind:'one',notes:[m],ans:pc(m),exact:NO.exact,midi:m,lo,hi};
+  if(NO.exact){$('xans').innerHTML='';drawNoKb()}else opts(pcs.map(p=>[p,`${SH[p]} <small>${ARN[p]}</small>`]));playQ();return}
  if(mode==='note'){const pcs=lv===0?[0,2,4,5,7,9,11]:[...Array(12).keys()],O=()=>lv===2?rnd([48,60,72]):60,p=rnd(pcs);
   if(S2==='pair'){let p2=rnd(pcs);while(p2===p)p2=rnd(pcs);const n1=O()+p,n2=O()+p2;curQ={kind:'pair',notes:[n1,n2],ans:p+'-'+p2,sel:[]}}
   else if(S2==='oct'){const b=lv===2?rnd([36,48,60]):48;curQ={kind:'oct',notes:[b+p,b+p+12],ans:p}}
@@ -2540,7 +2542,7 @@ function make(){
  playQ();
 }
 function drawDictKb(){const m={};curQ.inp.forEach((x,i)=>m[x]={c:'u',l:i+1});$('xkb').innerHTML=`<p class="small">اعزف اللي سمعته (${curQ.mel.length} نوتات، أول وحدة دو): ${curQ.inp.map(x=>RFL[pc(x)]).join(' ')||'—'} <button id="xdel">مسح</button></p>`+kbHTML(60,83,m,'rkb dkb')}
-$('xkb').addEventListener('click',e=>{if(e.target.id==='xdel'){curQ.inp=[];drawDictKb();return}const k=e.target.closest('[data-m]');if(!k||answered||!curQ)return;const m=+k.dataset.m;C.tone(m,0,.5,.6);curQ.inp.push(m);drawDictKb();
+$('xkb').addEventListener('click',e=>{if(mode==='note'){const k=e.target.closest('[data-m]');if(k&&curQ&&curQ.exact)noExact(+k.dataset.m);return}if(e.target.id==='xdel'){curQ.inp=[];drawDictKb();return}const k=e.target.closest('[data-m]');if(!k||answered||!curQ)return;const m=+k.dataset.m;C.tone(m,0,.5,.6);curQ.inp.push(m);drawDictKb();
  if(curQ.inp.length===curQ.mel.length){answered=true;const ok=curQ.inp.every((x,i)=>x===curQ.mel[i]);if(!curQ.tried)sc(ok);curQ.tried=1;if(!ok){curQ.exHTML=`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>${ntHTML(null,false)}`;$('xfb').innerHTML=`<div class="why"><b>غلط.</b> إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><div class="row" style="margin-top:8px"><button id="xretry" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">🔁 حاول نفس اللحن</button><button id="xreveal">👁 وريني الصح</button></div></div>`;return}$('xfb').innerHTML=ok?`<div class="ok"><b>صح ✓</b></div>${ntHTML(null,true)}`:`<div class="why"><b>غلط.</b> الصح: <b dir="ltr">${curQ.mel.map(x=>RFL[pc(x)]).join(' – ')}</b> (${curQ.mel.map(x=>ARN[pc(x)]).join('، ')})<br>إنت عزفت: <span dir="ltr">${curQ.inp.map(x=>RFL[pc(x)]).join(' – ')}</span><br><button id="xcmp">اسمع الصح</button></div>`}});
 function playQ(){if(!curQ)return;C.stopAll();const S2=secOf();
  if(mode==='note'){const N=curQ.notes;if(curQ.kind==='one')pl([N[0]],0,1.4);else if(curQ.kind==='oct'){pl([N[0]],0,.9);pl([N[1]],1,.9);pl(N,2,1.4)}else{pl([N[0]],0,1);pl([N[1]],1.15,1.2)}}
@@ -2909,10 +2911,32 @@ function draw(){
  $('xtitle').textContent=TITLE[mode]+' · '+LV[lv];$('xhelp').textContent=mode==='note'?NHELP[S2]+' '+['(نوتات السلم الماجور بس)','(كل الـ 12 نوتة)','(كل الـ 12 ومن أوكتافات مختلفة)'][lv]:HELP[mode][lv];
  $('xref').hidden=!(['note','scale'].includes(mode));$('xsrc').disabled=['scale'].includes(mode)||mode==='int'&&S2==='a';
  $('staff').style.display=['staff','keysig','cof'].includes(mode)?'':'none';$('xacc').hidden=mode!=='staff'||lv===0;$('xkb').hidden=mode!=='dict';
- drawPick();
+ drawPick();noOpts();
  if(!['staff','keysig','cof'].includes(mode)){$('xans').innerHTML='<span class="small">اضغط "سؤال جديد" عشان تبدأ.</span>';$('xfb').innerHTML='';curQ=null}
  drawScore();
 }
+// ===== سماع النوتات: مستويات إضافية، نطاق، النوتة من مكانها، ومساحة 88 =====
+let NO={on:false,lvl:2,lo:48,hi:83,exact:false,r88:false,w:5};try{Object.assign(NO,JSON.parse(localStorage.getItem('nopt')||'{}'))}catch(e){}
+const noSave=()=>{try{localStorage.setItem('nopt',JSON.stringify(NO))}catch(e){}};
+const NLV=[['سهل',60,71],['سهل-متوسط',60,71],['متوسط',48,83],['متوسط-صعب',36,95],['صعب',21,108]];
+const mName=m=>RFL[pc(m)]+(Math.floor(m/12)-1);
+function noRange(){if(NO.r88){const c=60,w=Math.max(5,Math.min(48,NO.w|0));return[Math.max(21,c-w),Math.min(108,c+w)]}return[Math.max(21,Math.min(NO.lo,NO.hi)),Math.min(108,Math.max(NO.lo,NO.hi))]}
+function noOpts(){let el=document.getElementById('xnopt');const show=mode==='note'&&secOf()==='one';
+ if(!show){if(el)el.hidden=true;return}
+ if(!el){el=document.createElement('div');el.id='xnopt';el.className='card';el.style.cssText='margin:6px 0;padding:8px';$('xans').before(el)}
+ el.hidden=false;const opt=(a,b,v)=>{let h='';for(let m=a;m<=b;m++)h+=`<option value="${m}" ${m===v?'selected':''}>${mName(m)}</option>`;return h};const[lo,hi]=noRange();
+ el.innerHTML=`<label class="small"><input type="checkbox" id="noon" ${NO.on?'checked':''}> تمرين متقدم (مستويات ونطاق)</label>
+ <div ${NO.on?'':'hidden'}><div class="sub" style="margin:6px 0">${NLV.map((x,i)=>`<button data-nl="${i}" class="${!NO.r88&&NO.lvl===i?'act':''}">${x[0]}</button>`).join('')}<button data-nl="88" class="${NO.r88?'act':''}" style="font-weight:800">🎹 مساحة 88 الحقيقية</button></div>
+ <div class="row" style="gap:6px;align-items:center"><label class="small">من <select id="nolo" ${NO.r88?'disabled':''}>${opt(21,108,lo)}</select></label><label class="small">إلى <select id="nohi" ${NO.r88?'disabled':''}>${opt(21,108,hi)}</select></label>
+ <label class="small"><input type="checkbox" id="noex" ${NO.exact?'checked':''}> النوتة من مكانها (لازم تضغط نفس النوتة بالضبط)</label></div>
+ <div class="small">${NO.r88?`مساحة 88: نبدأ حول دو الوسط، وكل جواب صح يوسّع المساحة، والغلط يضيّقها شوي. المساحة الحين ${mName(lo)} – ${mName(hi)}.`:`النطاق ${mName(lo)} – ${mName(hi)}`}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#xnopt [data-nl]');if(!b)return;const v=+b.dataset.nl;if(v===88){NO.r88=!NO.r88;if(NO.r88){NO.exact=true;NO.w=5}}else{NO.r88=false;NO.lvl=v;NO.lo=NLV[v][1];NO.hi=NLV[v][2]}noSave();noOpts();make()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#xnopt'))return;if(t.id==='noon')NO.on=t.checked;if(t.id==='nolo')NO.lo=+t.value;if(t.id==='nohi')NO.hi=+t.value;if(t.id==='noex')NO.exact=t.checked;noSave();noOpts();make()});
+function drawNoKb(){const q=curQ;const lo=Math.max(21,q.lo-(q.lo%12)),hi=Math.min(108,q.hi+11-(q.hi%12));$('xkb').hidden=false;$('xkb').innerHTML=`<p class="small">اضغط النوتة من مكانها الصحيح على الكيبورد (أو اعزفها على الجونو). النطاق ${mName(q.lo)} – ${mName(q.hi)}</p><div style="overflow-x:auto">${kbHTML(lo,hi,{})}</div>`}
+function noExact(m){if(!curQ||answered)return;answered=true;C.tone(m,0,.5,.6);const ok=m===curQ.midi;if(!curQ.tried){sc(ok);if(NO.r88){NO.w=Math.max(5,Math.min(48,(NO.w|0)+(ok?2:-1)));noSave()}}curQ.tried=1;
+ const same=!ok&&pc(m)===pc(curQ.midi);
+ $('xfb').innerHTML=ok?`<div class="ok"><b>صح ✓</b> ${mName(m)} (${ARN[pc(m)]}، أوكتاف ${Math.floor(m/12)-1})</div>`:`<div class="why"><b>غلط.</b> ضغطت ${mName(m)}، الصح ${mName(curQ.midi)}${same?' — نفس النوتة بس أوكتاف ثاني':''}.<br>${curQ.midi>m?'الصح أعلى':'الصح أوطى'} بـ ${Math.abs(curQ.midi-m)} نص تون.<div class="row" style="margin-top:8px"><button id="xretry">🔁 حاول مرة ثانية</button></div></div>`;
+ const k=$('xkb').querySelector(`[data-m="${curQ.midi}"]`);if(k&&!ok)k.style.outline='3px solid #14955a';if(NO.r88)noOpts()}
 // ===== الإجابة من الكيبورد (MIDI): اعزف الجواب بدل ما تضغط الزر =====
 const MI={buf:[],t:null,acc:null,held:new Set(),seq:[]};
 function chordIds(){return CTL.map(x=>x.id)}
@@ -2933,7 +2957,7 @@ function miEval(){const notes=[...MI.buf].sort((a,b)=>a-b);MI.buf=[];if(!notes.l
  if(!trVisible()||!curQ)return;if(MI.q!==curQ){MI.q=curQ;MI.seq=[]}
  if(mode==='dict'){if(answered)return;notes.forEach(m0=>{let m=m0;while(m<60)m+=12;while(m>83)m-=12;const k=$('xkb').querySelector(`[data-m="${m}"]`);if(k)k.dispatchEvent(new MouseEvent('click',{bubbles:true}))});return}
  if(answered)return;
- if(mode==='note'){if(curQ.kind==='pair'){notes.forEach(n=>{if(!answered)answerWith(pc(n))});return}
+ if(mode==='note'){if(curQ.exact){noExact(notes[0]);return}if(curQ.kind==='pair'){notes.forEach(n=>{if(!answered)answerWith(pc(n))});return}
   if(!answerWith(pc(notes[0])))miNote(`عزفت ${RFL[pc(notes[0])]} — مو من الاختيارات في هالمستوى`);return}
  if(mode==='chord'){const m=matchChord(notes,curQ.ids);if(m){answerWith(m[0]);return}const any=chordLabel(notes);miNote(any?`عزفت ${any} — هالنوع مو من اختيارات السؤال`:'ما عرفت الكورد اللي عزفته، جرب مرة ثانية (اضغط النوتات مع بعض)');return}
  if(mode==='int'){if(curQ.ai){miNote('المسافات العربية فيها ربع تون، اختارها بالأزرار');return}
@@ -4410,7 +4434,7 @@ window.CUR_draw=()=>ensure(render);
 (()=>{const $=id=>document.getElementById(id);if(!$('mbrhost')||!window.MIDIBR)return;const c=localStorage.getItem('mbr_code');if(c)$('mbrin').value=c;
  MIDIBR.on(s=>{$('mbrst').textContent=s.msg||'';$('mbrst').className=/✓/.test(s.msg||'')?'ok':'';$('mbrcode').textContent=s.role==='host'?s.code:'';if(s.role==='host'){const p=MIDIBR.hostPorts();$('mbrhp').textContent=(p.ins.length?'المداخل: '+p.ins.join('، '):'ما فيه مدخل ميدي — تأكد إن الجونو موصول')+(s.peers?' · متصل معه '+s.peers+' جهاز':'')}else $('mbrhp').textContent=''});
  $('mbrhost').addEventListener('click',()=>MIDIBR.host());$('mbrjoin').addEventListener('click',()=>MIDIBR.join($('mbrin').value));$('mbrstop').addEventListener('click',()=>MIDIBR.leave())})();
-window.APPV='v59 · 28 ديسمبر';
+window.APPV='v60 · 28 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
