@@ -4815,7 +4815,7 @@ const SND={_c:null,
   g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+d);x.connect(g);g.connect(o);x.start(at);x.stop(at+d+.03);return x}catch(e){return null}},
  sfxOn(){return G2P.sfx!==false},
  good(){if(this.sfxOn()){this.tone(988,0,.09,.05,'sine');this.tone(1480,.06,.14,.05,'sine')}},
- bad(){if(this.sfxOn()){this.tone(150,0,.18,.07,'square');window.SFX_LAUGH&&SFX_LAUGH()}},
+ bad(){window.SFX_LAUGH&&SFX_LAUGH()},
  win(){if(this.sfxOn())[0,4,7,12].forEach((s,i)=>this.tone(523*2**(s/12),i*.1,.25,.06,'triangle'))},
  click(at,acc){return this.tone(acc?1760:1180,at,.035,acc?.32:.2,'sine',true)},
  wood(at){return this.tone(820,at,.05,.12,'triangle',true)},
@@ -5444,7 +5444,7 @@ window.CUR_draw=()=>ensure(render);
 (()=>{const el=document.getElementById('volmix');if(!el||!window.AUD)return;const L=[['__m','🔊 الصوت العام'],['piano','🎹 صوت البيانو (التمارين والمقطوعات)'],['inst','🎻 الآلات والأصوات الثانية'],['metro','⏱️ المترونوم والنقرات'],['gpiano','🎮 صوت الألعاب (النوتات داخل الألعاب)'],['gsfx','✨ مؤثرات الألعاب'],['laugh','😂 ضحكة الغلط']];
  const g=k=>k==='__m'?AUD.vol:AUD.catVol(k);el.innerHTML=L.map(([k,n])=>`<label style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="flex:0 0 230px">${n}</span><input type="range" min="0" max="100" value="${Math.round(g(k)*100)}" data-vk="${k}" style="flex:1"><b style="width:44px;text-align:center" data-vv="${k}">${Math.round(g(k)*100)}%</b></label>`).join('');
  el.addEventListener('input',e=>{const k=e.target.dataset.vk;if(!k)return;const v=e.target.value/100;if(k==='__m')AUD.setVol(v);else AUD.setCat(k,v);el.querySelector(`[data-vv="${k}"]`).textContent=Math.round(v*100)+'%'})})();
-window.APPV='v68 · 29 ديسمبر';
+window.APPV='v69 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
