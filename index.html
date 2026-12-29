@@ -5408,7 +5408,7 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
 const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],NA=['دو','دو#','ري','مي♭','مي','فا','فا#','صول','لا♭','لا','سي♭','سي'];
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // إعدادات كل صوت لحاله (عشان المونو مثلاً يبقى على الأكورديون وما يدخل على البيانو)
-const DEF={mono:0,porta:0,ptime:20,bend:2,rev:40,cho:10,vol:100,exp:127,cut:64,res:64,att:64,dec:64,rel:64,vr:64,vd:64,vdl:64};
+const DEF={oct:0,pan:64,mono:0,porta:0,ptime:20,bend:2,rev:40,cho:10,vol:100,exp:127,cut:64,res:64,att:64,dec:64,rel:64,vr:64,vd:64,vdl:64};
 let ST_={snd:null,mq:null,auto:true};Object.assign(ST_,LS('remote2',{}));
 let PROF=LS('remprof',{});let FV=LS('remfav2',null);if(!Array.isArray(FV)){FV=Array(50).fill(null);const old=LS('remfav',[]);(old||[]).forEach((f,i)=>{if(f&&i<50)FV[i]=f})}
 FV=FV.concat(Array(50).fill(null)).slice(0,50);
@@ -5446,7 +5446,16 @@ const keyOf=s=>!s?'none':s.l?'l:'+s.l:s.c?'c:'+s.c:'s:'+s.m+'/'+s.b+'/'+s.p;
 const prof=()=>Object.assign({},DEF,PROF[keyOf(ST_.snd)]||{});
 const setProf=(k,v)=>{const K=keyOf(ST_.snd);PROF[K]=Object.assign({},prof(),{[k]:v});save()};
 // يرسل كل إعدادات الصوت الحالي (يتطبّق على القناة واللي بعدها عشان يمشي على صوتي الـ Dual)
+const LCC=[['rev',91],['cho',93],['vol',7],['exp',11],['ptime',5],['cut',74],['res',71],['att',73],['dec',75],['rel',72],['vr',76],['vd',77],['vdl',78]];
+// إعدادات طبقة وحدة على قناة وحدة (مع الأوكتاف = Coarse Tune عن طريق RPN 2)
+function sendLayer(P,k){P=Object.assign({},DEF,P);LCC.forEach(([f,n])=>tx([0xB0|k,n,P[f]]));tx([0xB0|k,65,P.porta?127:0]);tx([0xB0|k,10,P.pan]);
+ tx([0xB0|k,P.mono?126:127,P.mono?1:0]);tx([0xB0|k,101,0]);tx([0xB0|k,100,0]);tx([0xB0|k,6,P.bend||2]);tx([0xB0|k,38,0]);
+ tx([0xB0|k,101,0]);tx([0xB0|k,100,2]);tx([0xB0|k,6,Math.max(40,Math.min(88,64+12*(P.oct||0)))]);tx([0xB0|k,38,0]);tx([0xB0|k,101,127]);tx([0xB0|k,100,127])}
+const octReset=k=>{tx([0xB0|k,101,0]);tx([0xB0|k,100,2]);tx([0xB0|k,6,64]);tx([0xB0|k,38,0]);tx([0xB0|k,101,127]);tx([0xB0|k,100,127])};
 function sendProf(P){P=P||prof();const C=ch();
+ const cu=ST_.snd&&ST_.snd.c?CUST.find(x=>x.id===ST_.snd.c):null;
+ if(cu){sendLayer(P,C);if(cu.b)sendLayer(Object.assign({},DEF,cu.pB||P),(C+1)%16);if(P.sx)Object.values(P.sx).forEach((x,i)=>setTimeout(()=>tx(x),30+20*i));return}
+ octReset(C);octReset((C+1)%16);
  [[91,P.rev],[93,P.cho],[7,P.vol],[11,P.exp],[65,P.porta?127:0],[5,P.ptime],[74,P.cut],[71,P.res],[73,P.att],[75,P.dec],[72,P.rel],[76,P.vr],[77,P.vd],[78,P.vdl]].forEach(([n,v])=>cc2(n,v));
  if(P.sx)Object.values(P.sx).forEach((x,i)=>setTimeout(()=>tx(x),30+20*i));
  [C,(C+1)%16].forEach(k=>{tx([0xB0|k,P.mono?126:127,P.mono?1:0]);tx([0xB0|k,101,0]);tx([0xB0|k,100,0]);tx([0xB0|k,6,P.bend||2]);tx([0xB0|k,38,0]);tx([0xB0|k,101,127]);tx([0xB0|k,100,127])})}
@@ -5505,15 +5514,19 @@ function draw(){const el=$('remx');if(!el)return;el.querySelectorAll('details[da
  <div class="rmbox"><h3>🧪 ركّب صوتك من الصفر</h3>${bldHTML()}</div>`}
 function bldHTML(){if(!bld)return`<p class="small">اختار صوت أساسي (أو موجة سنث خام)، وضيف طبقة ثانية لو تبي، وشكّله بالفلتر والإنفلوب والفيبراتو والإفكتات، وسمّه واحفظه. يصير زر في «أصواتي المركّبة» وتقدر تحطه في المفضلة.</p><div class="rmg">${tile('➕ ابدأ صوت جديد','id="bnew"','#14955a')}${CUST.length?tile('✏️ عدّل صوتي الحالي','id="bedit"','#1f6fd6'):''}</div>`;
  const T=allTones();const opt=sel=>T.map(([g,x],i)=>`<option value="${i}" ${sel&&sel[1]===x[1]&&sel[2]===x[2]&&sel[3]===x[3]?'selected':''}>${esc(g)} — ${esc(x[0])}</option>`).join('');
- const p=bld.p;return`<div class="rmg" style="align-items:center"><label class="small">الاسم <input class="tx" id="bname" value="${esc(bld.name)}" style="max-width:180px"></label></div>
+ const p=bld.p;if(!bld.pB)bld.pB=Object.assign({},p);const q=bld.pB;
+ const oc=(L,v)=>`<div class="rmsl"><span>🎚️ الأوكتاف</span><div class="rmg" style="flex:1">${[-2,-1,0,1,2].map(o=>`<button class="rmt${(v||0)===o?' on':''}" data-boct="${L}|${o}" style="--c:${o?'#1f6fd6':'#56657a'};min-width:48px">${o>0?'+'+o:o}</button>`).join('')}</div></div>`;
+ const mix=(L,P,A)=>`${oc(L,P.oct)}${sl('vol','🔊 فوليوم',P.vol,127,A)}${sl('pan','↔️ يمين/يسار (64 = بالنص)',P.pan,127,A)}${sl('cut','🔆 السطوع',P.cut,127,A)}${sl('res','📣 الرنين',P.res,127,A)}${sl('att','🐢 بداية الصوت',P.att,127,A)}${sl('dec','📉 الهبوط',P.dec,127,A)}${sl('rel','🌫️ الذيل',P.rel,127,A)}${sl('vr','〰️ سرعة الفيبراتو',P.vr,127,A)}${sl('vd','〰️ عمق الفيبراتو',P.vd,127,A)}${sl('vdl','⏳ تأخير الفيبراتو',P.vdl,127,A)}${sl('rev','🌊 ريفيرب',P.rev,127,A)}${sl('cho','✨ كورس',P.cho,127,A)}`;
+ return`<div class="rmg" style="align-items:center"><label class="small">الاسم <input class="tx" id="bname" value="${esc(bld.name)}" style="max-width:180px"></label></div>
  <label class="rmsl"><span>🅰️ الطبقة الأولى</span><select id="ba" style="flex:1">${opt(bld.a)}</select></label>
  <label class="rmsl"><span>🅱️ طبقة ثانية (Dual)</span><select id="bb" style="flex:1"><option value="-1">— بدون —</option>${opt(bld.b)}</select></label>
  <div class="rmg">${tile('🔊 اسمعه على الكيبورد','id="bplay"','#d9860b')}</div>
- ${sl('cut','🔆 السطوع',p.cut,127,'data-bp')}${sl('res','📣 الرنين',p.res,127,'data-bp')}${sl('att','🐢 بداية الصوت',p.att,127,'data-bp')}${sl('dec','📉 الهبوط',p.dec,127,'data-bp')}${sl('rel','🌫️ الذيل',p.rel,127,'data-bp')}${sl('vr','〰️ سرعة الفيبراتو',p.vr,127,'data-bp')}${sl('vd','〰️ عمق الفيبراتو',p.vd,127,'data-bp')}${sl('vdl','⏳ تأخير الفيبراتو',p.vdl,127,'data-bp')}${sl('rev','🌊 ريفيرب',p.rev,127,'data-bp')}${sl('cho','✨ كورس',p.cho,127,'data-bp')}${sl('vol','🔊 فوليوم',p.vol,127,'data-bp')}
+ <div class="rmbox" style="background:#1f6fd622;margin:8px 0"><h3>🅰️ ميكسر الطبقة الأولى</h3>${mix('a',p,'data-bp')}</div>
+ ${bld.b?`<div class="rmbox" style="background:#c2185b22;margin:8px 0"><h3>🅱️ ميكسر الطبقة الثانية</h3>${mix('b',q,'data-bq')}<div class="rmg">${tile('⬅️ انسخ إعدادات الطبقة الأولى هنا','id="bcopy"','#56657a')}</div></div>`:'<p class="small">اختار طبقة ثانية فوق عشان يطلع لها ميكسر خاص فيها.</p>'}
  <div class="rmg">${tile((p.mono?'🎤 مونو':'🎵 بولي')+' (اضغط للتبديل)','id="bmono"','#8e44ad',!!p.mono)}${tile((p.porta?'〰️ بورتامنتو شغّال':'〰️ بورتامنتو طافي'),'id="bporta"','#8e44ad',!!p.porta)}</div>
  <p class="small">الطبقة الثانية تحتاج SPLIT/DUAL يرمش في الـ XPS. الأرقام ٦٤ = الأصلي حق الصوت؛ أعلى أو أوطى يغيّر عليه.</p>
  <div class="rmg">${tile('💾 احفظ الصوت','id="bsave"','#14955a')}${tile('✖ إلغاء','id="bcancel"','#56657a')}${bld.id?tile('🗑 امسح هالصوت','id="bdel"','#e0242c'):''}</div>`}
-function bldSend(){const C=ch(),p=Object.assign({},bld.p);sendTone(bld.a,C);if(bld.b)sendTone(bld.b,(C+1)%16);setTimeout(()=>sendProf(p),200)}
+function bldSend(){const C=ch(),p=Object.assign({},bld.p),q=Object.assign({},DEF,bld.pB||bld.p);sendTone(bld.a,C);if(bld.b)sendTone(bld.b,(C+1)%16);setTimeout(()=>{sendLayer(p,C);if(bld.b)sendLayer(q,(C+1)%16)},200)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#remx button');if(!t)return;const T=allTones();
  if(t.dataset.rml2){learnK=learnK===t.dataset.rml2?null:t.dataset.rml2;draw();return}
  if(t.id==='rmsxclr'){const K=keyOf(ST_.snd);if(PROF[K]){delete PROF[K].sx;save()}msg('🧹 مسحت تعديلات الكيبورد المحفوظة على هالصوت');return}
@@ -5554,19 +5567,21 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.id==='bnew'){bld={name:'صوتي '+(CUST.length+1),a:T[0][1],b:null,p:Object.assign({},DEF)};draw();return}
  if(t.id==='bedit'){const c=ST_.snd&&ST_.snd.c?CUST.find(x=>x.id===ST_.snd.c):CUST[CUST.length-1];if(c)bld=JSON.parse(JSON.stringify(c));if(bld&&!bld.p)bld.p=Object.assign({},DEF);draw();return}
  if(t.id==='bplay'){bldSend();msg('🔊 أرسلت الصوت — اعزف عليه');return}
- if(t.id==='bmono'){bld.p.mono=bld.p.mono?0:1;bldSend();draw();return}
- if(t.id==='bporta'){bld.p.porta=bld.p.porta?0:1;bldSend();draw();return}
+ if(t.id==='bmono'){bld.p.mono=bld.p.mono?0:1;if(bld.pB)bld.pB.mono=bld.p.mono;bldSend();draw();return}
+ if(t.id==='bporta'){bld.p.porta=bld.p.porta?0:1;if(bld.pB)bld.pB.porta=bld.p.porta;bldSend();draw();return}
+ if(t.dataset.boct&&bld){const[L,o]=t.dataset.boct.split('|');const P=L==='b'?bld.pB:bld.p;P.oct=+o;bldSend();draw();return}
+ if(t.id==='bcopy'&&bld){bld.pB=Object.assign({},bld.p);bldSend();draw();return}
  if(t.id==='bcancel'){bld=null;draw();return}
  if(t.id==='bdel'){CUST=CUST.filter(x=>x.id!==bld.id);delete PROF['c:'+bld.id];bld=null;save();msg('🗑 انمسح الصوت');draw();return}
  if(t.id==='bsave'){bld.name=($('bname').value||'صوتي').slice(0,30);if(!bld.id){bld.id='u'+Date.now().toString(36);CUST.push(bld)}else{const i=CUST.findIndex(x=>x.id===bld.id);CUST[i]=bld}
   PROF['c:'+bld.id]=Object.assign({},bld.p);const nm=bld.name,id=bld.id;bld=null;save();pickSound({c:id,name:nm},true);msg('💾 انحفظ «'+nm+'» في أصواتي المركّبة');draw();return}});
 document.addEventListener('input',e=>{const d=e.target.dataset||{};
  if(d.rmc){const v=+e.target.value;setProf(d.rmc,v);e.target.nextElementSibling.textContent=v;const m={rev:91,cho:93,vol:7,exp:11,ptime:5,cut:74,res:71,att:73,dec:75,rel:72,vr:76,vd:77,vdl:78}[d.rmc];if(m)cc2(m,v);return}
- if(d.bp&&bld){const v=+e.target.value;bld.p[d.bp]=v;e.target.nextElementSibling.textContent=v;const m={rev:91,cho:93,vol:7,cut:74,res:71,att:73,dec:75,rel:72,vr:76,vd:77,vdl:78}[d.bp];if(m)cc2(m,v)}});
+ if((d.bp||d.bq)&&bld){const f=d.bp||d.bq,v=+e.target.value;(d.bq?bld.pB:bld.p)[f]=v;e.target.nextElementSibling.textContent=v;const m={rev:91,cho:93,vol:7,cut:74,res:71,att:73,dec:75,rel:72,vr:76,vd:77,vdl:78,pan:10}[f];const k=d.bq?(ch()+1)%16:ch();if(m)tx([0xB0|k,m,v])}});
 document.addEventListener('change',e=>{const id=e.target.id;
  if(id==='rmwait'&&$('waitton')){$('waitton').checked=e.target.checked;$('waitton').dispatchEvent(new Event('change'))}
  if(id==='rmauto'){ST_.auto=e.target.checked;save()}
- if(bld&&(id==='ba'||id==='bb')){const T=allTones();const v=+e.target.value;if(id==='ba')bld.a=T[v][1];else bld.b=v<0?null:T[v][1];bldSend()}});
+ if(bld&&(id==='ba'||id==='bb')){const T=allTones();const v=+e.target.value;if(id==='ba')bld.a=T[v][1];else{const had=!!bld.b;bld.b=v<0?null:T[v][1];if(!!bld.b!==had)setTimeout(draw,0)}bldSend()}});
 function recall(f,fromKb){const q=[];
  if(f.snd)q.push(()=>{if(f.p&&f.snd)PROF[keyOf(f.snd)]=Object.assign({},DEF,f.p);save();if(fromKb&&!f.snd.l&&!f.snd.c){ST_.snd=f.snd;save();setTimeout(()=>{sendProf();draw()},150)}else pickSound(f.snd,true)});
  if(f.mq&&window.ST_MAQ)q.push(()=>{ST_MAQ.pick(f.mq.tab,f.mq.n,false);if(f.mq.root!=null)ST_MAQ.root(f.mq.root);ST_.mq=f.mq;save()});
@@ -5752,7 +5767,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v88 · 30 ديسمبر';
+window.APPV='v89 · 30 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
