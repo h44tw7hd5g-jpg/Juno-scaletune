@@ -5490,8 +5490,8 @@ window.CUR_draw=()=>ensure(render);
  const dt1=(addr,v)=>{const body=[...addr,v];const cs=(128-body.reduce((a,b)=>a+b,0)%128)%128;return[0xF0,0x41,0x10,0x00,0x00,0x3A,0x12,...body,cs,0xF7]};
  const NM={5:'سستين',4:'إكسبريشن',2:'فوليوم'};
  const ui=()=>{document.querySelectorAll('#pedcard [data-ped]').forEach(b=>b.classList.toggle('act',+b.dataset.ped===P.a));document.querySelectorAll('#pedcard [data-pol]').forEach(b=>b.classList.toggle('act',+b.dataset.pol===P.p));$('pedauto').checked=!!P.auto};
- const send=(quiet)=>{if(!(window.ST&&ST.out)){if(!quiet)$('pedst').textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق وجرب مرة ثانية';return false}
-  try{if(P.a!=null)ST.raw(dt1([0x02,0x00,0x40,0x07],P.a));ST.raw(dt1([0x02,0x00,0x40,0x05],P.p));$('pedst').textContent='✓ أرسلت للكيبورد: '+(P.a!=null?NM[P.a]:'')+(P.p?' · معكوس':' · عادي')+' — جرّب الدعّاسة';return true}catch(e){$('pedst').textContent='⚠️ ما قدرت أرسل: '+e.message;return false}};
+ const send=(quiet)=>{if(!(window.ST&&ST.acc)){if(!quiet)$('pedst').textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق وجرب مرة ثانية';return false}
+  const SX=m=>window.XPS_send?XPS_send(m):ST.raw(m);const pn=(document.getElementById('xpsout')||{}).selectedOptions;try{if(P.a!=null)SX(dt1([0x02,0x00,0x40,0x07],P.a));SX(dt1([0x02,0x00,0x40,0x05],P.p));$('pedst').textContent='✓ أرسلت لـ «'+(pn&&pn[0]?pn[0].text:'الكيبورد')+'»: '+(P.a!=null?NM[P.a]:'')+(P.p?' · معكوس':' · عادي')+' — جرّب الدعّاسة';return true}catch(e){$('pedst').textContent='⚠️ ما قدرت أرسل: '+e.message;return false}};
  $('pedcard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ped!=null)P.a=+b.dataset.ped;else if(b.dataset.pol!=null)P.p=+b.dataset.pol;else return;sv();ui();send()});
  $('pedauto').addEventListener('change',e=>{P.auto=e.target.checked;sv()});
  let was=null;setInterval(()=>{const o=window.ST&&ST.out;if(o&&o!==was){was=o;if(P.auto&&P.a!=null)setTimeout(()=>send(true),600)}if(!o)was=null},1500);ui()})();
@@ -5536,7 +5536,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v79 · 29 ديسمبر';
+window.APPV='v80 · 30 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
