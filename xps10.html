@@ -336,6 +336,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <p class="small" style="margin:4px 0">صوت مركّب: <b>Acc.de Paris</b> في النص + <b>Musette</b> (اهتزاز الموسيت الفرنسي) يسار + <b>Accordion Fr</b> يمين، مع ريفيرب وكورس خفيف عشان يطلع كبير وحقيقي.</p>
 <ol class="small" style="margin:4px 0;padding-inline-start:20px"><li>في الـ XPS-10 اضغط زر <b>PERFORM</b> (يولّع).</li><li>اضغط الزر تحت.</li><li>إذا عجبك، احفظه في الـ XPS بزر <b>WRITE</b> عشان يبقى عندك.</li></ol>
 <button id="xpsacc" style="background:linear-gradient(90deg,#c2185b,#e0242c);color:#fff;border:0;font-weight:800;min-height:48px">🪗 شغّل الأكورديون الفرنسي</button></div>
+<div class="card" style="margin:6px 0;border-right:6px solid #1f6fd6"><b>🎻 سترنجات ضخمة (حس لايف، أربع طبقات)</b>
+<p class="small" style="margin:4px 0"><b>Stage Str</b> في النص + <b>Strings LS</b> يسار + <b>String Ensemble</b> يمين + <b>Cello</b> خفيف يعطي عمق، مع ريفيرب قاعة. الهجمة (Attack) مسرّعة شوي عشان تلحق معك في العزف السريع، وتبقى ناعمة في البطيء. نفس الخطوات: <b>PERFORM</b> ← الزر ← <b>WRITE</b> إذا عجبك.</p>
+<button id="xpsstr" style="background:linear-gradient(90deg,#1f6fd6,#8e44ad);color:#fff;border:0;font-weight:800;min-height:48px">🎻 شغّل السترنجات الضخمة</button></div>
 <div id="xpsgrid"></div>
 <details style="margin-top:8px"><summary class="small" style="cursor:pointer"><b>➕ أضف صوت من عندك</b> (من قائمة أصوات الـ XPS: MSB و LSB و PC)</summary>
 <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><input class="tx" id="xpsn" placeholder="الاسم" style="max-width:160px"><input class="tx" id="xpsm" inputmode="numeric" placeholder="MSB" style="max-width:70px"><input class="tx" id="xpsl" inputmode="numeric" placeholder="LSB" style="max-width:70px"><input class="tx" id="xpsp" inputmode="numeric" placeholder="PC (1-128)" style="max-width:100px"><button id="xpsadd">أضف</button></div></details>
@@ -5506,13 +5509,16 @@ window.CUR_draw=()=>ensure(render);
  const dt1=(a,v)=>{const body=[...a,v];const cs=(128-body.reduce((x,y)=>x+y,0)%128)%128;return[0xF0,0x41,0x10,0x00,0x00,0x3A,0x12,...body,cs,0xF7]};
  // [MSB,LSB,PC(1-based),level,pan(0-127, 64=center),reverb,chorus]
  const L=[[87,71,81,112,64,48,18],[87,72,35,82,40,48,30],[121,0,22,74,90,48,26]];
- b.addEventListener('click',()=>{const st=$('xpsst');if(!(window.ST&&ST.out)){st.textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق';return}
+ const run=(L,nm,cc)=>{const st=$('xpsst');if(!(window.ST&&ST.out)){st.textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق';return}
   const ch=Math.max(0,Math.min(15,(ST.ch?ST.ch():1)-1));const q=[];
   L.forEach((x,p)=>{const P=[0x10,0x00,0x20+p];q.push(dt1([...P,0x00],ch),dt1([...P,0x01],1),dt1([...P,0x04],x[0]),dt1([...P,0x05],x[1]),dt1([...P,0x06],x[2]-1),dt1([...P,0x07],x[3]),dt1([...P,0x08],x[4]),dt1([...P,0x15],64),dt1([...P,0x1D],x[6]),dt1([...P,0x1E],x[5]))});
-  for(let p=3;p<16;p++)q.push(dt1([0x10,0x00,0x20+p,0x01],0));
-  q.push(dt1([0x10,0x00,0x50+ch,0x01],1));
-  let i=0;st.textContent='⏳ يرسل الصوت للـ XPS…';const go=()=>{if(i>=q.length){st.textContent='✓ الأكورديون الفرنسي جاهز (٣ طبقات على قناة '+(ch+1)+') — جرّبه، وإذا عجبك اضغط WRITE في الـ XPS';return}try{ST.raw(q[i++])}catch(e){st.textContent='⚠️ '+e.message;return}setTimeout(go,25)};go()})})();
-window.APPV='v74 · 29 ديسمبر';
+  for(let p=L.length;p<16;p++)q.push(dt1([0x10,0x00,0x20+p,0x01],0));
+  q.push(dt1([0x10,0x00,0x50+ch,0x01],1));(cc||[]).forEach(([n,v])=>q.push([0xB0|ch,n,v]));
+  let i=0;st.textContent='⏳ يرسل الصوت للـ XPS…';const go=()=>{if(i>=q.length){st.textContent='✓ '+nm+' جاهز ('+L.length+' طبقات على قناة '+(ch+1)+') — جرّبه، وإذا عجبك اضغط WRITE في الـ XPS';return}try{ST.raw(q[i++])}catch(e){st.textContent='⚠️ '+e.message;return}setTimeout(go,25)};go()};
+ b.addEventListener('click',()=>run(L,'الأكورديون الفرنسي'));
+ const SL=[[87,71,100,110,64,62,18],[87,71,99,92,28,62,24],[121,0,49,86,100,62,24],[121,0,43,56,64,52,0]];
+ const b2=$('xpsstr');if(b2)b2.addEventListener('click',()=>run(SL,'السترنجات الضخمة',[[73,46],[72,60]]))})();
+window.APPV='v75 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
