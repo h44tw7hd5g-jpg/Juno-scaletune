@@ -2490,6 +2490,11 @@ const EAST=[],WEST=[];
  add(SC.WEQ,WEST,'غربي',0);add(SC.WOQ,WEST,'عالمي',0);if(SC.INQ)add(SC.INQ,WEST,'هندي',0)})();
 const DEFP={e:[['عربي:Rast','عربي:Bayati','عربي:Hijaz'],['عربي:Rast','عربي:Bayati','عربي:Hijaz','عربي:Saba','عربي:Sikah','عربي:Nahawand'],EAST.filter(x=>x.g==='عربي').map(x=>x.id)],
  w:[['غربي:Major (Ionian)','غربي:Natural minor (Aeolian)','غربي:Harmonic minor'],['غربي:Major (Ionian)','غربي:Natural minor (Aeolian)','غربي:Harmonic minor','غربي:Dorian','غربي:Mixolydian','غربي:Phrygian'],WEST.filter(x=>x.g==='غربي').map(x=>x.id)]};
+const SLADW=[['Major (Ionian)','Natural minor (Aeolian)'],['Major (Ionian)','Natural minor (Aeolian)','Harmonic minor'],['Major (Ionian)','Natural minor (Aeolian)','Major pentatonic','Minor pentatonic'],['Major (Ionian)','Natural minor (Aeolian)','Harmonic minor','Dorian','Mixolydian'],['Dorian','Phrygian','Lydian','Mixolydian','Locrian'],['Harmonic minor','Melodic minor','Phrygian dominant','Blues scale','Whole tone'],['Lydian dominant','Altered (Super Locrian)','Harmonic major','Double harmonic major','Diminished half-whole','Diminished (whole-half)','Hungarian major'],['Bebop dominant','Bebop major','Locrian ♮2','Lydian augmented','Mixolydian ♭6 (Aeolian dominant)','Dorian ♭2 (Phrygian ♮6)','Ionian #5','Dorian #4 (Ukrainian dorian)','Lydian #2','Augmented scale']].map(l=>l.map(x=>'غربي:'+x));
+const SLADE=[['Rast','Bayati'],['Rast','Bayati','Hijaz'],['Rast','Bayati','Hijaz','Nahawand'],['Rast','Bayati','Hijaz','Nahawand','Saba','Kurd'],['Saba','Sikah','Kurd','Nahawand',"'Ajam 'Ushayran",'Hijaz'],['Sikah','Huzam',"'Iraq",'Hijazkar','Suznak','Bayati Shuri'],['Jiharkah','Mahur','Nairuz','Saba Zamzam','Nahawand Kabir','Farahfaza','Nawa Athar'],['Kirdan','Shawq Afza','Nahawand Murassa','Zanjaran','Lami','Athar Kurd','Awj Iraq','Rahat al-Arwah','Sikah Baladi']].map(l=>l.map(x=>'عربي:'+x));
+let SLV={e:0,w:0};try{Object.assign(SLV,JSON.parse(localStorage.getItem('slv')||'{}'))}catch(e){}
+const sdef=k=>(k==='e'?SLADE:SLADW)[SLV[k]|0];
+const SLN=['١ مبتدئ','٢','٣','٤','٥ متوسط','٦','٧','٨ متقدم'];
 const sameC=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<12);
 // progressions (ear)
 const RN={w:{I:[0,'maj'],ii:[2,'m'],iii:[4,'m'],IV:[5,'maj'],V:[7,'maj'],vi:[9,'m'],'♭VII':[10,'maj'],iv:[5,'m'],V7:[7,'7']},a:{i:[0,'m'],iv:[5,'m'],V7:[7,'7'],'♭VI':[8,'maj'],'♭VII':[10,'maj'],'♭II':[1,'maj'],'♭III':[3,'maj'],v:[7,'m']}};
@@ -2507,8 +2512,8 @@ const HELP={note:['اسمع "دو" المرجع وبعدها نوتة من ال�
  cof:['مفاتيح لين علامتين.','لين 4 علامات.','كل المفاتيح.']};
 const TITLE={note:'سماع النوتات',chord:'سماع الكوردات',int:'المسافات',scale:'السلالم والمقامات بالأذن',prog:'البروجريشن بالأذن',inv:'الانقلابات بالأذن',dict:'إملاء لحني (اسمع واعزف)',staff:'قراءة النوتة على المدرج',keysig:'قراءة الأرمادورة',cof:'اختبار دائرة الخمسات'};
 const MODES={ear:[['note','النوتات'],['chord','الكوردات'],['int','المسافات'],['scale','السلالم والمقامات'],['prog','البروجريشن'],['inv','الانقلابات'],['dict','إملاء لحني']],
- pno:[['pn','مقطوعات عالمية + تمارين كلاسيكية بالأصابع'],['cls','تمارين كلاسيكية (50)'],['runs','الرانز'],['scales','السلالم بالأصابع'],['voic','الفويسنغ والانقلابات'],['metro','المترونوم والإيقاعات']],
- thy:[['staff','قراءة النوتة (سول وفا)'],['keysig','الأرمادورة'],['cof','دائرة الخمسات']],rhy:[['rhy','تمارين الإيقاع (200)']],plan:[['plan','خطة اليوم']]};
+ pno:[['pn','مقطوعات عالمية + تمارين كلاسيكية بالأصابع'],['cls','تمارين كلاسيكية (50)'],['runs','الرانز'],['scales','السلالم بالأصابع'],['voic','الفويسنغ والانقلابات'],['metro','المترونوم والإيقاعات'],['jump','🎮 لعبة قفز الكوردات']],
+ thy:[['staff','قراءة النوتة (سول وفا)'],['keysig','الأرمادورة'],['cof','دائرة الخمسات'],['maq','🕌 المقامات وعلاقتها ببعض']],rhy:[['rhy','تمارين الإيقاع (200)']],plan:[['plan','خطة اليوم']]};
 const SECS={note:[['one','نغمة واحدة'],['oct','نغمة بأوكتافين'],['pair','نغمتين مختلفتين']],int:[['w','غربي'],['a','عربي (أرباع)']],scale:[['e','شرقي (عربي وتركي)'],['w','غربي وعالمي']],prog:[['w','غربي'],['a','عربي (مينور ومقامات)']],runs:[['w','غربي'],['a','شرقي']],metro:[['w','غربي'],['a','عربي']]};
 const secOf=()=>{const L=SECS[mode];if(!L)return null;return L.some(x=>x[0]===sec)?sec:L[0][0]};
 // ---------- question makers ----------
@@ -2526,7 +2531,7 @@ function make(){
  if(mode==='int'){const b=55+Math.floor(Math.random()*8);
   if(S2==='a'){const L=AINTL[lv],i=rnd(L);curQ={ai:1,i,b,dir:'up',ans:i};opts(L.map(i=>[i,AINT[i]]))}
   else{const L=lv===0?[3,4,5,7,12]:[1,2,3,4,5,6,7,8,9,10,11,12];const i=rnd(L),dir=lv===2?rnd(['up','down','harm']):'up';curQ={i,b,dir,ans:i};opts(L.map(i=>[i,`${INT[i]} <small dir="ltr">${INTC[i]}</small>`]))}}
- if(mode==='scale'){const all=S2==='e'?EAST:WEST,P=(picks[S2]&&picks[S2].length>=2?picks[S2]:DEFP[S2][lv]).map(id=>all.find(x=>x.id===id)).filter(Boolean);
+ if(mode==='scale'){const all=S2==='e'?EAST:WEST,P=(picks[S2]&&picks[S2].length>=2?picks[S2]:sdef(S2)).map(id=>all.find(x=>x.id===id)).filter(Boolean);
   const s=rnd(P),b=57+Math.floor(Math.random()*6);let mel=null;if(lv===2){const n=s.c.length;mel=[0];for(let k=0;k<7;k++){let x=mel[mel.length-1]+rnd([-2,-1,1,1,2]);x=Math.max(0,Math.min(n-1,x));mel.push(x)}mel.push(0)}
   curQ={s,b,mel,ans:s.id,P};opts(P.map(x=>[x.id,`${esc(x.n)}<br><small>${esc(x.g)}</small>`]))}
  if(mode==='prog'){const L=RNL[S2][lv],tonic=pc(Math.floor(Math.random()*12)),first=S2==='w'?'I':'i';
@@ -2701,15 +2706,15 @@ $('lvl').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lv=+b.dataset.l;
 $('xsec').onclick=e=>{const b=e.target.closest('[data-sc]');if(b){sec=b.dataset.sc;save();draw();if(!['runs','metro'].includes(mode))make()}};
 $('tgrp').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;mode=MODES[grp][0][0];save();draw();if(!isTool())make()}};
 $('tsub').onclick=e=>{const b=e.target.closest('[data-x]');if(b){mode=b.dataset.x;save();draw();if(!isTool())make()}};
-const isTool=()=>['runs','scales','voic','metro','rhy','plan','cls','pn'].includes(mode);
+const isTool=()=>['runs','scales','voic','metro','rhy','plan','cls','pn','jump','maq'].includes(mode);
 // scale picker
-function pctx(){const S2=secOf();if(mode==='chord')return{k:'ch',all:CTL,def:CDEF[lv],t:'الكوردات'};if(mode==='scale')return{k:S2,all:S2==='e'?EAST:WEST,def:DEFP[S2][lv],t:'السلالم'};return null}
+function pctx(){const S2=secOf();if(mode==='chord')return{k:'ch',all:CTL,def:CDEF[lv],t:'الكوردات'};if(mode==='scale')return{k:S2,all:S2==='e'?EAST:WEST,def:sdef(S2),t:'السلالم'};return null}
 function drawPick(){const P=pctx();if(!P){$('xpick').hidden=true;return}$('xpick').hidden=false;const cur=picks[P.k]||P.def;const groups=[...new Set(P.all.map(x=>x.g))];
- $('xpick').innerHTML=`<details ${picks[P.k]?'open':''}><summary class="small" style="cursor:pointer"><b>اختار ${P.t} اللي تبي تتدرب عليها</b> (${cur.length} مختارة${picks[P.k]?'':'، حسب المستوى'})</summary>
+ const isS=mode==='scale';$('xpick').innerHTML=(isS?`<div style="margin:4px 0 8px"><b>مستوى السلالم:</b> <span class="sub" style="display:inline-flex;flex-wrap:wrap;gap:4px">${SLN.map((n,i)=>`<button data-slv="${i}" class="${!picks[P.k]&&(SLV[P.k]|0)===i?'act':''}">${n}</button>`).join('')}</span><div class="small">${picks[P.k]?'🎯 أنت مختار سلالمك بنفسك (اضغط مستوى عشان ترجع للمستويات)':'هالمستوى: '+sdef(P.k).map(id=>(P.all.find(x=>x.id===id)||{n:id}).n).join('، ')}</div></div>`:'')+`<details ${picks[P.k]||isS?'open':''}><summary class="small" style="cursor:pointer"><b>${isS?'🎯 اختار السلالم اللي تبي تتمرن عليها بنفسك':'اختار '+P.t+' اللي تبي تتدرب عليها'}</b> (${cur.length} مختارة${picks[P.k]?'':'، حسب المستوى'})</summary>
  <div class="row"><button data-pk="all">الكل</button><button data-pk="none">ولا شي</button><button data-pk="lv">حسب المستوى</button></div>
  ${groups.map(g=>`<div class="small" style="margin-top:6px"><b>${g}</b></div><div class="pick">${P.all.filter(x=>x.g===g).map(x=>`<label><input type="checkbox" data-id="${esc(x.id)}" ${cur.includes(x.id)?'checked':''}><span class="sym" style="font-weight:600">${esc(x.n)}</span></label>`).join('')}</div>`).join('')}</details>`}
 $('xpick').addEventListener('change',e=>{const P=pctx();if(!P)return;const ids=[...$('xpick').querySelectorAll('input:checked')].map(x=>x.dataset.id);picks[P.k]=ids;save();$('xpick').querySelector('summary').innerHTML=`<b>اختار ${P.t} اللي تبي تتدرب عليها</b> (${ids.length} مختارة)`;if(ids.length>=2)make()});
-$('xpick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const P=pctx();if(!P)return;if(b.dataset.pk==='all')picks[P.k]=P.all.map(x=>x.id);if(b.dataset.pk==='none')picks[P.k]=[];if(b.dataset.pk==='lv')delete picks[P.k];save();drawPick();make()});
+$('xpick').addEventListener('click',e=>{const sb=e.target.closest('[data-slv]');if(sb){const P=pctx();SLV[P.k]=+sb.dataset.slv;try{localStorage.setItem('slv',JSON.stringify(SLV))}catch(_){}delete picks[P.k];save();drawPick();make();return}const b=e.target.closest('[data-pk]');if(!b)return;const P=pctx();if(!P)return;if(b.dataset.pk==='all')picks[P.k]=P.all.map(x=>x.id);if(b.dataset.pk==='none')picks[P.k]=[];if(b.dataset.pk==='lv')delete picks[P.k];save();drawPick();make()});
 // ===================== RUNS =====================
 const RUNS=[
  {s:'w',g:'بلوز',n:'نزلة البلوز',ch:'C7',st:'swing',p:[[84,5],[82,4],[79,3],[78,2],[77,1],[75,3],[72,1]],t:'من سلم البلوز. الإصبع 3 يعبر فوق الإبهام على مي بيمول. خلّ آخر دو طويلة.'},
@@ -2905,8 +2910,8 @@ function draw(){
  ['lvlrow','xpick','staff','xacc','xans','xfb','xkb','xtitle','xhelp','xscore'].forEach(id=>$(id).style.display=tool?'none':'');
  $('xnew').parentElement.style.display=tool?'none':'';$('xsrc').parentElement.style.display=tool&&mode!=='runs'&&mode!=='scales'&&mode!=='voic'?'none':'';
  $('xcard').hidden=tool&&!['runs','scales','voic'].includes(mode);
- if(mode!=='cls'&&window.CLS_stop)CLS_stop();if(mode!=='pn'&&window.PN_stop)PN_stop();
- if(tool){if(mode==='cls')window.CLS_draw&&CLS_draw();if(mode==='pn')window.PN_draw&&PN_draw();if(mode==='plan')drawPlan();if(mode==='rhy')window.RH_draw();if(mode==='runs')drawRuns();if(mode==='scales')drawScales();if(mode==='voic')drawVoic();if(mode==='metro')drawMetro();return}
+ if(mode!=='cls'&&window.CLS_stop)CLS_stop();if(mode!=='jump'&&window.JUMP_stop)JUMP_stop();if(mode!=='pn'&&window.PN_stop)PN_stop();
+ if(tool){if(mode==='cls')window.CLS_draw&&CLS_draw();if(mode==='pn')window.PN_draw&&PN_draw();if(mode==='plan')drawPlan();if(mode==='rhy')window.RH_draw();if(mode==='runs')drawRuns();if(mode==='scales')drawScales();if(mode==='voic')drawVoic();if(mode==='metro')drawMetro();if(mode==='jump')window.JUMP_draw&&JUMP_draw();if(mode==='maq')window.MAQ_draw&&MAQ_draw();return}
  document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('act',+b.dataset.l===lv));
  $('xtitle').textContent=TITLE[mode]+' · '+LV[lv];$('xhelp').textContent=mode==='note'?NHELP[S2]+' '+['(نوتات السلم الماجور بس)','(كل الـ 12 نوتة)','(كل الـ 12 ومن أوكتافات مختلفة)'][lv]:HELP[mode][lv];
  $('xref').hidden=!(['note','scale'].includes(mode));$('xsrc').disabled=['scale'].includes(mode)||mode==='int'&&S2==='a';
@@ -3437,14 +3442,24 @@ const save=()=>{try{localStorage.setItem('rhy2',JSON.stringify({L,EX,p:pitched,l
 const total=LVL.slice(1).reduce((s,x)=>s+x.c,0);
 const gnum=(l,e)=>LVL.slice(1,l).reduce((s,x)=>s+x.c,0)+e;
 const spt=ex=>{const b=bpm||LVL[ex.L].bpm;return ex.beatT===36?60/b/36:60/b/24};
-function stop(){if(run){clearTimeout(run.tm);run=null}AUD.cut();const s=$('rhy-st');if(s)s.textContent=''}
+function stop(){if(run){clearTimeout(run.tm);run=null}cursor(null);AUD.cut();const s=$('rhy-st');if(s)s.textContent=''}
 function playIt(user,ex=cur){stop();const a=ac();if(!a)return;const s=spt(ex),ord=road(ex),{o,total:tot}=timeline(ex,ord),beatT=ex.beatT,bar=ex.barT,T0=a.currentTime+.25,st=T0+bar*s;
  for(let t=0;t<bar;t+=beatT)click(T0+t*s,t===0);
  if(clickOn||user)for(let t=0;t<tot;t+=beatT)click(st+t*s,t%bar===0);
  if(!user)o.forEach(n=>wood(st+n.t*s,n.d*s,n.m));
  run={user,st,s,o,taps:[],end:st+tot*s,ord,ex};
  run.tm=setTimeout(()=>{if(user)judge();else stop()},(run.end-a.currentTime+.7)*1000);
- const anim=()=>{if(!run||!AC)return;const tt=(AC.currentTime-run.st)/run.s;const el=$('rhy-st');if(el){if(tt<0)el.textContent='العد: '+Math.ceil(-tt/beatT);else{const k=Math.min(run.ord.length-1,Math.floor(tt/bar));el.textContent=(run.user?'اعزف · ':'')+'مازورة '+(run.ord[k]+1)}}if(AC.currentTime<run.end)requestAnimationFrame(anim)};requestAnimationFrame(anim)}
+ const anim=()=>{if(!run||!AC)return;const tt=(AC.currentTime-run.st)/run.s;const el=$('rhy-st');if(el){if(tt<0)el.textContent='العد: '+Math.ceil(-tt/beatT);else{const k=Math.min(run.ord.length-1,Math.floor(tt/bar));el.textContent=(run.user?'اعزف · ':'')+'مازورة '+(run.ord[k]+1)}}cursor(tt);if(AC.currentTime<run.end)requestAnimationFrame(anim);else cursor(null)};requestAnimationFrame(anim)}
+// مؤشر أزرق يمشي على النوتة اللي تنعزف الحين
+let curEl=null;
+function cursor(tt){const box=$('rhy-out');if(!box)return;let ln=document.getElementById('rhy-cur');
+ if(tt==null||!run){if(ln)ln.style.display='none';if(curEl){curEl.style.fill='';curEl.style.color='';curEl=null}return}
+ const els=box.querySelectorAll('g.note');let n=null;for(const x of run.o){if(x.t<=tt)n=x;else break}
+ if(!ln){ln=document.createElement('div');ln.id='rhy-cur';ln.style.cssText='position:absolute;width:3px;background:#1f6fd6;border-radius:2px;box-shadow:0 0 8px #1f6fd6;pointer-events:none;z-index:3;transition:left .06s linear';box.style.position='relative';box.append(ln)}
+ if(!n||tt<0){ln.style.display='none';return}
+ const el=els[n.id];if(!el)return;const hd=el.querySelector('.notehead')||el,r=hd.getBoundingClientRect(),b=box.getBoundingClientRect();
+ ln.style.display='block';ln.style.left=(r.left-b.left+r.width/2-1.5)+'px';ln.style.top=(r.top-b.top-18)+'px';ln.style.height=(r.height+36)+'px';
+ if(curEl!==el){if(curEl){curEl.style.fill='';curEl.style.color=''}el.style.fill='#1f6fd6';el.style.color='#1f6fd6';curEl=el}}
 function tap(at,m){if(!run||!run.user)return;run.taps.push({t:at-lat/1000,m});const p=$('rhy-pad');if(p){p.style.background='var(--acc2)';setTimeout(()=>p.style.background='',80)}}
 function judge(){const r=run;run=null;const tol=r.ex.L<=7?.1:r.ex.L<=14?.075:.06,used=new Set(),per=[],offs=[];
  r.o.forEach(n=>{const exp=r.st+n.t*r.s;let bi=-1,bd=1e9;r.taps.forEach((tp,i)=>{if(used.has(i))return;const d=Math.abs(tp.t-exp);if(d<bd){bd=d;bi=i}});
@@ -4348,6 +4363,170 @@ window.QUIZ={reg:{},title:{},html:(qs,key,title)=>{QUIZ.reg[key]=qs;QUIZ.title[k
 
 </script>
 <script>
+// ===== لعبة قفز الكوردات + المقامات وعلاقتها ببعض =====
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const pc=m=>((m%12)+12)%12;
+// ---------------- الكوردات ----------------
+const RN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const RNF=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const Q={'':[0,4,7],m:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus2:[0,2,7],sus4:[0,5,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9],'6':[0,4,7,9],m6:[0,3,7,9],add9:[0,4,7,14],'9':[0,4,7,10,14],m9:[0,3,7,10,14],maj9:[0,4,7,11,14],'7sus4':[0,5,7,10],mMaj7:[0,3,7,11]};
+const QT={m7b5:'m7♭5',mMaj7:'m(maj7)'};
+const LV=[
+ {n:'المستوى ١: مبتدئ',d:'ماجور ومينور على النوتات البيضاء',q:['','m'],roots:[0,2,4,5,7,9],inv:0,sp:115,gap:560,goal:15},
+ {n:'المستوى ٢: سهل',d:'ماجور ومينور على كل النوتات + dim و aug و sus',q:['','m','','m','dim','aug','sus2','sus4'],roots:'all',inv:0,sp:130,gap:540,goal:18},
+ {n:'المستوى ٣: متوسط',d:'كوردات السابعة: 7 و maj7 و m7 و m7♭5 و dim7',q:['7','maj7','m7','m7b5','dim7','','m'],roots:'all',inv:0,sp:140,gap:520,goal:20},
+ {n:'المستوى ٤: صعب',d:'الانقلابات: الأول والثاني (الباص مكتوب بعد /) + السابعة',q:['','m','7','maj7','m7'],roots:'all',inv:.65,sp:150,gap:510,goal:22},
+ {n:'المستوى ٥: محترف',d:'كل شي: 6 و 9 و add9 و 7sus4 و m(maj7) وانقلابات السابعة، وأسرع',q:['6','m6','9','m9','maj9','add9','7sus4','mMaj7','7','m7','maj7','m7b5','dim7','aug'],roots:'all',inv:.4,sp:175,gap:480,goal:25}];
+function mkChord(L){const r=L.roots==='all'?Math.floor(Math.random()*12):L.roots[Math.floor(Math.random()*L.roots.length)];const q=L.q[Math.floor(Math.random()*L.q.length)];const iv=Q[q];
+ let bass=-1;if(L.inv&&Math.random()<L.inv){const k=1+Math.floor(Math.random()*Math.min(iv.length-1,iv.length>3?3:2));bass=pc(r+iv[k])}
+ const flat=[1,3,5,8,10].includes(r)&&Math.random()<.5||[5,10,3,8].includes(r);const names=flat?RNF:RN;
+ const name=names[r]+(QT[q]||q)+(bass>=0?'/'+names[bass]:'');return{r,q,bass,name,pcs:[...new Set(iv.map(x=>pc(r+x)))]}}
+function matches(ch,notes){if(notes.length<2)return false;const P=new Set(notes.map(pc));const S=ch.pcs;const five=pc(ch.r+7);
+ const need=S.filter(x=>!(S.length>=4&&x===five&&!P.has(five)));if(!need.every(x=>P.has(x)))return false;if([...P].some(x=>!S.includes(x)))return false;
+ if(ch.bass>=0)return pc(Math.min(...notes))===ch.bass;return true}
+// ---------------- الحالة ----------------
+let G={lv:0,best:{},unl:1};try{Object.assign(G,JSON.parse(localStorage.getItem('jump')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('jump',JSON.stringify({lv:G.lv,best:G.best,unl:G.unl}))}catch(e){}};
+let S=null,raf=null,held=new Map(),buf=[],bufT=null,acc=null;
+const W=900,H=330,GROUND=262,PX=150;
+function reset(){const L=LV[G.lv];S={L,t:0,last:performance.now(),dist:0,speed:L.sp,obs:[],next:220,score:0,combo:0,lives:3,cleared:0,y:0,vy:0,jumping:false,msg:'',msgT:0,over:false,win:false,paused:false,shake:0,parts:[],hint:false,played:[],walk:0,stars:[]};
+ for(let i=0;i<40;i++)S.stars.push({x:Math.random()*W,y:Math.random()*150,s:Math.random()*2+.5})}
+function spawn(){const ch=mkChord(S.L);S.obs.push({x:W+60,ch,done:false,hit:false,w:Math.max(70,ch.name.length*15+26)})}
+// ---------------- الإدخال ----------------
+function noteOn(m){held.set(m,performance.now());buf.push(m);clearTimeout(bufT);bufT=setTimeout(evalBuf,110);if(S)S.played=[...held.keys()]}
+function noteOff(m){held.delete(m);if(S)S.played=[...held.keys()]}
+function evalBuf(){const notes=[...new Set([...held.keys(),...buf])];buf=[];if(!S||S.over||S.paused||notes.length<2)return;
+ const o=S.obs.find(o=>!o.done&&o.x+o.w>PX-10);if(!o)return;const zone=o.x-PX;
+ if(matches(o.ch,notes)){if(zone>330){flash('بدري شوي… استنى لين يقرّب 🙂','#d9860b');return}
+  o.done=true;S.jumping=true;S.vy=-Math.max(560,Math.min(820,(o.w+120)*3.2));S.combo++;const pts=10+Math.max(0,Math.round((330-Math.max(0,zone))/12))+S.combo*2;S.score+=pts;S.cleared++;
+  flash(['ممتاز! 🎉','صح! ✓','حلو! 🔥','كمّل! 💪'][S.combo%4]+' +'+pts,'#14955a');burst(PX+30,GROUND-70,'#ffd34d');
+  if(S.cleared>=S.L.goal){S.win=true;S.over=true;if(G.lv+1<LV.length)G.unl=Math.max(G.unl,G.lv+2);G.best[G.lv]=Math.max(G.best[G.lv]||0,S.score);save();setTimeout(drawUI,50)}}
+ else{S.combo=0;S.shake=.25;flash('مو هذا الكورد ✗ — '+o.ch.name,'#e0242c')}}
+function flash(t,c){S.msg=t;S.msgC=c;S.msgT=1.6}
+function burst(x,y,c){for(let i=0;i<22;i++)S.parts.push({x,y,vx:(Math.random()-.5)*320,vy:-Math.random()*320,l:.9,c})}
+function mih(e){const d=e.data;if(!d||d.length<2)return;const t=d[0]&0xF0;if(t===0x90&&d[2]>0)noteOn(d[1]);else if(t===0x80||t===0x90)noteOff(d[1])}
+function bind(){const A=window.ST&&ST.acc;if(!A)return;A.inputs.forEach(i=>{i.removeEventListener('midimessage',mih);i.addEventListener('midimessage',mih)});if(acc!==A){acc=A;A.addEventListener('statechange',()=>setTimeout(bind,50))}}
+// ---------------- الرسم ----------------
+function step(now){if(!S){raf=null;return}const cv=$('jcv');if(!cv||cv.offsetParent===null){stop();return}const dt=Math.min(.05,(now-S.last)/1000);S.last=now;
+ if(!S.over&&!S.paused){S.t+=dt;S.speed=S.L.sp*(1+Math.min(.6,S.cleared*.025));const dx=S.speed*dt;S.dist+=dx;S.walk+=dt*S.speed/18;
+  S.next-=dx;if(S.next<=0){spawn();S.next=S.L.gap*(0.85+Math.random()*.4)}
+  S.obs.forEach(o=>o.x-=dx);
+  for(const o of S.obs){if(!o.done&&!o.hit&&o.x<PX+28&&o.x+o.w>PX-10&&S.y>-60){o.hit=true;o.done=true;S.lives--;S.combo=0;S.shake=.5;flash('اصطدمت! الكورد كان '+o.ch.name,'#e0242c');burst(o.x+o.w/2,GROUND-40,'#e0242c');
+    if(S.lives<=0){S.over=true;G.best[G.lv]=Math.max(G.best[G.lv]||0,S.score);save();setTimeout(drawUI,50)}}}
+  S.obs=S.obs.filter(o=>o.x+o.w>-40)}
+ if(S.jumping){S.vy+=1900*dt;S.y+=S.vy*dt;if(S.y>=0){S.y=0;S.vy=0;S.jumping=false}}
+ S.parts.forEach(p=>{p.vy+=600*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});S.parts=S.parts.filter(p=>p.l>0);
+ if(S.msgT>0)S.msgT-=dt;if(S.shake>0)S.shake-=dt;
+ render(cv.getContext('2d'));raf=requestAnimationFrame(step)}
+function render(c){const sx=S.shake>0?(Math.random()-.5)*10:0;c.save();c.setTransform(1,0,0,1,0,0);const k=c.canvas.width/W;c.scale(k,k);c.translate(sx,0);
+ // السماء
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#241a52');g.addColorStop(.6,'#7b3f8f');g.addColorStop(1,'#f2a65a');c.fillStyle=g;c.fillRect(-20,0,W+40,H);
+ c.fillStyle='#fff';S.stars.forEach(s=>{c.globalAlpha=.4+.4*Math.sin(S.t*2+s.x);c.fillRect((s.x-S.dist*.05+W*10)%W,s.y,s.s,s.s)});c.globalAlpha=1;
+ // مباني بعيدة على شكل مفاتيح بيانو
+ c.fillStyle='#3a2466';for(let i=0;i<14;i++){const x=((i*90-S.dist*.25)%1260+1260)%1260-120,h=60+((i*37)%70);c.fillRect(x,GROUND-h-10,70,h+10);c.fillStyle='#ffd34d55';for(let w=0;w<3;w++)c.fillRect(x+10+w*20,GROUND-h+8,8,10);c.fillStyle='#3a2466'}
+ // الطريق: مفاتيح بيانو
+ c.fillStyle='#f7f3ea';c.fillRect(-20,GROUND,W+40,H-GROUND);c.fillStyle='#1d1d24';const off=S.dist%40;
+ for(let x=-off-40;x<W+40;x+=40){c.fillRect(x,GROUND,2,H-GROUND);const m=Math.round((x+off+S.dist)/40)%7;if([0,1,3,4,5].includes(((m%7)+7)%7))c.fillRect(x+26,GROUND,16,(H-GROUND)*.58)}
+ c.fillStyle='#e0242c';c.fillRect(-20,GROUND-4,W+40,4);
+ // الحواجز
+ S.obs.forEach(o=>{if(o.done&&!o.hit){c.globalAlpha=.35}const hgt=o.hit?20:64,y=GROUND-hgt;
+  const col=o.ch.bass>=0?'#8e44ad':o.ch.pcs.length>=4?'#1f6fd6':'#d9860b';c.fillStyle=col;rr(c,o.x,y,o.w,hgt,10);c.fill();c.fillStyle='#0003';c.fillRect(o.x,GROUND-8,o.w,8);
+  if(!o.hit){c.fillStyle='#fff';c.font='800 24px "Avenir Next",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.ch.name,o.x+o.w/2,y+hgt/2+1)}c.globalAlpha=1});
+ // منطقة القفز
+ const nx=S.obs.find(o=>!o.done);if(nx&&nx.x-PX<330&&nx.x>PX){c.strokeStyle='#ffffffaa';c.setLineDash([6,6]);c.beginPath();c.moveTo(PX+40,GROUND-120);c.lineTo(nx.x,GROUND-120);c.stroke();c.setLineDash([]);c.fillStyle='#fff';c.font='700 15px system-ui';c.textAlign='center';c.fillText('اعزف '+nx.ch.name+' الحين!',(PX+40+nx.x)/2,GROUND-130)}
+ // الشخصية
+ drawGuy(c,PX,GROUND+S.y);
+ S.parts.forEach(p=>{c.globalAlpha=Math.max(0,p.l);c.fillStyle=p.c;c.fillRect(p.x,p.y,5,5)});c.globalAlpha=1;
+ // الشريط العلوي
+ c.fillStyle='#0008';rr(c,10,10,W-20,42,12);c.fill();c.fillStyle='#fff';c.font='800 18px system-ui';c.textAlign='left';c.textBaseline='middle';
+ c.fillText('❤'.repeat(Math.max(0,S.lives))+'♡'.repeat(Math.max(0,3-S.lives)),24,31);c.textAlign='center';c.fillText(`${S.cleared} / ${S.L.goal}`,W/2,31);
+ c.textAlign='right';c.fillText(`${S.score}`+(S.combo>1?`  ×${S.combo}`:''),W-24,31);
+ // النوتات اللي ماسكها
+ if(S.played.length){c.fillStyle='#fff';c.font='600 14px system-ui';c.textAlign='left';c.fillText('🎹 '+S.played.sort((a,b)=>a-b).map(m=>RN[pc(m)]).join(' '),20,H-14)}
+ if(S.hint&&nx){c.fillStyle='#000a';rr(c,W-260,62,248,34,10);c.fill();c.fillStyle='#ffd34d';c.font='700 16px system-ui';c.textAlign='center';c.fillText('💡 '+nx.ch.name+' = '+nx.ch.pcs.map(p=>RN[p]).join(' ')+(nx.ch.bass>=0?' (الباص '+RN[nx.ch.bass]+')':''),W-136,80)}
+ if(S.msgT>0){c.globalAlpha=Math.min(1,S.msgT*2);c.fillStyle=S.msgC||'#fff';c.font='800 26px system-ui';c.textAlign='center';c.fillText(S.msg,W/2,92);c.globalAlpha=1}
+ if(S.over){c.fillStyle='#000b';c.fillRect(-20,0,W+40,H);c.fillStyle='#fff';c.textAlign='center';c.font='900 40px system-ui';c.fillText(S.win?'🏆 خلصت المستوى!':'انتهت اللعبة',W/2,H/2-40);c.font='700 22px system-ui';c.fillText(`النقاط: ${S.score} · أعلى رقم: ${G.best[G.lv]||0}`,W/2,H/2+6);c.font='600 17px system-ui';c.fillText(S.win&&G.lv+1<LV.length?'المستوى الجاي انفتح 🔓 — اضغط ▶ ابدأ':'اضغط ▶ ابدأ عشان تلعب مرة ثانية',W/2,H/2+44)}
+ if(S.paused&&!S.over){c.fillStyle='#0009';c.fillRect(-20,0,W+40,H);c.fillStyle='#fff';c.font='900 34px system-ui';c.textAlign='center';c.fillText('⏸ موقفة',W/2,H/2)}
+ c.restore()}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function drawGuy(c,x,y){const air=S.jumping,ph=air?0:Math.sin(S.walk),lg=air?.6:ph*.6;c.save();c.translate(x,y);c.lineCap='round';
+ c.fillStyle='#0004';c.beginPath();c.ellipse(0,-(y-GROUND)*0+2-(y-GROUND)*0,22,5,0,0,Math.PI*2);c.fill();
+ // الرجول (بنطلون البدلة)
+ c.strokeStyle='#15151c';c.lineWidth=9;[lg,-lg].forEach((a,i)=>{c.beginPath();c.moveTo(0,-46);c.lineTo(Math.sin(a)*22,-46+Math.cos(a)*24);c.lineTo(Math.sin(a)*22+(air?8:0),-2);c.stroke();c.fillStyle='#000';c.fillRect(Math.sin(a)*22-4,-6,14,6)});
+ // الجاكيت
+ c.fillStyle='#1b1b2f';rr(c,-17,-96,34,54,9);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-7,-96);c.lineTo(7,-96);c.lineTo(0,-72);c.fill();
+ c.fillStyle='#e0242c';c.beginPath();c.moveTo(-8,-93);c.lineTo(0,-89);c.lineTo(8,-93);c.lineTo(8,-85);c.lineTo(0,-89);c.lineTo(-8,-85);c.fill(); // بابيون
+ c.fillStyle='#ffd34d';c.fillRect(-15,-60,30,4);
+ // الإيدين
+ c.strokeStyle='#1b1b2f';c.lineWidth=8;const ar=air?-1.9:-ph*.5;[[-15,ar],[15,air?1.9:ph*.5]].forEach(([sx,a])=>{c.beginPath();c.moveTo(sx,-90);c.lineTo(sx+Math.sin(a)*20,-90+Math.cos(a)*24);c.stroke();c.fillStyle='#f1c27d';c.beginPath();c.arc(sx+Math.sin(a)*22,-90+Math.cos(a)*26,4.5,0,7);c.fill()});
+ // الراس
+ c.fillStyle='#f1c27d';c.beginPath();c.arc(0,-112,15,0,7);c.fill();c.fillStyle='#2a1a0e';c.beginPath();c.arc(0,-116,15,Math.PI*1.05,Math.PI*1.95);c.fill();
+ c.fillStyle='#000';c.beginPath();c.arc(5,-113,2,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(3,-107,5,.2,1.3);c.stroke();
+ // نوتة موسيقية تطير فوقه
+ c.fillStyle='#ffd34d';c.font='700 18px serif';c.fillText('♪',14,-132-Math.abs(Math.sin(S.t*3))*6);
+ c.restore()}
+// ---------------- الواجهة ----------------
+function kbHTML(){let h='<div id="jkb" style="position:relative;height:90px;margin-top:8px;direction:ltr;user-select:none;touch-action:none">';const lo=48,hi=83;let wi=0;const wn=[];for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(pc(m)))wn.push(m);const ww=100/wn.length;
+ wn.forEach((m,i)=>h+=`<div data-jm="${m}" style="position:absolute;left:${i*ww}%;width:${ww}%;height:100%;background:#fff;border:1px solid #888;border-radius:0 0 5px 5px;box-sizing:border-box"></div>`);
+ for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(pc(m))){const i=wn.findIndex(x=>x>m);h+=`<div data-jm="${m}" style="position:absolute;left:${(i-0.32)*ww}%;width:${ww*.64}%;height:58%;background:#222;border-radius:0 0 4px 4px;z-index:2"></div>`}
+ return h+'</div>'}
+function drawUI(){const el=$('ptool');if(!el||!el.querySelector('#jgame')&&!el.dataset.j)return;const box=$('jside');if(!box)return;
+ box.innerHTML=`<div class="sub" style="flex-wrap:wrap">${LV.map((l,i)=>`<button data-jl="${i}" class="${i===G.lv?'act':''}" ${i+1>G.unl?'disabled title="خلّص المستوى اللي قبله"':''}>${i+1>G.unl?'🔒 ':''}${l.n}${G.best[i]?' · 🏆'+G.best[i]:''}</button>`).join('')}</div><p class="small"><b>${esc(LV[G.lv].d)}</b> · لازم تتخطى ${AR(LV[G.lv].goal)} حاجز عشان تفتح المستوى الجاي.</p>`}
+function draw(){bind();const el=$('ptool');el.dataset.j=1;
+ el.innerHTML=`<div id="jgame"><h2>🎮 لعبة قفز الكوردات</h2>
+ <p class="small">العازف ماشي على الطريق، والحواجز كوردات. اعزف الكورد المكتوب على الحاجز (على الجونو أو على الكيبورد اللي تحت) وهو قريب، والعازف يقفز فوقه. إذا وصلك الحاجز وما عزفته تخسر قلب ❤. الألوان: <b style="color:#d9860b">برتقالي</b> = ثلاثي، <b style="color:#1f6fd6">أزرق</b> = رباعي أو أكثر، <b style="color:#8e44ad">بنفسجي</b> = انقلاب (اعزف الباص المكتوب بعد / كأوطى نوتة). في الكوردات الكبيرة تقدر تشيل الخامسة.</p>
+ <div id="jside"></div>
+ <div class="row" style="gap:6px"><button id="jstart" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800">▶ ابدأ</button><button id="jpause">⏸ وقّف / كمّل</button><button id="jhint">💡 تلميح</button><span class="small" id="jmidi">${window.ST&&ST.acc?'🎹 الكيبورد متصل ✓':'🎹 وصّل الجونو من فوق عشان تلعب بالعزف، أو استخدم الكيبورد اللي تحت'}</span></div>
+ <canvas id="jcv" width="1800" height="660" style="width:100%;max-width:900px;aspect-ratio:900/330;border-radius:14px;display:block;margin:8px 0;box-shadow:0 4px 18px #0004;touch-action:manipulation"></canvas>
+ ${kbHTML()}</div>`;
+ drawUI();if(!S)reset();if(!raf){S.last=performance.now();raf=requestAnimationFrame(step)}
+ const kb=$('jkb');const down=e=>{const k=e.target.closest('[data-jm]');if(!k)return;e.preventDefault();const m=+k.dataset.jm;if(held.has(m)){noteOff(m);k.style.background=pc(m)%12&&[1,3,6,8,10].includes(pc(m))?'#222':'#fff';return}noteOn(m);k.style.background='#ffd34d';try{window.PIANO&&PIANO.note(m,0,.6,.6,0)}catch(_){}
+  // على الشاشة: النوتات تبقى ماسكة لين تنعزف الكورد أو تضغطها مرة ثانية
+  clearTimeout(kb._t);kb._t=setTimeout(()=>{held.forEach((_,mm)=>{const kk=kb.querySelector(`[data-jm="${mm}"]`);if(kk)kk.style.background=[1,3,6,8,10].includes(pc(mm))?'#222':'#fff'});held.clear();if(S)S.played=[]},1600)};
+ kb.addEventListener('pointerdown',down)}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jgame'))return;const b=t.closest('button');if(!b)return;
+ if(b.dataset.jl!=null){G.lv=+b.dataset.jl;save();reset();drawUI();return}
+ if(b.id==='jstart'){reset();if(!raf){S.last=performance.now();raf=requestAnimationFrame(step)}return}
+ if(b.id==='jpause'&&S&&!S.over){S.paused=!S.paused;return}
+ if(b.id==='jhint'&&S){S.hint=!S.hint;if(S.hint)S.score=Math.max(0,S.score-5)}});
+function stop(){if(raf)cancelAnimationFrame(raf);raf=null;if(S&&!S.over)S.paused=true}
+window.JUMP_draw=draw;window.JUMP_stop=stop;window.JUMP_test={matches,mkChord,LV,get S(){return S}};
+
+// ================= المقامات وعلاقتها ببعض =================
+const MQ=[
+ {q:'عجم الدو، كرد المي، ونهاوند اللا… وش الشي المشترك بينهم؟',o:['نفس النوتات بالضبط بس كل واحد يبدأ من نوتة','نفس الجنس الأول','نفس الأرمادورة بس نوتات مختلفة','ما بينهم علاقة'],a:0,e:'كلهم نوتات بيضاء بس (دو ري مي فا صول لا سي). الفرق وين القرار.'},
+ {q:'لو أخذت عجم الدو وشرّقت (نزّلت ربع تون) المي والسي، وش يصير؟',o:['راست الدو','نهاوند الدو','حجاز الدو','صبا الدو'],a:0,e:'راست = دو ري مي½♭ فا صول لا سي½♭.'},
+ {q:'راست الدو وبياتي الري وسيكا المي نص بيمول… العلاقة؟',o:['من نفس عائلة النوتات، كل واحد يبدأ من درجة','كلهم بنفس القرار','كلهم بدون ربع تون','ما بينهم علاقة'],a:0,e:'نفس نوتات الراست تقريباً: البياتي يبدأ من الدرجة الثانية، والسيكا من الثالثة.'},
+ {q:'وش الفرق بين بياتي الري وكرد الري؟',o:['المي: في البياتي نص بيمول، وفي الكرد بيمول كامل','الصول','اللا','ما فيه فرق'],a:0,e:'نزّل مي البياتي ربع تون زيادة يصير كرد.'},
+ {q:'كرد الري عنده نفس نوتات أي مقام من هذول؟',o:['نهاوند الصول (الطبيعي)','عجم الري','حجاز الدو','راست الصول'],a:0,e:'كرد ري: ري مي♭ فا صول لا سي♭ دو = نهاوند صول طبيعي = عجم سي♭.'},
+ {q:'حجاز الري يطلع من نفس نوتات…',o:['نهاوند الصول الهارموني (اللي فيه فا دييز)','عجم الري','كرد المي','راست الري'],a:0,e:'نهاوند صول هارموني: صول لا سي♭ دو ري مي♭ فا♯ — ابدأ من الري تلقى حجاز.'},
+ {q:'جنس الحجاز أبعاده:',o:['½ – ١½ – ½','١ – ١ – ½','¾ – ¾ – ١','١ – ½ – ١'],a:0,e:'الحجاز فيه المسافة الكبيرة (تون ونص) في النص.'},
+ {q:'جنس البياتي أبعاده:',o:['¾ – ¾ – ١','١ – ¾ – ¾','½ – ١ – ١','١ – ١ – ½'],a:0,e:'البياتي يبدأ بثلاثة أرباع مرتين.'},
+ {q:'جنس الراست أبعاده:',o:['١ – ¾ – ¾','¾ – ¾ – ١','½ – ١½ – ½','١ – ½ – ١'],a:0,e:'تون، وبعدين ثلاثة أرباع مرتين.'},
+ {q:'لو أخذت بياتي الري ونزّلت الصول نص تون (صول♭)، وش يصير؟',o:['صبا الري','كرد الري','حجاز الري','سيكا الري'],a:0,e:'الصبا = بياتي بس رابعته منخفضة.'},
+ {q:'لو نزّلت مي راست الدو ربع تون زيادة (صارت مي♭)، أول أربع نوتات تصير جنس…',o:['نهاوند','عجم','حجاز','صبا'],a:0,e:'دو ري مي♭ فا = جنس نهاوند (١ – ½ – ١).'},
+ {q:'عجم الدو ونهاوند اللا مثل…',o:['السلم الكبير ونسبيه الصغير في الغربي','نفس القرار','مقامين بربع تون','ما بينهم علاقة'],a:0,e:'دو ماجور ولا مينور نفس النوتات = الماجور ونسبيه المينور.'},
+ {q:'المقام عادة يتكون من…',o:['جنسين (أصل وفرع) يركّبون فوق بعض','نوتة وحدة','ثلاث كوردات','سلم كروماتيك'],a:0,e:'مثال: بياتي الري = جنس بياتي على الري + جنس نهاوند على الصول.'},
+ {q:'وين ينبني الجنس الثاني (الفرع) غالباً في بياتي الري؟',o:['على الصول (الدرجة الرابعة)','على المي','على الدو','على الفا دييز'],a:0,e:'بياتي ري: الفرع نهاوند على الصول.'}];
+function maqDraw(){const el=$('ptool');delete el.dataset.j;
+ const fam=(t,rows,col)=>`<div class="card" style="border-right:6px solid ${col};margin:8px 0"><b style="color:${col}">${t}</b><table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:14px">${rows.map(r=>`<tr>${r.map((x,i)=>`<td style="padding:4px 6px;border-bottom:1px solid #8883;${i?'direction:ltr;text-align:left':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ el.innerHTML=`<h2>🕌 المقامات وعلاقتها ببعض</h2>
+ <p class="small">الفكرة باختصار: كثير من المقامات <b>نفس النوتات</b> بس كل واحد له <b>قرار</b> (النوتة اللي يرتكز عليها) مختلف، أو الفرق بينهم <b>نوتة وحدة تنزل أو تطلع ربع تون أو نص تون</b>. إذا حفظت العائلات، تحفظ عشرات المقامات مرة وحدة. (½♭ = نص بيمول = ربع تون تحت)</p>
+ ${fam('👨‍👩‍👧 عائلة النوتات البيضاء (بدون ربع تون)',[['عجم الدو','C D E F G A B'],['كرد المي','E F G A B C D'],['نهاوند اللا (الطبيعي)','A B C D E F G'],['الملاحظة','نفس النوتات = الماجور ونسبيه المينور + المود الفريجي']],'#1f6fd6')}
+ ${fam('👨‍👩‍👧 عائلة الراست (فيها ربع تون)',[['راست الدو','C D E½♭ F G A B½♭'],['بياتي الري','D E½♭ F G A B♭ C (الفرع نهاوند على الصول)'],['سيكا المي½♭','E½♭ F G A B½♭ C D'],['من وين جت؟','خذ عجم الدو وشرّق المي والسي ربع تون → راست الدو']],'#14955a')}
+ ${fam('👨‍👩‍👧 عائلة الكرد والنهاوند والحجاز',[['كرد الري','D E♭ F G A B♭ C'],['= نهاوند الصول الطبيعي','G A B♭ C D E♭ F'],['= عجم السي♭','B♭ C D E♭ F G A'],['حجاز الري','D E♭ F♯ G A B♭ C = نهاوند صول الهارموني من الري']],'#c2185b')}
+ ${fam('🔁 نوتة وحدة تغيّر المقام',[['عجم الدو → راست الدو','مي و سي تنزل ربع تون'],['راست → نهاوند (الجنس)','مي½♭ تنزل ربع زيادة → مي♭'],['بياتي الري → كرد الري','مي½♭ تنزل ربع → مي♭'],['بياتي الري → صبا الري','الصول تنزل نص تون → صول♭'],['كرد الري → حجاز الري','الفا تطلع نص تون → فا♯']],'#d9860b')}
+ ${fam('🧱 الأجناس (أول أربع نوتات) وأبعادها بالتون',[['عجم','١ – ١ – ½'],['نهاوند','١ – ½ – ١'],['كرد','½ – ١ – ١'],['حجاز','½ – ١½ – ½'],['راست','١ – ¾ – ¾'],['بياتي','¾ – ¾ – ١'],['صبا','¾ – ¾ – ½'],['سيكا','¾ – ١ – ١ (يبدأ من نوتة نص بيمول)']],'#8e44ad')}
+ <p class="small">💡 المقام = <b>جنس أصل</b> (على القرار) + <b>جنس فرع</b> (غالباً على الدرجة الرابعة أو الخامسة). مثال: بياتي الري = بياتي على الري + نهاوند على الصول. حجاز الري = حجاز على الري + نهاوند (أو راست) على الصول. ملاحظة: بعض المقامات تتغير نوتاتها شوي وهي نازلة (مثل الراست تنزل بسي♭)، وهذي تفاصيل تجي مع العزف.</p>
+ <div id="mqz">${window.QUIZ?QUIZ.html(MQ,'maqrel','أسئلة: المقامات وعلاقتها ببعض'):''}</div>`}
+window.MAQ_draw=maqDraw;
+})();
+
+</script>
+<script>
 // ===== قسم الاحتراف: كتاب من الصفر إلى المايسترو =====
 (()=>{
 const $=id=>document.getElementById(id);
@@ -4443,7 +4622,7 @@ window.CUR_draw=()=>ensure(render);
 (()=>{const $=id=>document.getElementById(id);if(!$('mbrhost')||!window.MIDIBR)return;const c=localStorage.getItem('mbr_code');if(c)$('mbrin').value=c;
  MIDIBR.on(s=>{$('mbrst').textContent=s.msg||'';$('mbrst').className=/✓/.test(s.msg||'')?'ok':'';$('mbrcode').textContent=s.role==='host'?s.code:'';if(s.role==='host'){const p=MIDIBR.hostPorts();$('mbrhp').textContent=(p.ins.length?'المداخل: '+p.ins.join('، '):'ما فيه مدخل ميدي — تأكد إن الجونو موصول')+(s.peers?' · متصل معه '+s.peers+' جهاز':'')}else $('mbrhp').textContent=''});
  $('mbrhost').addEventListener('click',()=>MIDIBR.host());$('mbrjoin').addEventListener('click',()=>MIDIBR.join($('mbrin').value));$('mbrstop').addEventListener('click',()=>MIDIBR.leave())})();
-window.APPV='v61 · 28 ديسمبر';
+window.APPV='v62 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
