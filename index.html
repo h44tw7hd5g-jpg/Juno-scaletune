@@ -332,6 +332,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <main id="pg-set" hidden>
 <section class="card" id="xpscard"><h2>🎛️ أصوات الـ XPS-10 (باتشات بضغطة)</h2>
 <p class="small">اضغط أي زر والتطبيق يغيّر صوت الـ XPS-10 على طول (Bank Select + Program Change) على قناة الكيبورد المختارة فوق. لازم يكون الـ XPS متصل وفي وضع Patch (مو Performance).</p>
+<div class="card" style="margin:6px 0;border-right:6px solid #c2185b"><b>🪗 أكورديون فرنسي كبير (ثلاث طبقات)</b>
+<p class="small" style="margin:4px 0">صوت مركّب: <b>Acc.de Paris</b> في النص + <b>Musette</b> (اهتزاز الموسيت الفرنسي) يسار + <b>Accordion Fr</b> يمين، مع ريفيرب وكورس خفيف عشان يطلع كبير وحقيقي.</p>
+<ol class="small" style="margin:4px 0;padding-inline-start:20px"><li>في الـ XPS-10 اضغط زر <b>PERFORM</b> (يولّع).</li><li>اضغط الزر تحت.</li><li>إذا عجبك، احفظه في الـ XPS بزر <b>WRITE</b> عشان يبقى عندك.</li></ol>
+<button id="xpsacc" style="background:linear-gradient(90deg,#c2185b,#e0242c);color:#fff;border:0;font-weight:800;min-height:48px">🪗 شغّل الأكورديون الفرنسي</button></div>
 <div id="xpsgrid"></div>
 <details style="margin-top:8px"><summary class="small" style="cursor:pointer"><b>➕ أضف صوت من عندك</b> (من قائمة أصوات الـ XPS: MSB و LSB و PC)</summary>
 <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><input class="tx" id="xpsn" placeholder="الاسم" style="max-width:160px"><input class="tx" id="xpsm" inputmode="numeric" placeholder="MSB" style="max-width:70px"><input class="tx" id="xpsl" inputmode="numeric" placeholder="LSB" style="max-width:70px"><input class="tx" id="xpsp" inputmode="numeric" placeholder="PC (1-128)" style="max-width:100px"><button id="xpsadd">أضف</button></div></details>
@@ -5498,7 +5502,17 @@ window.CUR_draw=()=>ensure(render);
  $('xpscard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xpsclr'){MY=[];localStorage.setItem('xpsmy','[]');draw();return}
   if(b.id==='xpsadd'){const n=$('xpsn').value.trim(),m=+$('xpsm').value,l=+$('xpsl').value,p=+$('xpsp').value;if(!n||!(m>=0&&m<=127)||!(l>=0&&l<=127)||!(p>=1&&p<=128)){$('xpsst').textContent='اكتب الاسم و MSB و LSB (0–127) و PC (1–128) مثل ما في قائمة أصوات الـ XPS';return}MY.push([n,m,l,p]);localStorage.setItem('xpsmy',JSON.stringify(MY));['xpsn','xpsm','xpsl','xpsp'].forEach(i=>$(i).value='');draw();return}
   if(b.dataset.xg!=null){send(window.__xpsG[+b.dataset.xg][1][+b.dataset.xi])}});draw()})();
-window.APPV='v73 · 29 ديسمبر';
+(()=>{const $=id=>document.getElementById(id);const b=$('xpsacc');if(!b)return;
+ const dt1=(a,v)=>{const body=[...a,v];const cs=(128-body.reduce((x,y)=>x+y,0)%128)%128;return[0xF0,0x41,0x10,0x00,0x00,0x3A,0x12,...body,cs,0xF7]};
+ // [MSB,LSB,PC(1-based),level,pan(0-127, 64=center),reverb,chorus]
+ const L=[[87,71,81,112,64,48,18],[87,72,35,82,40,48,30],[121,0,22,74,90,48,26]];
+ b.addEventListener('click',()=>{const st=$('xpsst');if(!(window.ST&&ST.out)){st.textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق';return}
+  const ch=Math.max(0,Math.min(15,(ST.ch?ST.ch():1)-1));const q=[];
+  L.forEach((x,p)=>{const P=[0x10,0x00,0x20+p];q.push(dt1([...P,0x00],ch),dt1([...P,0x01],1),dt1([...P,0x04],x[0]),dt1([...P,0x05],x[1]),dt1([...P,0x06],x[2]-1),dt1([...P,0x07],x[3]),dt1([...P,0x08],x[4]),dt1([...P,0x15],64),dt1([...P,0x1D],x[6]),dt1([...P,0x1E],x[5]))});
+  for(let p=3;p<16;p++)q.push(dt1([0x10,0x00,0x20+p,0x01],0));
+  q.push(dt1([0x10,0x00,0x50+ch,0x01],1));
+  let i=0;st.textContent='⏳ يرسل الصوت للـ XPS…';const go=()=>{if(i>=q.length){st.textContent='✓ الأكورديون الفرنسي جاهز (٣ طبقات على قناة '+(ch+1)+') — جرّبه، وإذا عجبك اضغط WRITE في الـ XPS';return}try{ST.raw(q[i++])}catch(e){st.textContent='⚠️ '+e.message;return}setTimeout(go,25)};go()})})();
+window.APPV='v74 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
