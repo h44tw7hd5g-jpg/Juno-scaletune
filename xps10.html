@@ -330,6 +330,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <main id="pg-cur" hidden><section class="card" id="curx"></section></main>
 <main id="pg-pro" hidden><section class="card" id="prox"></section></main>
 <main id="pg-set" hidden>
+<section class="card" id="xpscard"><h2>🎛️ أصوات الـ XPS-10 (باتشات بضغطة)</h2>
+<p class="small">اضغط أي زر والتطبيق يغيّر صوت الـ XPS-10 على طول (Bank Select + Program Change) على قناة الكيبورد المختارة فوق. لازم يكون الـ XPS متصل وفي وضع Patch (مو Performance).</p>
+<div id="xpsgrid"></div>
+<details style="margin-top:8px"><summary class="small" style="cursor:pointer"><b>➕ أضف صوت من عندك</b> (من قائمة أصوات الـ XPS: MSB و LSB و PC)</summary>
+<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><input class="tx" id="xpsn" placeholder="الاسم" style="max-width:160px"><input class="tx" id="xpsm" inputmode="numeric" placeholder="MSB" style="max-width:70px"><input class="tx" id="xpsl" inputmode="numeric" placeholder="LSB" style="max-width:70px"><input class="tx" id="xpsp" inputmode="numeric" placeholder="PC (1-128)" style="max-width:100px"><button id="xpsadd">أضف</button></div></details>
+<p id="xpsst" class="small" style="font-weight:700"></p></section>
 <section class="card" id="pedcard"><h2>🦶 الدعّاسة: سستين أو إكسبريشن</h2>
 <p class="small">تتحكم بوظيفة منفذ <b>PEDAL</b> في الـ <b>XPS-10</b>، وفي الجونو منفذ <b>CONTROL</b>. اختار الوظيفة والتطبيق يرسلها للكيبورد على طول. لازم يكون الكيبورد متصل.</p>
 <div class="row" style="gap:6px;flex-wrap:wrap"><button data-ped="5">🎹 سستين (HOLD)</button><button data-ped="4">🎚️ إكسبريشن (EXPRESSION)</button><button data-ped="2">🔊 فوليوم (VOLUME)</button></div>
@@ -5476,7 +5482,23 @@ window.CUR_draw=()=>ensure(render);
  $('pedcard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ped!=null)P.a=+b.dataset.ped;else if(b.dataset.pol!=null)P.p=+b.dataset.pol;else return;sv();ui();send()});
  $('pedauto').addEventListener('change',e=>{P.auto=e.target.checked;sv()});
  let was=null;setInterval(()=>{const o=window.ST&&ST.out;if(o&&o!==was){was=o;if(P.auto&&P.a!=null)setTimeout(()=>send(true),600)}if(!o)was=null},1500);ui()})();
-window.APPV='v72 · 29 ديسمبر';
+(()=>{const $=id=>document.getElementById(id);if(!$('xpscard'))return;
+ const PRE=[['🎹 بيانو',[['88 Stage Grand',87,64,1],['Stage Grand 2',87,64,2],['Stage Grand 3',87,64,3],['JUNO Piano 1',87,64,4],['Grand Piano (GM)',121,0,1]]],
+  ['🎹 إلكتريك بيانو',[['LEO EP',87,64,65],['SA EPiano 2',87,64,66],['FM EP mix',87,64,68]]],
+  ['🪗 أكورديون',[['Accordion Fr',121,0,22],['Accordion It',121,1,22],['D.Accordion',87,71,80],['Acc.de Paris',87,71,81],['Musette',87,72,35],['Jazz Accord',87,72,40],['Bandoneon (بيس)',87,72,49]]],
+  ['🕌 شرقي',[['عود UD',87,72,103],['قانون Kanun',87,72,104],['باغلاما Aks-Baglama',87,72,102],['سنطور Santur',87,71,94],['سنطور 2',87,71,95]]],
+  ['🎻 وتريات',[['Strings LS',87,71,99],['String Ens (GM)',121,0,49],['Violin (GM)',121,0,41],['Viola',121,0,42],['Cello',121,0,43],['Tremolo Str',121,0,45],['Pizzicato',121,0,46]]],
+  ['🎺 نفخ وأصوات',[['JUNO Brass',87,66,84],['Trumpet (GM)',121,0,57],['Alto Sax (GM)',121,0,66],['Flute (GM)',121,0,74],['Choir Aahs (GM)',121,0,53],['Chorus LS',87,71,104]]],
+  ['🎸 قيتار وأرغن',[['Nylon Gtr (GM)',121,0,25],['Steel Gtr (GM)',121,0,26],['HardRock Organ',87,64,96],['Reed Organ',121,0,21]]]];
+ let MY=[];try{MY=JSON.parse(localStorage.getItem('xpsmy')||'[]')}catch(e){}let cur=null;
+ const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const draw=()=>{const g=[...PRE];if(MY.length)g.push(['⭐ أصواتي',MY]);$('xpsgrid').innerHTML=g.map(([t,L],gi)=>`<div style="margin:6px 0"><b class="small">${t}</b><div class="row" style="gap:5px;flex-wrap:wrap;margin-top:3px">${L.map((x,i)=>`<button data-xg="${gi}" data-xi="${i}" class="${cur===x[0]?'act':''}" style="min-height:42px">${esc(x[0])}</button>`).join('')}${t==='⭐ أصواتي'?'<button id="xpsclr" class="small">🗑 امسح أصواتي</button>':''}</div></div>`).join('');window.__xpsG=g};
+ const send=x=>{if(!(window.ST&&ST.out)){$('xpsst').textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق';return}
+  const ch=Math.max(0,Math.min(15,(ST.ch?ST.ch():1)-1));try{ST.raw([0xB0|ch,0,x[1]]);ST.raw([0xB0|ch,32,x[2]]);ST.raw([0xC0|ch,Math.max(0,Math.min(127,x[3]-1))]);cur=x[0];$('xpsst').textContent='✓ '+x[0]+' (MSB '+x[1]+' · LSB '+x[2]+' · PC '+x[3]+' · قناة '+(ch+1)+')';draw()}catch(e){$('xpsst').textContent='⚠️ '+e.message}};
+ $('xpscard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xpsclr'){MY=[];localStorage.setItem('xpsmy','[]');draw();return}
+  if(b.id==='xpsadd'){const n=$('xpsn').value.trim(),m=+$('xpsm').value,l=+$('xpsl').value,p=+$('xpsp').value;if(!n||!(m>=0&&m<=127)||!(l>=0&&l<=127)||!(p>=1&&p<=128)){$('xpsst').textContent='اكتب الاسم و MSB و LSB (0–127) و PC (1–128) مثل ما في قائمة أصوات الـ XPS';return}MY.push([n,m,l,p]);localStorage.setItem('xpsmy',JSON.stringify(MY));['xpsn','xpsm','xpsl','xpsp'].forEach(i=>$(i).value='');draw();return}
+  if(b.dataset.xg!=null){send(window.__xpsG[+b.dataset.xg][1][+b.dataset.xi])}});draw()})();
+window.APPV='v73 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
