@@ -5435,7 +5435,7 @@ const GM2=[['🎹 بيانو',[['Acoustic Grand',0,1],['Wide Grand',1,1],['Dark 
  ['🌌 سنث باد',[['Fantasia',0,89],['Warm Pad',0,90],['Sine Pad',1,90],['Polysynth',0,91],['Space Voice',0,92],['Bowed Glass',0,93],['Metal Pad',0,94],['Halo Pad',0,95],['Sweep Pad',0,96]]],
  ['✨ إفكتات سنث',[['Ice Rain',0,97],['Soundtrack',0,98],['Crystal',0,99],['Atmosphere',0,100],['Brightness',0,101],['Goblins',0,102],['Echo Drops',0,103],['Star Theme',0,104]]],
  ['🌍 عالمي',[['Sitar',0,105],['Banjo',0,106],['Shamisen',0,107],['Koto',0,108],['Kalimba',0,109],['Bagpipe',0,110],['Fiddle',0,111],['Shanai (زي الزرنة)',0,112]]]].map(([t,L])=>[t,L.map(([n,l,p])=>[n,121,l,p])]);
-const CCMAP={91:'rev',93:'cho',7:'vol',11:'exp',5:'ptime',74:'cut',71:'res',73:'att',75:'dec',72:'rel',76:'vr',77:'vd',78:'vdl'};
+const CCMAP0={91:'rev',93:'cho',7:'vol',11:'exp',5:'ptime',74:'cut',71:'res',73:'att',75:'dec',72:'rel',76:'vr',77:'vd',78:'vdl'};let LEARN=LS('remlearn',{});const ccmap=()=>Object.assign({},CCMAP0,LEARN);let learnK=null;const MON=[];
 const ch=()=>window.XPS_ch?XPS_ch():0;
 let lastErr='';const tx=m=>{try{if(window.XPS_send)XPS_send(m);else ST.raw(m);return true}catch(e){lastErr=e.message;return false}};
 const cc2=(n,v)=>{const c=ch();tx([0xB0|c,n,v]);tx([0xB0|((c+1)%16),n,v])};
@@ -5493,6 +5493,10 @@ function draw(){const el=$('remx');if(!el)return;el.querySelectorAll('details[da
   <div class="small" style="margin:8px 0 2px"><b>🔧 تشكيل الصوت</b> (٦٤ = الأصلي حق الصوت)</div><div>
   ${sl('cut','🔆 السطوع (Cutoff)',P.cut)}${sl('res','📣 الرنين (Resonance)',P.res)}${sl('att','🐢 بداية الصوت (Attack)',P.att)}${sl('dec','📉 الهبوط (Decay)',P.dec)}${sl('rel','🌫️ الذيل بعد ما تشيل يدك (Release)',P.rel)}${sl('vr','〰️ سرعة الفيبراتو',P.vr)}${sl('vd','〰️ عمق الفيبراتو',P.vd)}${sl('vdl','⏳ تأخير الفيبراتو',P.vdl)}
   <div class="rmg">${tile('↺ رجّع الصوت الأصلي','id="rmreset"','#56657a')}</div></div>
+  <details class="rms" data-g="mon" ${openG.mon?'open':''}><summary>🔍 شاشة الميدي + ربط النوبات (لو نوب في الكيبورد ما يحرّك الفيدر)</summary>
+  <p class="small">حرّك أي نوب أو سلايدر في الكيبورد وشوف وش يرسل هنا. إذا يرسل <b>CC</b>: اضغط «🎓 اربط» جنب الفيدر وحرّك النوب، وينربطون. إذا يطلع <b>SysEx</b> أو ما يطلع شي، فالنوب ما يرسل أوامر عادية — صوّر لي الشاشة.</p>
+  <pre id="rmmon" style="background:#0008;color:#7CFF6B;padding:8px;border-radius:8px;min-height:60px;direction:ltr;text-align:left;font-size:12px;white-space:pre-wrap">${esc(MON.join('\n')||'… استنى أوامر من الكيبورد')}</pre>
+  <div class="rmg">${[['rev','🌊 ريفيرب'],['cho','✨ كورس'],['cut','🔆 كت أوف'],['res','📣 ريزونانس'],['att','🐢 أتاك'],['dec','📉 ديكاي'],['rel','🌫️ ريليس'],['vol','🔊 فوليوم']].map(([k,n])=>tile((learnK===k?'⏳ حرّك النوب… ':'🎓 اربط ')+n+'<small>'+(Object.entries(ccmap()).filter(([c,x])=>x===k).map(([c])=>'CC'+c).join('،'))+'</small>',`data-rml2="${k}"`,'#124c9c',learnK===k)).join('')}${tile('↺ رجّع الربط الأصلي','id="rmlreset"','#56657a')}</div></details>
   <div class="small" style="margin:6px 0 2px">🦶 الدعّاسة:</div><div class="rmg">${tile('🎹 سستين','data-rmp="5"','#14955a')}${tile('🎚️ إكسبريشن','data-rmp="4"','#1f6fd6')}${tile('🔊 فوليوم','data-rmp="2"','#d9860b')}</div></div>
  <div class="rmbox"><h3>🧪 ركّب صوتك من الصفر</h3>${bldHTML()}</div>`}
 function bldHTML(){if(!bld)return`<p class="small">اختار صوت أساسي (أو موجة سنث خام)، وضيف طبقة ثانية لو تبي، وشكّله بالفلتر والإنفلوب والفيبراتو والإفكتات، وسمّه واحفظه. يصير زر في «أصواتي المركّبة» وتقدر تحطه في المفضلة.</p><div class="rmg">${tile('➕ ابدأ صوت جديد','id="bnew"','#14955a')}${CUST.length?tile('✏️ عدّل صوتي الحالي','id="bedit"','#1f6fd6'):''}</div>`;
@@ -5507,6 +5511,8 @@ function bldHTML(){if(!bld)return`<p class="small">اختار صوت أساسي 
  <div class="rmg">${tile('💾 احفظ الصوت','id="bsave"','#14955a')}${tile('✖ إلغاء','id="bcancel"','#56657a')}${bld.id?tile('🗑 امسح هالصوت','id="bdel"','#e0242c'):''}</div>`}
 function bldSend(){const C=ch(),p=Object.assign({},bld.p);sendTone(bld.a,C);if(bld.b)sendTone(bld.b,(C+1)%16);setTimeout(()=>sendProf(p),200)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#remx button');if(!t)return;const T=allTones();
+ if(t.dataset.rml2){learnK=learnK===t.dataset.rml2?null:t.dataset.rml2;draw();return}
+ if(t.id==='rmlreset'){LEARN={};SV('remlearn',LEARN);msg('↺ رجع الربط الأصلي');draw();return}
  if(t.id==='rmpanic'){for(let c=0;c<16;c++){tx([0xB0|c,123,0]);tx([0xB0|c,120,0])}msg('⛔ وقفت كل النوتات');return}
  if(t.id==='rmmore'){showMore=!showMore;draw();return}
  if(t.dataset.rmfp!=null){favPage=+t.dataset.rmfp;draw();return}
@@ -5553,7 +5559,13 @@ function recall(f){const q=[];
 // لما يتصل الكيبورد: يرجّع آخر صوت ومقام وإعدادات لحالها
 let wasPort=null;setInterval(()=>{const s=$('xpsout');const v=s&&s.value&&window.ST&&ST.acc?s.value:null;if(v&&v!==wasPort){wasPort=v;if(ST_.auto&&(ST_.snd||ST_.mq))setTimeout(()=>{if(ST_.snd)pickSound(ST_.snd,true);if(ST_.mq&&window.ST_MAQ)setTimeout(()=>{ST_MAQ.pick(ST_.mq.tab,ST_.mq.n,false);if(ST_.mq.root!=null)ST_MAQ.root(ST_.mq.root)},700);msg('🔁 رجّعت آخر إعداداتك للكيبورد')},900)}if(!v)wasPort=null},1500);
 // الفيدرات تتحرك في الصفحة لما تحركها من الكيبورد
-let inAcc=null;const onIn=e=>{const d=e.data;if(!d||d.length<3||(d[0]&0xF0)!==0xB0)return;const k=CCMAP[d[1]];if(!k)return;const v=d[2];
+let inAcc=null;const hx=a=>Array.from(a).map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+const desc=d=>{const t=d[0]&0xF0,c=(d[0]&15)+1;if(d[0]===0xF0)return'SysEx '+hx(d.slice(0,14))+(d.length>14?'…':'');if(t===0xB0)return'CC'+d[1]+' = '+d[2]+' (قناة '+c+')';if(t===0x90)return d[2]?'نوتة '+d[1]+' قوة '+d[2]:'نوتة '+d[1]+' رفع';if(t===0x80)return'نوتة '+d[1]+' رفع';if(t===0xE0)return'بتش بند '+(((d[2]<<7)|d[1])-8192);if(t===0xC0)return'تغيير صوت '+(d[1]+1);if(t===0xD0)return'أفترتاتش '+d[1];return hx(d)};
+const onIn=e=>{const d=e.data;if(!d||!d.length||d[0]===0xF8||d[0]===0xFE)return;
+ if(!((d[0]&0xF0)===0x90||(d[0]&0xF0)===0x80)){MON.unshift(desc(d));MON.length=Math.min(MON.length,10);const m=$('rmmon');if(m)m.textContent=MON.join('\n')}
+ if(d.length<3||(d[0]&0xF0)!==0xB0)return;
+ if(learnK){LEARN=Object.fromEntries(Object.entries(LEARN).filter(([n,k])=>k!==learnK));LEARN[d[1]]=learnK;SV('remlearn',LEARN);msg('🎓 الفيدر «'+learnK+'» صار مربوط بـ CC'+d[1]);learnK=null;draw();return}
+ const k=ccmap()[d[1]];if(!k)return;const v=d[2];
  const K=keyOf(ST_.snd);PROF[K]=Object.assign({},prof(),{[k]:v});clearTimeout(onIn._t);onIn._t=setTimeout(save,400);
  document.querySelectorAll(`#remx [data-rmc="${k}"]`).forEach(r=>{r.value=v;if(r.nextElementSibling)r.nextElementSibling.textContent=v});
  if(bld){bld.p[k]=v;document.querySelectorAll(`#remx [data-bp="${k}"]`).forEach(r=>{r.value=v;if(r.nextElementSibling)r.nextElementSibling.textContent=v})}};
@@ -5713,7 +5725,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v84 · 30 ديسمبر';
+window.APPV='v85 · 30 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
