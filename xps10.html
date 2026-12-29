@@ -331,7 +331,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <main id="pg-pro" hidden><section class="card" id="prox"></section></main>
 <main id="pg-set" hidden>
 <section class="card" id="xpscard"><h2>🎛️ أصوات الـ XPS-10 (باتشات بضغطة)</h2>
-<p class="small">اضغط أي زر والتطبيق يغيّر صوت الـ XPS-10 على طول (Bank Select + Program Change) على قناة الكيبورد المختارة فوق. لازم يكون الـ XPS متصل وفي وضع Patch (مو Performance).</p>
+<p class="small">اضغط أي زر والتطبيق يغيّر صوت الـ XPS-10 على طول. الأصوات الوحدة تشتغل في وضع Patch (زر PERFORM طافي).</p>
+<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;padding:6px;border:1px dashed var(--line);border-radius:10px"><b class="small">🔌 أرسل لـ:</b><select id="xpsout" style="min-width:180px"></select><label class="small">القناة <select id="xpsch"></select></label><button id="xpstest">🔊 اختبار (نوتة دو)</button><span class="small" id="xpsinfo"></span></div>
 <div class="card" style="margin:6px 0;border-right:6px solid #c2185b"><b>🪗 أكورديون فرنسي كبير (طبقتين Dual)</b>
 <p class="small" style="margin:4px 0">صوت مركّب: <b>Acc.de Paris</b> (Upper) + <b>Musette</b> (Lower، اهتزاز الموسيت الفرنسي) فوق بعض، مع توزيع يمين ويسار وريفيرب وكورس خفيف عشان يطلع كبير وحقيقي.</p>
 <ol class="small" style="margin:4px 0;padding-inline-start:20px"><li>في الـ XPS-10 اضغط زر <b>SPLIT/DUAL</b> أكثر من مرة لين <b>يرمش</b> (يعني Dual: صوتين فوق بعض).</li><li>اضغط الزر تحت.</li><li>إذا عجبك، احفظه في الـ XPS بزر <b>WRITE</b> عشان يبقى عندك.</li></ol>
@@ -5500,8 +5501,7 @@ window.CUR_draw=()=>ensure(render);
  let MY=[];try{MY=JSON.parse(localStorage.getItem('xpsmy')||'[]')}catch(e){}let cur=null;
  const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  const draw=()=>{const g=[...PRE];if(MY.length)g.push(['⭐ أصواتي',MY]);$('xpsgrid').innerHTML=g.map(([t,L],gi)=>`<div style="margin:6px 0"><b class="small">${t}</b><div class="row" style="gap:5px;flex-wrap:wrap;margin-top:3px">${L.map((x,i)=>`<button data-xg="${gi}" data-xi="${i}" class="${cur===x[0]?'act':''}" style="min-height:42px">${esc(x[0])}</button>`).join('')}${t==='⭐ أصواتي'?'<button id="xpsclr" class="small">🗑 امسح أصواتي</button>':''}</div></div>`).join('');window.__xpsG=g};
- const send=x=>{if(!(window.ST&&ST.out)){$('xpsst').textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق';return}
-  const ch=Math.max(0,Math.min(15,(ST.ch?ST.ch():1)-1));try{ST.raw([0xB0|ch,0,x[1]]);ST.raw([0xB0|ch,32,x[2]]);ST.raw([0xC0|ch,Math.max(0,Math.min(127,x[3]-1))]);cur=x[0];$('xpsst').textContent='✓ '+x[0]+' (MSB '+x[1]+' · LSB '+x[2]+' · PC '+x[3]+' · قناة '+(ch+1)+')';draw()}catch(e){$('xpsst').textContent='⚠️ '+e.message}};
+ const send=x=>{const ch=window.XPS_ch?XPS_ch():0;try{XPS_send([0xB0|ch,0,x[1]]);XPS_send([0xB0|ch,32,x[2]]);XPS_send([0xC0|ch,Math.max(0,Math.min(127,x[3]-1))]);cur=x[0];$('xpsst').textContent='✓ '+x[0]+' (MSB '+x[1]+' · LSB '+x[2]+' · PC '+x[3]+' · قناة '+(ch+1)+')';draw()}catch(e){$('xpsst').textContent='⚠️ '+e.message}};
  $('xpscard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xpsclr'){MY=[];localStorage.setItem('xpsmy','[]');draw();return}
   if(b.id==='xpsadd'){const n=$('xpsn').value.trim(),m=+$('xpsm').value,l=+$('xpsl').value,p=+$('xpsp').value;if(!n||!(m>=0&&m<=127)||!(l>=0&&l<=127)||!(p>=1&&p<=128)){$('xpsst').textContent='اكتب الاسم و MSB و LSB (0–127) و PC (1–128) مثل ما في قائمة أصوات الـ XPS';return}MY.push([n,m,l,p]);localStorage.setItem('xpsmy',JSON.stringify(MY));['xpsn','xpsm','xpsl','xpsp'].forEach(i=>$(i).value='');draw();return}
   if(b.dataset.xg!=null){send(window.__xpsG[+b.dataset.xg][1][+b.dataset.xi])}});draw()})();
@@ -5509,13 +5509,26 @@ window.CUR_draw=()=>ensure(render);
  const dt1=(a,v)=>{const body=[...a,v];const cs=(128-body.reduce((x,y)=>x+y,0)%128)%128;return[0xF0,0x41,0x10,0x00,0x00,0x3A,0x12,...body,cs,0xF7]};
  // [MSB,LSB,PC(1-based),level,pan(0-127, 64=center),reverb,chorus]
  const L=[[87,71,81,112,50,48,18],[87,72,35,92,80,48,30]];
- const run=(L,nm,cc)=>{const st=$('xpsst');if(!(window.ST&&ST.out)){st.textContent='⚠️ الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق';return}
-  const q=[];L.forEach((x,p)=>{const c=p;q.push([0xB0|c,0,x[0]],[0xB0|c,32,x[1]],[0xC0|c,x[2]-1],[0xB0|c,7,x[3]],[0xB0|c,10,x[4]],[0xB0|c,91,x[5]],[0xB0|c,93,x[6]]);(cc||[]).forEach(([n,v])=>q.push([0xB0|c,n,v]))});
-  let i=0;st.textContent='⏳ يرسل الصوت للـ XPS…';const go=()=>{if(i>=q.length){st.textContent='✓ '+nm+' انرسل (Upper على قناة 1 + Lower على قناة 2). تأكد إن زر SPLIT/DUAL يرمش (Dual) — وإذا عجبك اضغط WRITE';return}try{ST.raw(q[i++])}catch(e){st.textContent='⚠️ '+e.message;return}setTimeout(go,15)};go()};
+ const run=(L,nm,cc)=>{const st=$('xpsst');const base=window.XPS_ch?XPS_ch():0;
+  const q=[];L.forEach((x,p)=>{const c=(base+p)%16;q.push([0xB0|c,0,x[0]],[0xB0|c,32,x[1]],[0xC0|c,x[2]-1],[0xB0|c,7,x[3]],[0xB0|c,10,x[4]],[0xB0|c,91,x[5]],[0xB0|c,93,x[6]]);(cc||[]).forEach(([n,v])=>q.push([0xB0|c,n,v]))});
+  let i=0;st.textContent='⏳ يرسل الصوت للـ XPS…';const go=()=>{if(i>=q.length){st.textContent='✓ '+nm+' انرسل (Upper على قناة '+(base+1)+' + Lower على قناة '+(base+2)+'). تأكد إن زر SPLIT/DUAL يرمش (Dual) — وإذا عجبك اضغط WRITE';return}try{XPS_send(q[i++])}catch(e){st.textContent='⚠️ '+e.message;return}setTimeout(go,15)};go()};
  b.addEventListener('click',()=>run(L,'الأكورديون الفرنسي'));
  const SL=[[87,71,100,112,46,62,20],[87,71,99,100,82,62,26]];
  const b2=$('xpsstr');if(b2)b2.addEventListener('click',()=>run(SL,'السترنجات الضخمة',[[73,46],[72,60]]))})();
-window.APPV='v76 · 29 ديسمبر';
+(()=>{const $=id=>document.getElementById(id);if(!$('xpsout'))return;
+ const ch=$('xpsch');ch.innerHTML=[...Array(16)].map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');try{ch.value=localStorage.getItem('xpsch')||'0'}catch(e){}
+ ch.onchange=()=>{try{localStorage.setItem('xpsch',ch.value)}catch(e){}};
+ const fillO=()=>{const A=window.ST&&ST.acc,sel=$('xpsout');if(!A){sel.innerHTML='<option value="">— اضغط «اتصل بالكيبورد» فوق —</option>';$('xpsinfo').textContent='';return}
+  const outs=[...A.outputs.values()];const cur=sel.value||localStorage.getItem('xpsout')||'';const ids=outs.map(o=>o.id).join('|');if(sel.dataset.ids===ids&&sel.value)return;sel.dataset.ids=ids;
+  sel.innerHTML=outs.length?outs.map(o=>`<option value="${o.id}">${o.name}</option>`).join(''):'<option value="">— ما فيه منافذ —</option>';
+  const pick=outs.find(o=>o.id===cur)||outs.find(o=>/xps/i.test(o.name))||outs.find(o=>/roland|juno/i.test(o.name))||outs[0];if(pick)sel.value=pick.id;
+  $('xpsinfo').textContent=outs.length>1&&!outs.some(o=>/xps/i.test(o.name))?'⚠️ ما لقيت منفذ اسمه XPS — اختار المنفذ الصحيح':''};
+ $('xpsout').onchange=e=>{try{localStorage.setItem('xpsout',e.target.value)}catch(_){}};
+ setInterval(fillO,2000);fillO();
+ window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
+ window.XPS_ch=()=>+$('xpsch').value;
+ $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
+window.APPV='v77 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
