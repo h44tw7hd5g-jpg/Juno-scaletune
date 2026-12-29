@@ -337,6 +337,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <p class="small" style="margin:4px 0">صوت مركّب: <b>Acc.de Paris</b> (Upper) + <b>Musette</b> (Lower، اهتزاز الموسيت الفرنسي) فوق بعض، مع توزيع يمين ويسار وريفيرب وكورس خفيف عشان يطلع كبير وحقيقي.</p>
 <ol class="small" style="margin:4px 0;padding-inline-start:20px"><li>في الـ XPS-10 اضغط زر <b>SPLIT/DUAL</b> أكثر من مرة لين <b>يرمش</b> (يعني Dual: صوتين فوق بعض).</li><li>اضغط الزر تحت.</li><li>إذا عجبك، احفظه في الـ XPS بزر <b>WRITE</b> عشان يبقى عندك.</li></ol>
 <button id="xpsacc" style="background:linear-gradient(90deg,#c2185b,#e0242c);color:#fff;border:0;font-weight:800;min-height:48px">🪗 شغّل الأكورديون الفرنسي</button></div>
+<div class="card" style="margin:6px 0;border-right:6px solid #d9860b"><b>🪗 أكورديون شرقي مصري (طبقتين Dual)</b>
+<p class="small" style="margin:4px 0"><b>Accordion It</b> (Upper، صوت حاد وواضح) + <b>Musette det</b> (Lower، الاهتزاز اللي تسمعه في الأكورديون المصري)، ريفيرب قليل عشان يطلع ناشف وقريب زي التخت، وكورس خفيف جداً. للربع تون شغّل مقامك من صفحة <b>السكيل تيون</b> (راست، بياتي، صبا…).</p>
+<button id="xpsegy" style="background:linear-gradient(90deg,#d9860b,#c2185b);color:#fff;border:0;font-weight:800;min-height:48px">🪗 شغّل الأكورديون المصري</button></div>
 <div class="card" style="margin:6px 0;border-right:6px solid #1f6fd6"><b>🎻 سترنجات ضخمة (حس لايف، طبقتين Dual)</b>
 <p class="small" style="margin:4px 0"><b>Stage Str</b> (Upper) + <b>Strings LS</b> (Lower) فوق بعض، واحد يسار وواحد يمين، مع ريفيرب قاعة. الهجمة (Attack) مسرّعة شوي عشان تلحق معك في العزف السريع، وتبقى ناعمة في البطيء. نفس الخطوات: <b>SPLIT/DUAL</b> لين يرمش ← الزر ← <b>WRITE</b> إذا عجبك.</p>
 <button id="xpsstr" style="background:linear-gradient(90deg,#1f6fd6,#8e44ad);color:#fff;border:0;font-weight:800;min-height:48px">🎻 شغّل السترنجات الضخمة</button></div>
@@ -5514,6 +5517,7 @@ window.CUR_draw=()=>ensure(render);
   let i=0;st.textContent='⏳ يرسل الصوت للـ XPS…';const go=()=>{if(i>=q.length){st.textContent='✓ '+nm+' انرسل (Upper على قناة '+(base+1)+' + Lower على قناة '+(base+2)+'). تأكد إن زر SPLIT/DUAL يرمش (Dual) — وإذا عجبك اضغط WRITE';return}try{XPS_send(q[i++])}catch(e){st.textContent='⚠️ '+e.message;return}setTimeout(go,15)};go()};
  b.addEventListener('click',()=>run(L,'الأكورديون الفرنسي'));
  const SL=[[87,71,100,112,46,62,20],[87,71,99,100,82,62,26]];
+ const EG=[[121,1,22,112,58,28,8],[87,72,36,96,72,28,12]];const b3=$('xpsegy');if(b3)b3.addEventListener('click',()=>run(EG,'الأكورديون المصري',[[73,58],[72,52]]));
  const b2=$('xpsstr');if(b2)b2.addEventListener('click',()=>run(SL,'السترنجات الضخمة',[[73,46],[72,60]]))})();
 (()=>{const $=id=>document.getElementById(id);if(!$('xpsout'))return;
  const ch=$('xpsch');ch.innerHTML=[...Array(16)].map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');try{ch.value=localStorage.getItem('xpsch')||'0'}catch(e){}
@@ -5528,7 +5532,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v77 · 29 ديسمبر';
+window.APPV='v78 · 29 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
