@@ -5535,7 +5535,7 @@ function draw0(){const el=$('remx');if(!el)return;el.querySelectorAll('details[d
   <div class="rmg">${tile('↺ رجّع ربط النوبات الأصلي','id="rmlreset"','#56657a')}${tile('🧹 امسح تعديلات الكيبورد المحفوظة على هالصوت','id="rmsxclr"','#56657a')}</div>
   <div class="small" style="margin:6px 0 2px">🦶 الدعّاسة:</div><div class="rmg">${tile('🎹 سستين','data-rmp="5"','#14955a')}${tile('🎚️ إكسبريشن','data-rmp="4"','#1f6fd6')}${tile('🔊 فوليوم','data-rmp="2"','#d9860b')}</div></div>
  <div class="rmbox"><h3>🧪 ركّب صوتك من الصفر</h3>${bldHTML()}</div>
- <div class="rmbox"><h3>🗂️ نسخة احتياطية</h3><p class="small">تحفظ المفضلة والأصوات المركّبة وإعدادات كل صوت والنوبات المربوطة في ملف. لو انمسح المتصفح أو غيّرت الآيباد، ترجّعها بضغطة.</p><div class="rmg">${tile('💾 نزّل نسخة احتياطية','id="rmbk"','#14955a')}${tile('📂 رجّع من نسخة','id="rmrs"','#1f6fd6')}</div><input type="file" id="rmrsf" accept=".json,application/json" hidden></div>`}
+ <div class="rmbox"><h3>🗂️ نسخة احتياطية</h3><p class="small">تحفظ المفضلة والأصوات المركّبة وإعدادات كل صوت والنوبات المربوطة في ملف. لو انمسح المتصفح أو غيّرت الآيباد، ترجّعها بضغطة.</p><div class="rmg">${tile('💾 نزّل نسخة احتياطية','id="rmbk"','#14955a')}${tile('📂 رجّع من نسخة','id="rmrs"','#1f6fd6')}${tile('📤 أرسل المفضلة برابط (للآيباد)','id="rmlink"','#c2185b')}</div><div id="rmlinkout"></div><input type="file" id="rmrsf" accept=".json,application/json" hidden></div>`}
 function bldHTML(){if(!bld)return`<p class="small">اختار صوت أساسي (أو موجة سنث خام)، وضيف طبقة ثانية لو تبي، وشكّله بالفلتر والإنفلوب والفيبراتو والإفكتات، وسمّه واحفظه. يصير زر في «أصواتي المركّبة» وتقدر تحطه في المفضلة.</p><div class="rmg">${tile('➕ ابدأ صوت جديد','id="bnew"','#14955a')}${CUST.length?tile('✏️ عدّل صوتي الحالي','id="bedit"','#1f6fd6'):''}</div>`;
  const T=allTones();const opt=sel=>T.map(([g,x],i)=>`<option value="${i}" ${sel&&sel[1]===x[1]&&sel[2]===x[2]&&sel[3]===x[3]?'selected':''}>${esc(g)} — ${esc(x[0])}</option>`).join('');
  const p=bld.p;if(!bld.pB)bld.pB=Object.assign({},p);const q=bld.pB;
@@ -5569,6 +5569,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.id==='rmresend'){resendAll();msg('🔁 رجّعت الصوت والمقام والإعدادات للكيبورد');return}
  if(t.id==='rmprev'&&ST_.prev){ST_.fav=FV.findIndex(f=>f&&keyOf(f.snd)===keyOf(ST_.prev));if(ST_.fav<0)ST_.fav=null;pickSound(ST_.prev);return}
  if(t.id==='rmbk'){const D={};['remote2','remprof','remfav3','remcust','remlearn','remlearnx'].forEach(k=>{try{D[k]=JSON.parse(localStorage.getItem(k))}catch(e){}});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'BadrScalePro-remote',v:1,at:new Date().toISOString(),D})],{type:'application/json'}));a.download='badr-remote-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();msg('💾 نزّلت نسخة احتياطية — خلها في ملفاتك');return}
+ if(t.id==='rmlink'){makeLink();return}
  if(t.id==='rmrs'){$('rmrsf').click();return}
  if(t.id==='rmpanic'){for(let c=0;c<16;c++){tx([0xB0|c,123,0]);tx([0xB0|c,120,0])}msg('⛔ وقفت كل النوتات');return}
  if(t.id==='rmmore'){showMore=!showMore;draw();return}
@@ -5633,6 +5634,21 @@ const lostBar=(on)=>{let b=document.getElementById('lostbar');if(on){if(!b){b=do
 let everPort=false,lostOnce=false;
 let wasPort=null;setInterval(()=>{const s=$('xpsout');const v=s&&s.value&&window.ST&&ST.acc&&ST.acc.outputs&&ST.acc.outputs.get(s.value)?s.value:null;if(v)everPort=true;lostBar(!v&&everPort&&!!(window.ST&&ST.acc));if(!v&&everPort&&window.ST&&ST.acc)lostOnce=true;if(v&&v!==wasPort){wasPort=v;const was=lostOnce;lostOnce=false;if((ST_.auto||was)&&(ST_.snd||ST_.mq))setTimeout(()=>{resendAll();msg('🔁 رجّعت آخر إعداداتك للكيبورد')},900)}if(!v)wasPort=null},1500);
 window.REM_resend=resendAll;
+// ===== نقل المفضلة والأصوات بين الأجهزة برابط (الماك ← الآيباد) =====
+const SITE='https://h44tw7hd5g-jpg.github.io/Juno-scaletune/';
+const b64u=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u};
+async function pack(o){const txt=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();return 'z'+b64u(z)}return 'p'+b64u(txt)}
+async function unpack(s){const k=s[0],u=ub64(s.slice(1));if(k==='z'){const t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return JSON.parse(t)}return JSON.parse(new TextDecoder().decode(u))}
+async function makeLink(){try{const D={};['remote2','remprof','remfav3','remcust','remlearn','remlearnx'].forEach(k=>{try{D[k]=JSON.parse(localStorage.getItem(k))}catch(e){}});
+ const n=(D.remfav3||[]).filter(Boolean).length,c=(D.remcust||[]).length;const url=SITE+(location.pathname.includes('xps10')?'xps10.html':'')+'#remimport='+await pack({app:'BadrScalePro-remote',v:1,at:new Date().toISOString(),D});
+ const o=$('rmlinkout');if(o)o.innerHTML=`<p class="small">✅ الرابط جاهز: فيه ${n} خانة مفضلة و ${c} صوت مركّب. ارسله لنفسك (واتساب / AirDrop / ملاحظات) وافتحه على الآيباد من نفس المكان اللي تشتغل منه.</p><textarea readonly style="width:100%;height:70px;font-size:11px;direction:ltr">${esc(url)}</textarea>`;
+ let ok=false;try{if(navigator.clipboard){await navigator.clipboard.writeText(url);ok=true}}catch(e){}
+ if(navigator.share){try{await navigator.share({title:'مفضلة الريموت',url});msg('📤 أرسلت الرابط');return}catch(e){}}
+ msg(ok?'📋 نسخت الرابط — الصقه وارسله لنفسك':'الرابط تحت — انسخه وارسله لنفسك')}catch(e){msg('⚠️ ما قدرت أسوي الرابط: '+e.message)}}
+(async()=>{const h=location.hash||'';const i=h.indexOf('remimport=');if(i<0)return;try{const j=await unpack(h.slice(i+10));if(!j||j.app!=='BadrScalePro-remote'||!j.D)throw new Error('الرابط ناقص أو خربان');
+ const n=(j.D.remfav3||[]).filter(Boolean).length,c=(j.D.remcust||[]).length;history.replaceState(null,'',location.pathname+location.search);
+ setTimeout(()=>{if(!confirm('وصلتك مفضلة الريموت: '+n+' خانة و '+c+' صوت مركّب.\nأحطها في هالجهاز؟ (بتستبدل الموجود هنا)'))return;Object.entries(j.D).forEach(([k,v])=>{if(v!=null)SV(k,v)});SV('remcustfav',1);try{localStorage.setItem('page','rem')}catch(e){}location.reload()},600)}catch(e){alert('⚠️ '+e.message)}})();
 document.addEventListener('change',e=>{if(e.target.id==='rmtrf'){ST_.trf=e.target.checked?1:0;save();return}if(e.target.id!=='rmrsf')return;const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(!j||j.app!=='BadrScalePro-remote'||!j.D)throw new Error('الملف مو نسخة الريموت');if(!confirm('أرجّع النسخة اللي بتاريخ '+String(j.at||'').slice(0,10)+'؟ بتستبدل المفضلة والأصوات الحالية.'))return;Object.entries(j.D).forEach(([k,v])=>{if(v!=null)SV(k,v)});location.reload()}).catch(er=>msg('⚠️ '+er.message))});
 // الفيدرات تتحرك في الصفحة لما تحركها من الكيبورد
 let inAcc=null;const hx=a=>Array.from(a).map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ');
@@ -5816,7 +5832,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v93 · 30 ديسمبر';
+window.APPV='v94 · 30 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;/* ما نحدّث لحالنا عشان ما ينقطع العزف في اللايف — نطلع زر بس */const b=document.createElement('button');b.id='updbar';b.textContent='🔄 فيه نسخة جديدة — اضغط هنا وقت ما تبي تحدّث (ما تتحدّث لحالها عشان ما تقطع عليك)';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14955a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 4px 18px #0008;max-width:92vw';b.onclick=()=>location.reload();document.body.append(b)}});
