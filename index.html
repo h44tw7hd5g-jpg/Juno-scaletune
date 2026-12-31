@@ -704,7 +704,7 @@ window.MIDIBR=(()=>{
  const LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
  let libP=null;const lib=()=>libP||(libP=new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src=LIB;s.onload=res;s.onerror=()=>{libP=null;rej(new Error('lib'))};document.head.append(s)}));
- const subs=new Set();const emit=()=>subs.forEach(f=>{try{f(st())}catch(e){}});
+ const subs=new Set();const dsubs=new Set();const dfire=m=>dsubs.forEach(f=>{try{f(m)}catch(e){}});const emit=()=>subs.forEach(f=>{try{f(st())}catch(e){}});
  let role=null,peer=null,conns=[],code=null,msg='',vIns=new Map(),vOuts=new Map();
  const st=()=>({role,code,msg,peers:conns.filter(c=>c.open).length,ins:[...vIns.values()].map(p=>p.name),outs:[...vOuts.values()].map(p=>p.name)});
  // ===== المنافذ الافتراضية على الجهاز اللي يستقبل =====
@@ -732,7 +732,7 @@ window.MIDIBR=(()=>{
    conn.on('open',()=>{msg='متصل بالكمبيوتر ✓';emit();conn.send({t:'hi'})});
    conn.on('data',m=>{if(!m||!m.t)return;if(m.t==='ports'){vIns=new Map(m.ins.map(p=>[p.id,vIn(p.id,p.name)]));vOuts=new Map(m.outs.map(p=>[p.id,vOut(p.id,p.name,conn)]));
      vIns.forEach((p,id)=>{vIns.set(id,p)});const byId=new Map();vIns.forEach((p,id)=>byId.set(id,p));vIns=byId;msg='متصل بالكمبيوتر ✓ ('+m.ins.length+' مدخل، '+m.outs.length+' مخرج)';emit();accChanged();autoConnect()}
-    else if(m.t==='i')deliver(m.p,m.d)});
+    else if(m.t==='i')deliver(m.p,m.d);else if(m.t==='d')dfire(m)});
    conn.on('close',()=>{vIns=new Map();vOuts=new Map();accChanged();msg='انقطع الاتصال بالكمبيوتر — يحاول يرجع…';emit();retry()});
    conn.on('error',()=>{msg='ما قدرت أوصل للكمبيوتر — تأكد إن صفحة الجسر مفتوحة عليه وإن الرقم صحيح';emit();retry()})});
   peer.on('error',e=>{msg=(e&&e.type==='peer-unavailable')?'ما لقيت كمبيوتر بهالرقم — تأكد إن صفحة الجسر مفتوحة عليه':'مشكلة في الاتصال، يحاول مرة ثانية…';emit();retry()})}
@@ -750,7 +750,7 @@ window.MIDIBR=(()=>{
   let c=ls('mbr_host');if(!c){c=String(100000+Math.floor(Math.random()*900000));ls('mbr_host',c)}code=c;
   const start=()=>{peer=new Peer('badrsp-'+c);
    peer.on('open',()=>{msg='الجسر شغّال ✓ — اكتب الرقم في الآيباد';emit()});
-   peer.on('connection',conn=>{conns.push(conn);conn.on('open',()=>{sendPorts(conn);emit()});conn.on('data',m=>{if(!m)return;if(m.t==='hi')sendPorts(conn);if(m.t==='o'){const o=hacc.outputs.get(m.p);if(o)try{o.send(m.d)}catch(e){}}});conn.on('close',()=>{conns=conns.filter(x=>x!==conn);emit()})});
+   peer.on('connection',conn=>{conns.push(conn);conn.on('open',()=>{sendPorts(conn);emit()});conn.on('data',m=>{if(!m)return;if(m.t==='hi')sendPorts(conn);if(m.t==='o'){const o=hacc.outputs.get(m.p);if(o)try{o.send(m.d)}catch(e){}}if(m.t==='d')dfire(m)});conn.on('close',()=>{conns=conns.filter(x=>x!==conn);emit()})});
    peer.on('error',e=>{if(e&&e.type==='unavailable-id'){msg='الرقم مستخدم، يحاول مرة ثانية…';emit();try{peer.destroy()}catch(_){}setTimeout(start,3000)}else if(e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')){msg='انقطع النت — يحاول يرجع…';emit();try{peer.destroy()}catch(_){}setTimeout(start,4000)}});
    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})};
   start();
@@ -760,7 +760,9 @@ window.MIDIBR=(()=>{
  function hostPorts(){return hacc?{ins:[...hacc.inputs.values()].map(p=>p.name),outs:[...hacc.outputs.values()].map(p=>p.name)}:{ins:[],outs:[]}}
  // يرجع يتصل لحاله إذا كان متصل قبل
  const saved=ls('mbr_code');if(saved)setTimeout(()=>join(saved),800);
- return{join,host,leave:()=>leave(false),on:f=>{subs.add(f);f(st())},off:f=>subs.delete(f),st,hostPorts}})();
+ // بيانات التطبيق (مزامنة المفضلة) تمشي على نفس الاتصال
+ function sendData(o){let n=0;conns.forEach(c=>{if(c.open){try{c.send(Object.assign({t:'d'},o));n++}catch(e){}}});return n}
+ return{sendData,onData:f=>dsubs.add(f),_fire:dfire,join,host,leave:()=>leave(false),on:f=>{subs.add(f);f(st())},off:f=>subs.delete(f),st,hostPorts}})();
 
 </script>
 <script>
@@ -5416,7 +5418,9 @@ FV=FV.concat(Array(50).fill(null)).slice(0,50);
 const FPP=9,FN=54;{const f3=LS('remfav3',null);if(Array.isArray(f3))FV=f3.concat(Array(FN).fill(null)).slice(0,FN);else{const N=Array(FN).fill(null),tens=[];FV.forEach((f,i)=>{const p=Math.floor(i/10),j=i%10;if(j<9)N[p*9+j]=f;else if(f)tens.push(f)});let k=45;tens.forEach(f=>{while(k<FN&&N[k])k++;if(k<FN)N[k++]=f});FV=N;SV('remfav3',FV)}}
 const lab=i=>'قسم '+(Math.floor(i/FPP)+1)+' · رقم '+(i%FPP+1);
 let CUST=LS('remcust',[]);
-const save=()=>{SV('remote2',ST_);SV('remprof',PROF);SV('remfav3',FV);SV('remcust',CUST)};
+const SYNCK=['remfav3','remcust','remprof','remlearn','remlearnx'];
+let lastSnap=null;const snap=()=>JSON.stringify([FV,CUST,PROF,LS('remlearn',{}),LS('remlearnx',{})]);
+const save=()=>{SV('remote2',ST_);SV('remprof',PROF);SV('remfav3',FV);SV('remcust',CUST);const s=snap();if(lastSnap!==null&&s!==lastSnap){SV('remts',Date.now());setTimeout(()=>window.REM_push&&REM_push(),50)}lastSnap=s};
 let saveMode=false,showMore=false,favPage=0,bld=null,swapA=null,iconFor=null,linkK=null,lastTx=0;
 const ICONS=['🎹','🎸','🎻','🪗','🎺','🎷','🥁','🎤','🪕','🪈','🎼','🎶','🕌','🌙','⭐','🔥','🎛️','💃','🪘','🔔','🌊','❤️'];const COLS=['#b8860b','#c2185b','#e0242c','#d9860b','#14955a','#0d97a6','#1f6fd6','#124c9c','#8e44ad','#56657a'];
 const MQ_MAIN=[['ar','بياتي'],['ar','راست'],['ar','صبا'],['ar','سيكاه']];
@@ -5535,7 +5539,7 @@ function draw0(){const el=$('remx');if(!el)return;el.querySelectorAll('details[d
   <div class="rmg">${tile('↺ رجّع ربط النوبات الأصلي','id="rmlreset"','#56657a')}${tile('🧹 امسح تعديلات الكيبورد المحفوظة على هالصوت','id="rmsxclr"','#56657a')}</div>
   <div class="small" style="margin:6px 0 2px">🦶 الدعّاسة:</div><div class="rmg">${tile('🎹 سستين','data-rmp="5"','#14955a')}${tile('🎚️ إكسبريشن','data-rmp="4"','#1f6fd6')}${tile('🔊 فوليوم','data-rmp="2"','#d9860b')}</div></div>
  <div class="rmbox"><h3>🧪 ركّب صوتك من الصفر</h3>${bldHTML()}</div>
- <div class="rmbox"><h3>🗂️ نسخة احتياطية</h3><p class="small">تحفظ المفضلة والأصوات المركّبة وإعدادات كل صوت والنوبات المربوطة في ملف. لو انمسح المتصفح أو غيّرت الآيباد، ترجّعها بضغطة.</p><div class="rmg">${tile('💾 نزّل نسخة احتياطية','id="rmbk"','#14955a')}${tile('📂 رجّع من نسخة','id="rmrs"','#1f6fd6')}${tile('📤 أرسل المفضلة برابط (للآيباد)','id="rmlink"','#c2185b')}</div><div id="rmlinkout"></div><input type="file" id="rmrsf" accept=".json,application/json" hidden></div>`}
+ <div class="rmbox"><h3>🗂️ نسخة احتياطية ومزامنة</h3><p class="small">🔄 <b>مزامنة تلقائية:</b> لما الآيباد يكون متصل بالماك عن طريق جسر الميدي، المفضلة والأصوات المركّبة تتزامن بينهم لحالها، والتعديل الأحدث هو اللي يمشي. ${(()=>{const t=+LS("remts",0);return t?"آخر تعديل هنا: "+new Date(t).toLocaleString("ar"):""})()}</p><p class="small">تحفظ المفضلة والأصوات المركّبة وإعدادات كل صوت والنوبات المربوطة في ملف. لو انمسح المتصفح أو غيّرت الآيباد، ترجّعها بضغطة.</p><div class="rmg">${tile('💾 نزّل نسخة احتياطية','id="rmbk"','#14955a')}${tile('📂 رجّع من نسخة','id="rmrs"','#1f6fd6')}${tile('📤 أرسل المفضلة برابط (للآيباد)','id="rmlink"','#c2185b')}${LS('rem_prevsync',null)?tile('↩️ رجّع اللي قبل آخر مزامنة','id="rmundosync"','#56657a'):''}</div><div id="rmlinkout"></div><input type="file" id="rmrsf" accept=".json,application/json" hidden></div>`}
 function bldHTML(){if(!bld)return`<p class="small">اختار صوت أساسي (أو موجة سنث خام)، وضيف طبقة ثانية لو تبي، وشكّله بالفلتر والإنفلوب والفيبراتو والإفكتات، وسمّه واحفظه. يصير زر في «أصواتي المركّبة» وتقدر تحطه في المفضلة.</p><div class="rmg">${tile('➕ ابدأ صوت جديد','id="bnew"','#14955a')}${CUST.length?tile('✏️ عدّل صوتي الحالي','id="bedit"','#1f6fd6'):''}</div>`;
  const T=allTones();const opt=sel=>T.map(([g,x],i)=>`<option value="${i}" ${sel&&sel[1]===x[1]&&sel[2]===x[2]&&sel[3]===x[3]?'selected':''}>${esc(g)} — ${esc(x[0])}</option>`).join('');
  const p=bld.p;if(!bld.pB)bld.pB=Object.assign({},p);const q=bld.pB;
@@ -5570,6 +5574,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.id==='rmprev'&&ST_.prev){ST_.fav=FV.findIndex(f=>f&&keyOf(f.snd)===keyOf(ST_.prev));if(ST_.fav<0)ST_.fav=null;pickSound(ST_.prev);return}
  if(t.id==='rmbk'){const D={};['remote2','remprof','remfav3','remcust','remlearn','remlearnx'].forEach(k=>{try{D[k]=JSON.parse(localStorage.getItem(k))}catch(e){}});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'BadrScalePro-remote',v:1,at:new Date().toISOString(),D})],{type:'application/json'}));a.download='badr-remote-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();msg('💾 نزّلت نسخة احتياطية — خلها في ملفاتك');return}
  if(t.id==='rmlink'){makeLink();return}
+ if(t.id==='rmundosync'){const p=LS('rem_prevsync',null);if(p&&p.D&&confirm('أرجّع المفضلة والأصوات زي ما كانت قبل آخر مزامنة؟')){Object.entries(p.D).forEach(([k,v])=>{if(v!=null)SV(k,v)});SV('remts',Date.now());location.reload()}return}
  if(t.id==='rmrs'){$('rmrsf').click();return}
  if(t.id==='rmpanic'){for(let c=0;c<16;c++){tx([0xB0|c,123,0]);tx([0xB0|c,120,0])}msg('⛔ وقفت كل النوتات');return}
  if(t.id==='rmmore'){showMore=!showMore;draw();return}
@@ -5634,6 +5639,24 @@ const lostBar=(on)=>{let b=document.getElementById('lostbar');if(on){if(!b){b=do
 let everPort=false,lostOnce=false;
 let wasPort=null;setInterval(()=>{const s=$('xpsout');const v=s&&s.value&&window.ST&&ST.acc&&ST.acc.outputs&&ST.acc.outputs.get(s.value)?s.value:null;if(v)everPort=true;lostBar(!v&&everPort&&!!(window.ST&&ST.acc));if(!v&&everPort&&window.ST&&ST.acc)lostOnce=true;if(v&&v!==wasPort){wasPort=v;const was=lostOnce;lostOnce=false;if((ST_.auto||was)&&(ST_.snd||ST_.mq))setTimeout(()=>{resendAll();msg('🔁 رجّعت آخر إعداداتك للكيبورد')},900)}if(!v)wasPort=null},1500);
 window.REM_resend=resendAll;
+// ===== مزامنة تلقائية بين الماك والآيباد عن طريق جسر الميدي (بدون نت خارجي ولا حساب) =====
+// اللي تعديله أحدث هو اللي يمشي. قبل أي استبدال تنحفظ نسخة من القديم (زر «رجّع اللي قبل المزامنة»).
+{lastSnap=snap();let peersWas=0,applying=false;
+ const myTs=()=>+LS('remts',0)||0;
+ const pack0=()=>{const D={};SYNCK.forEach(k=>{try{D[k]=JSON.parse(localStorage.getItem(k))}catch(e){}});return D};
+ window.REM_push=()=>{if(applying||!window.MIDIBR||!MIDIBR.sendData)return;MIDIBR.sendData({k:'remsync',ts:myTs(),D:pack0()})};
+ const apply=(m)=>{applying=true;let merged=false;try{SV('rem_prevsync',{at:Date.now(),D:pack0()});
+  // أول مزامنة بين الجهازين: ندمج بدل ما نستبدل، عشان ما يضيع شي من الطرفين
+  if(!LS('remsyncd',0)){const D=m.D,me=pack0(),key=f=>f?JSON.stringify([f.name,f.snd]):'';const inF=(D.remfav3||[]).concat(Array(FN).fill(null)).slice(0,FN);const have=new Set(inF.filter(Boolean).map(key));
+   (me.remfav3||[]).forEach((f,i)=>{if(!f||have.has(key(f)))return;let j=inF[i]?inF.findIndex(x=>!x):i;if(j>=0){inF[j]=f;have.add(key(f));merged=true}});D.remfav3=inF;
+   const ids=new Set((D.remcust||[]).map(c=>c.id));(me.remcust||[]).forEach(c=>{if(!ids.has(c.id)){(D.remcust=D.remcust||[]).push(c);merged=true}});
+   D.remprof=Object.assign({},me.remprof||{},D.remprof||{});D.remlearn=Object.assign({},me.remlearn||{},D.remlearn||{});D.remlearnx=Object.assign({},me.remlearnx||{},D.remlearnx||{});SV('remsyncd',1)}Object.entries(m.D).forEach(([k,v])=>{if(v!=null&&SYNCK.includes(k))SV(k,v)});SV('remts',merged?Date.now():m.ts);
+  const F=LS('remfav3',null);if(Array.isArray(F))FV=F.concat(Array(FN).fill(null)).slice(0,FN);CUST=LS('remcust',[]);PROF=LS('remprof',{});LEARN=LS('remlearn',{});LEARNX=LS('remlearnx',{});lastSnap=snap();
+  const pr=$('pg-rem');if(pr&&!pr.hidden)draw();msg('🔄 تزامنت المفضلة والأصوات من الجهاز الثاني')}finally{applying=false}if(merged)setTimeout(REM_push,100)};
+ if(window.MIDIBR&&MIDIBR.onData)MIDIBR.onData(m=>{if(!m||!m.k)return;
+  if(m.k==='remhello'){if(myTs()>m.ts)REM_push();else if(m.ts>myTs())MIDIBR.sendData({k:'remhello',ts:myTs()});return}
+  if(m.k==='remsync'&&m.D&&m.ts>myTs())apply(m)});
+ setInterval(()=>{if(!window.MIDIBR)return;const n=MIDIBR.st().peers||0;if(n>peersWas)MIDIBR.sendData({k:'remhello',ts:myTs()});peersWas=n},2000);}
 // ===== نقل المفضلة والأصوات بين الأجهزة برابط (الماك ← الآيباد) =====
 const SITE='https://h44tw7hd5g-jpg.github.io/Juno-scaletune/';
 const b64u=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -5832,7 +5855,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v95 · 31 ديسمبر';
+window.APPV='v96 · 31 ديسمبر';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;/* ما نحدّث لحالنا عشان ما ينقطع العزف في اللايف — نطلع زر بس */const b=document.createElement('button');b.id='updbar';b.textContent='🔄 فيه نسخة جديدة — اضغط هنا وقت ما تبي تحدّث (ما تتحدّث لحالها عشان ما تقطع عليك)';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14955a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 4px 18px #0008;max-width:92vw';b.onclick=()=>location.reload();document.body.append(b)}});
