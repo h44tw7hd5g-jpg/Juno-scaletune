@@ -828,12 +828,12 @@ window.PIANO=(()=>{let raw=null,loading=null,fail=false;const buf={},pend={};let
   const pk=.22*v,now=a.currentTime+t0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(pk,now+.012);g.gain.exponentialRampToValueAtTime(pk*.35,now+Math.min(1.2,dur*.8)+.02);g.gain.setTargetAtTime(0,now+dur,.09);
   x.connect(lp);x2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(o);[x,x2].forEach(y=>{y.start(now);y.stop(now+dur+.6)})}
  function note(m,t0=0,dur=1,v=.7,cents=0){m=Math.round(m);if(!Number.isFinite(m))return;while(m<21)m+=12;while(m>108)m-=12;const a=AUD.ctx(),o=AUD.out();if(!a||!o)return;
-  if(mode!=='piano'&&window.SAMP&&ALT[mode]){const cf=ALT[mode];if(SAMP.ready(mode,m)!=null){SAMP.note(mode,m,t0,dur+cf.lg,v*cf.v,cents||0,{att:cf.att,rel:cf.rel});return}SAMP.prep(mode,[m]).catch(()=>{})}
+  if(mode!=='piano'&&window.SAMP&&ALT[mode]){const cf=ALT[mode];if(SAMP.ready(mode,m)!=null){const r=SAMP.note(mode,m,t0,dur+cf.lg,v*cf.v,cents||0,{att:cf.att,rel:cf.rel});if(r)r.rel=cf.rel;return r}SAMP.prep(mode,[m]).catch(()=>{})}
   if(!raw){load();if(fail)synth(m,t0,dur,v,cents||0);return}
   const b=buf[m];if(!b){dec(m);return}
   const s=a.createBufferSource(),g=a.createGain(),now=a.currentTime+Math.max(0,t0);s.buffer=b;s.playbackRate.value=Math.pow(2,(cents||0)/1200);
   const pk=Math.max(.05,Math.min(1,v))*(b._g||10);g.gain.setValueAtTime(pk,now);g.gain.setValueAtTime(pk,now+Math.max(.05,dur));g.gain.setTargetAtTime(0,now+Math.max(.05,dur),.12);
-  s.connect(g);g.connect(o);s.start(now);s.stop(now+Math.max(.05,dur)+.8)}
+  s.connect(g);g.connect(o);s.start(now);s.stop(now+Math.max(.05,dur)+.8);return{src:s,g,rel:.36}}
  const ALT={violin:{att:.04,rel:.25,lg:.06,v:.85},strings:{att:.12,rel:.45,lg:.12,v:.8}};
  const warm=k=>{if(ALT[k]&&window.SAMP){const ns=[];for(let i=48;i<=84;i++)ns.push(i);return SAMP.prep(k,ns).catch(()=>{})}return Promise.resolve()};
  try{const sv=localStorage.getItem('snd');if(sv&&(sv==='piano'||ALT[sv]))mode=sv}catch(e){}
@@ -1667,6 +1667,16 @@ $("model").dispatchEvent(new Event("change"));draw();
 // يتصل بالكيبورد لحاله لو سبق واتصلت (عشان أزرار الأصوات تشتغل على طول)
 try{if(localStorage.getItem('midiauto')==='1'&&navigator.requestMIDIAccess)setTimeout(()=>{if(!acc)$('connect').click()},400)}catch(e){}
 window.ST_CONNECT=()=>{if(!acc)$('connect').click()};
+// 🎹 لما تعزف على الكيبورد (ميدي)، التطبيق يطلع الصوت المختار (بيانو/وتريات/كمان) — ومعه ربع التون لو فيه مقام
+(()=>{const held={},sus=new Set();let ped=false;const on=()=>{try{return localStorage.getItem('thru')!=='0'}catch(e){return true}};
+ const rel=h=>{if(!h||!h.g)return;try{const a=AUD.ctx(),n=a.currentTime,r=h.rel||.3;h.g.gain.cancelScheduledValues(n);h.g.gain.setTargetAtTime(0,n,r/3);h.src.stop(n+r*2+.05)}catch(e){}};
+ const H=e=>{const d=e.data;if(!d||d.length<2)return;const ty=d[0]&0xF0;
+  if(ty===0xB0&&d[1]===64){ped=d[2]>=64;if(!ped){sus.forEach(m=>{rel(held[m]);delete held[m]});sus.clear()}return}
+  if(!on())return;
+  if(ty===0x90&&d[2]>0){const m=d[1];if(held[m]){rel(held[m]);sus.delete(m)}const T=window.ST_MAQ&&ST_MAQ.getT&&!(ST_MAQ.isOff&&ST_MAQ.isOff())?ST_MAQ.getT():null;
+   try{AUD.ctx()&&AUD.ctx().resume&&AUD.ctx().resume()}catch(x){}held[m]=PIANO.note(m,0,10,Math.max(.2,d[2]/127),T?T[m%12]||0:0)}
+  else if(ty===0x80||(ty===0x90&&d[2]===0)){const m=d[1];if(ped){sus.add(m);return}rel(held[m]);delete held[m]}};
+ setInterval(()=>{if(!acc)return;acc.inputs.forEach(i=>{i.removeEventListener('midimessage',H);i.addEventListener('midimessage',H)})},1500)})();
 }
 </script>
 <script>
@@ -2367,8 +2377,8 @@ function drawPage(){document.querySelectorAll('#pages button').forEach(b=>b.clas
  try{localStorage.setItem('page',page)}catch(e){};if(page==='ch')drawC();if(page==='tr')window.TR_draw&&TR_draw();if(page==='lk')window.LK_draw&&LK_draw();if(page==='tq')window.TQ_draw&&TQ_draw()}
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;drawPage();window.scrollTo(0,0)}};
 document.getElementById('sndbtn').addEventListener('click',e=>{e.stopPropagation();let p=document.getElementById('sndpop');if(p){p.remove();return}
- p=document.createElement('div');p.id='sndpop';p.innerHTML=`<div class="small">نسخة التطبيق: <b>${window.APPV||''}</b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث</button></div><b>الصوت من الجهاز</b>${PIANO.LIST.map(([k,n])=>`<label class="tg"><input type="radio" name="snd" value="${k}" ${PIANO.mode===k?'checked':''}> ${n}</label>`).join('')}<p class="small">هذا الصوت يشتغل في كل التطبيق: عزف السلّم، التدريب، الكوردات، والكيبورد اللي على الشاشة. التقاسيم لها اختيار آلة خاص فيها.</p><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
- p.addEventListener('change',x=>{if(x.target.name==='snd'){const st=p.querySelector('#sndst');st.textContent='ينزل الصوت…';PIANO.setMode(x.target.value).then(()=>{st.textContent='جاهز ✓';[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.3,.6,.7))})}});
+ p=document.createElement('div');p.id='sndpop';p.innerHTML=`<div class="small">نسخة التطبيق: <b>${window.APPV||''}</b> <button class="forceupd" style="min-height:34px;padding:2px 10px">⟳ تحديث</button></div><b>الصوت من الجهاز</b>${PIANO.LIST.map(([k,n])=>`<label class="tg"><input type="radio" name="snd" value="${k}" ${PIANO.mode===k?'checked':''}> ${n}</label>`).join('')}<p class="small">هذا الصوت يشتغل في كل التطبيق: عزف السلّم، التدريب، الكوردات، والكيبورد اللي على الشاشة. التقاسيم لها اختيار آلة خاص فيها.</p><label class="tg" style="display:block;margin:6px 0"><input type="checkbox" id="thru" ${(()=>{try{return localStorage.getItem('thru')!=='0'}catch(e){return true}})()?'checked':''}> 🎹 لما أعزف على الكيبورد، التطبيق يطلع هالصوت (مع ربع التون)</label><p class="small" style="margin-top:0">لو الكيبورد نفسه يطلع صوت وما تبي الصوتين مع بعض، طفّ هالخيار.</p><button id="sndtest">▶ اختبار الصوت</button><div class="small" id="sndst"></div><p class="small">لو ما فيه صوت في الآيفون أو الآيباد: ارفع الصوت، وطفّي الوضع الصامت (زر الجنب أو مركز التحكم)، وبعدين اضغط اختبار.</p>`;document.body.append(p);
+ p.addEventListener('change',x=>{if(x.target.id==='thru'){try{localStorage.setItem('thru',x.target.checked?'1':'0')}catch(e){}return}if(x.target.name==='snd'){const st=p.querySelector('#sndst');st.textContent='ينزل الصوت…';PIANO.setMode(x.target.value).then(()=>{st.textContent='جاهز ✓';[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.3,.6,.7))})}});
  p.querySelector('#sndtest').addEventListener('click',()=>{AUD.unlock();const st=p.querySelector('#sndst');Promise.all([PIANO.load(),PIANO.warm(PIANO.mode)]).then(()=>{[60,64,67,72].forEach((m,k)=>PIANO.note(m,k*.12,1.6,.7));setTimeout(()=>{st.textContent=`حالة الصوت: ${AUD.state==='running'?'شغّال ✓':AUD.state} · البيانو: ${PIANO.ready?'جاهز ✓':PIANO.failed?'ما نزل، سوي تحديث':'ينزل…'}`},300)})})});
 document.addEventListener('click',e=>{const p=document.getElementById('sndpop');if(p&&!p.contains(e.target)&&e.target.id!=='sndbtn')p.remove()});
 window.CH={keySig,KEYS,Q,blank,tones,notesOf,symHtml,symTxt,why,parse,play,tone,stopAll,nm,pc,clone,formula};
@@ -6009,7 +6019,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');if(!$('xpsout').value||!A.outputs.get($('xpsout').value)){$('xpsout').dataset.ids='';fillO()}const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v98 · 2 يناير';
+window.APPV='v99 · 2 يناير';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;/* ما نحدّث لحالنا عشان ما ينقطع العزف في اللايف — نطلع زر بس */const b=document.createElement('button');b.id='updbar';b.textContent='🔄 فيه نسخة جديدة — اضغط هنا وقت ما تبي تحدّث (ما تتحدّث لحالها عشان ما تقطع عليك)';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14955a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 4px 18px #0008;max-width:92vw';b.onclick=()=>location.reload();document.body.append(b)}});
