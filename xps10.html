@@ -5069,7 +5069,7 @@ function canvasPtr(x,y,ts,pid){if(!S)return;if(S.phase==='paused'){resume();retu
  if(cur.tapMode){inTap(ts,'screen');return}if(cur.pointer){const m=cur.pointer(S,x,y,ts);if(typeof m==='number'){ptr[pid]=m;inNote(m,true,ts,'screen')}}}
 function buildOpts(){const box=$('g2opt');if(!box)return;let h='';const sp=cur.speed;
  if(sp){const v=spdVal();h+=`<label class="small">${sp.label} <input id="g2spd" type="range" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${v}" style="width:170px"> <b id="g2spdv" dir="auto">${sp.fmt(v)}</b>${sp.note?` <span>${sp.note}</span>`:''}</label>`}
- (cur.opts||[]).forEach(o=>{if(o.type==='range'){const v=opt(o.k);h+=`<label class="small">${o.label} <input data-g2r="${o.k}" type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" style="width:130px"> <b dir="auto">${o.fmt(v)}</b></label>`}
+ (cur.opts||[]).forEach(o=>{if(o.type==='range'){const v=opt(o.k);h+=`<label class="small">${o.label} <input data-g2r="${o.k}" type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" style="width:130px"> <b dir="auto">${o.fmt(v)}</b></label>`;if(o.k==='cal')h+=` <button data-g2cal="1" style="min-height:34px;padding:2px 10px">🎯 معايرة تلقائية</button>`}
   else h+=`<label class="small"><input type="checkbox" data-g2o="${o.k}" ${opt(o.k)?'checked':''}> ${o.label}</label>`});
  h+=`<label class="small"><input type="checkbox" id="g2sfx" ${G2P.sfx!==false?'checked':''}> مؤثرات صوتية</label>`;box.innerHTML=h}
 function buildKb(){const box=$('g2kb');if(!box)return;kbEls={};
@@ -5178,9 +5178,9 @@ const RHY={id:'g_rhythm',title:'نبض المدينة',emoji:'🥁',H:400,lives:
   {n:'٢ · كروش (ثُمن)',d:'الثُمن: ضربتين في العدّة — ١ و ٢ و.',bpm:78,goal:12,cnt:2,bank:['x---x---x-x-x---','x-x-x---x-x-x---','x---x-x-x---x-x-','x-x-x-x-x---x---','x-x-x---x---x-x-','x-x-x-x-x-x-x-x-']},
   {n:'٣ · نقطة وسكتات',d:'النوار بنقطة، والسكتات (ضربة على "و").',bpm:80,goal:14,cnt:2,bank:['x-----x-x---x---','x---x-----x-x---','x---x---x-----x-','x-----x-x-----x-','--x---x---x---x-','x-x---x---x-x---']},
   {n:'٤ · سنكوبة وشرقي',d:'سنكوبة + إيقاعات زي المقسوم والملفوف (ضربات الدُم والتك).',bpm:84,goal:14,cnt:2,bank:['x-x---x-x---x---','x--x--x-x--x--x-','x--x--x---x-x---','--x---x-x---x---','x-x-x---x-x---x-','x---x-x---x-x---']},
-  {n:'٥ · دوبل كروش',d:'السادس عشر (٤ ضربات بالعدّة) والنقطة القصيرة.',bpm:76,goal:16,cnt:3,bank:['xxxxx---x---x---','x-xxx-xxx---x---','x--xx--xx--xx---','xxx-xxx-x-x-x---','x-xxx-x-xxxxx---','x--x--x-xxxxx---']}],
+  {n:'٥ · دوبل كروش',d:'السادس عشر (٤ ضربات بالعدّة) والنقطة القصيرة.',bpm:76,goal:16,cnt:3,bank:['xxxxx---x---x---','x-xxx-xxx---x---','x--xx--xx--xx---','xxx-xxx-x-x-x---','x-xxx-x-xxxxx---','x--x--x-xxxxx---']},{n:'٦ · دوبل وسكتات',d:'دوبل كروش مع سكتات صغيرة داخل العدّة.',bpm:80,goal:16,cnt:3,bank:['x-xxx---x-xxx---','x-x-xx-xx---x---','xx-xx-x-x---x-x-','x-xx-xx-x-xxx---','-xxx-xxx-xxx-xxx','xx-x-xx-x-xx-x--']},{n:'٧ · السنكوبة الصغيرة',d:'ضربات على «إي» و«آ» (الدوبل الثاني والرابع) بين العدّات.',bpm:80,goal:16,cnt:3,bank:['x--x--x-x---x---','-x-x-x-x-x-x-x-x','x--x-x--x--x-x--','-x--x--x-x--x--x','x-x--x-x-x--x-x-','--xx--xx-x-x--x-']},{n:'٨ · مقسوم وبلدي وسعيدي',d:'إيقاعات الطبلة الشرقية كاملة (الدُم والتك مع بعض) بسرعة الأغاني.',bpm:92,goal:16,cnt:3,bank:['x-x---x-x---x---','x-x---x-x---x---','x-x---x-x-x-x---','x-x-x-x-x-x-x-x-','x---x-x-x-x-x-x-','x-xx-xx-x-xx-xx-']},{n:'٩ · المقسوم المزخرف',d:'المقسوم بالزخارف الخفيفة اللي يعزفها الطبال (دوبل بين الضربات).',bpm:96,goal:16,cnt:3,bank:['x-x-x-x-x-x-x-x-','x-xxx-x-x-xxx-x-','xxx-x-xxx-x-x-xx','x-x-xxx-x-xxx-x-','xx-xx-x-xx-xx-x-','x-xxx-xxx-xxx-xx']},{n:'١٠ · سنكوبات متقدمة',d:'الضربة تسبق العدّة وتتمدد فوقها (anticipation).',bpm:88,goal:18,cnt:3,bank:['x--x--x---x--x--','--x--x--x--x--x-','x--x---x--x---x-','-x--x---x--x--x-','x---x--x--x--x--','--x---x--x---x-x']},{n:'١١ · فانك',d:'دوبل كروش بسكتات كثيرة — الإحساس كله بين العدّات.',bpm:92,goal:18,cnt:3,bank:['x--x--x--x-x-x--','x-xx--x--xx-x--x','-xx-x--xx-x--x-x','x--xx-x--x-xx--x','xx--x-xx--x-x-xx','x-x--xx-x--xx-x-']},{n:'١٢ · خبير',d:'كل اللي قبل مخلوط، وبسرعة أعلى.',bpm:104,goal:20,cnt:3,bank:['x-xxx-x-x--x-xx-','-xx-x-xxx--x-x-x','xx-x--xxx-x-xx--','x--xxx--x-xx-x-x','-x-xx-x-xxx--xx-','x-x-xx-xx-x-x-xx']},{n:'١٣ · ماراثون',d:'٢٤ مازورة بدون راحة — ركّز وتنفّس.',bpm:100,goal:24,cnt:3,bank:['x-x---x-x---x---','x--x--x-x--x--x-','x-xxx-x-x-xxx-x-','-x-x-x-x-x-x-x-x','x--xx-x--x-xx--x','xx-xx-x-xx-xx-x-','x-xx-xx-x-xxx---','--x--x--x--x--x-']},{n:'١٤ · الأسطورة',d:'أسرع وأصعب شي في اللعبة.',bpm:116,goal:24,cnt:3,bank:['x-xxx-xxx-xxx-xx','-xx-x-xxx--x-x-x','x--xxx--x-xx-x-x','xx-x--xxx-x-xx--','-x-xx-x-xxx--xx-','x-x-xx-xx-x-x-xx','xxx-xxx-xx-xxx-x','-xxx-xx-x-xx-xxx']}],
  speed:{label:'السرعة (BPM)',min:40,max:180,step:2,perLevel:true,def:L=>L.bpm,fmt:v=>v+' BPM'},
- opts:[{k:'guide',label:'🔊 اسمع الإيقاع مع المترونوم (مساعدة)',def:false},{k:'cal',type:'range',label:'⏱ تعويض التأخير',min:-120,max:120,step:5,def:0,fmt:v=>v+'ms'}],
+ opts:[{k:'guide',label:'🔊 اسمع الإيقاع مع المترونوم (مساعدة)',def:false},{k:'cal',type:'range',label:'⏱ تعويض التأخير',min:-100,max:400,step:5,def:0,fmt:v=>v+'ms'}],
  newRun(S){const L=lvl(),g={L,bpm:spdVal(),bars:[],notes:[],els:[],grp:[],t0:0,cs:-6,pauseStep:0,resumeTo:-99,nextClick:0,gi:0,timer:0,nodes:[],energy:100,st:{p:0,g:0,m:0,x:0,offs:[]},lastTap:-1e9,fx:[],hitT:0};
   g.sd=60/g.bpm/4;for(let b=0;b<L.goal;b++){const lim=Math.max(2,Math.ceil((b+1)/L.goal*L.bank.length));g.bars.push(b===0?L.bank[0]:L.bank[rnd(lim)])}
   g.bars.forEach((p,b)=>{const base=16+16*b,es=notate(p).map(e=>({...e,s:e.s+base}));es.forEach(e=>{if(e.on){e.n={s:e.s,j:null,off:0,ht:0};g.notes.push(e.n)}});
@@ -5410,6 +5410,26 @@ const COF={id:'g_cof',title:'دايرة الخمسات',emoji:'🎡',H:420,lives
 
 // ---------------- التصدير ----------------
 [NOTES,RHY,SIM,COF].forEach(gm=>{gm.H=gm.H||400});
+// 🎯 معايرة التأخير: ١٢ كليك، تضرب معها، ونحسب كم تتأخر (سماعات البلوتوث تأخيرها كبير)
+function calibrate(){const c=SND.ctx();if(!c)return;try{c.resume&&c.resume()}catch(e){}
+ const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(5,8,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:20px';
+ ov.innerHTML='<div style="font-size:22px;font-weight:900">🎯 معايرة التأخير</div><div id="calmsg" style="font-size:16px">اسمع الكليك واضرب معه بالضبط (أي مفتاح بالكيبورد، أو Space، أو الزر تحت). ١٢ ضربة.</div><button id="calpad" style="width:min(80vw,420px);height:160px;border-radius:24px;border:0;background:#1f6fd6;color:#fff;font-size:30px;font-weight:900;touch-action:manipulation">اضرب هنا</button><button id="calx" style="background:#56657a;color:#fff;border:0;border-radius:12px;padding:10px 18px">إلغاء</button>';
+ document.body.append(ov);const exp=[],taps=[];const N=12,iv=.6;const now=performance.now(),off=c.currentTime-now/1000,lat=Math.min(.2,c.outputLatency||0);const t0=c.currentTime+1;
+ for(let i=0;i<N;i++){SND.click(t0+i*iv-lat,i%4===0);exp.push((t0+i*iv-off)*1000)}
+ const tap=ts=>{taps.push(typeof ts==='number'&&ts>0&&Math.abs(performance.now()-ts)<2000?ts:performance.now());const p=document.getElementById('calpad');if(p){p.style.filter='brightness(1.6)';setTimeout(()=>p.style.filter='',80)}};
+ const kd=e=>{if(e.repeat)return;e.stopPropagation();if(e.key==='Escape'){done(true);return}e.preventDefault();tap(e.timeStamp)};
+ const md=e=>{const d=e.data;if(d&&(d[0]&0xF0)===0x90&&d[2]>0)tap(e.timeStamp)};
+ const ins=[];try{const A=window.ST&&ST.acc;if(A)A.inputs.forEach(i=>{i.addEventListener('midimessage',md);ins.push(i)})}catch(e){}
+ document.addEventListener('keydown',kd,true);ov.querySelector('#calpad').addEventListener('pointerdown',e=>{e.preventDefault();tap(e.timeStamp)});ov.querySelector('#calx').onclick=()=>done(true);
+ const tm=setTimeout(()=>done(false),(1+N*iv+.8)*1000);
+ function done(cancel){clearTimeout(tm);document.removeEventListener('keydown',kd,true);ins.forEach(i=>i.removeEventListener('midimessage',md));
+  if(cancel){ov.remove();return}
+  const d=[];exp.slice(3).forEach(e=>{let b=null,bd=1e9;taps.forEach(t=>{const x=Math.abs(t-e);if(x<bd){bd=x;b=t}});if(b!=null&&bd<350)d.push(b-e)});
+  const m=ov.querySelector('#calmsg');if(d.length<5){m.textContent='ما وصلتني ضربات كفاية — جرّب مرة ثانية واضرب مع كل كليك.';ov.querySelector('#calpad').remove();ov.querySelector('#calx').textContent='تمام';return}
+  d.sort((a,b)=>a-b);const med=d[Math.floor(d.length/2)];const v=Math.max(-100,Math.min(400,Math.round(med/5)*5));setOpt('cal',v);
+  m.innerHTML='✓ تأخيرك تقريباً <b>'+v+' ملي ثانية</b> — حطيته في «تعويض التأخير».'+(v>120?'<br>هذا تأخير كبير، غالباً من سماعة البلوتوث. السماعة السلك أو السكارلت أدق بكثير.':'');
+  ov.querySelector('#calpad').remove();ov.querySelector('#calx').textContent='تمام'}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g2cal]');if(b){e.preventDefault();calibrate()}});
 const GAMES={g_notes:NOTES,g_rhythm:RHY,g_simon:SIM,g_cof:COF};
 window.G2_GAMES=Object.keys(GAMES).map(k=>({id:k,title:GAMES[k].title,emoji:GAMES[k].emoji}));
 window.G2_draw=function(id){const gm=GAMES[id];if(!gm||!$('ptool'))return;if(cur){if(S&&cur.stop)cur.stop(S)}if(raf)cancelAnimationFrame(raf);raf=0;clearInterval(wd);
@@ -5938,7 +5958,7 @@ function qsc(c){return window.QUIZ&&c.q?QUIZ.score('cur'+c.n,c.q):{ok:0,done:0,n
 function toc(){const D=window.CUR_DATA;const done=st.done.length;
  let h=`<div class="prohead"><h2>📘 منهج البيانو</h2><p class="small">${AR(D.length)} درس من الصفر لين الاحتراف، مرتبة على خمس مستويات. كل درس فيه شرح، ومقطوعات من التطبيق تتمرن عليها مباشرة (بالأصابع والكوردات والتشغيل)، ومهام عملية، واختبار اختيار من متعدد في آخر الدرس.</p>
  <div class="probar"><i style="width:${Math.round(done/D.length*100)}%"></i></div><p class="small">خلّصت ${AR(done)} من ${AR(D.length)} درس${st.c0!=null&&by(st.c0)?` · <button data-copen="${st.c0}">كمّل من حيث وقفت ←</button>`:''}</p></div>`;
- [1,2,3,4,5].forEach(l=>{const L=D.filter(c=>c.lv===l);if(!L.length)return;h+=`<h3 class="propart">${LVN[l]}</h3><div class="prolist">`+L.map(c=>{const r=st.done.includes(c.n);const s=qsc(c);return`<button data-copen="${c.n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${AR((c.pieces||[]).length)} مقطوعة${s.done?` · 📝 ${AR(s.ok)}/${AR(s.n)}`:''}${r?' · ✓ خلّصته':''}</small></button>`}).join('')+'</div>'});
+ [1,2,3,4,5,'sh'].forEach(l=>{const L=l==='sh'?D.filter(c=>c.tr==='sh'):D.filter(c=>c.lv===l&&c.tr!=='sh');if(!L.length)return;h+=`<h3 class="propart">${l==='sh'?'🎹 الكيبورد الشرقي والخليجي (للعازف المحترف)':LVN[l]}</h3><div class="prolist">`+L.map(c=>{const r=st.done.includes(c.n);const s=qsc(c);return`<button data-copen="${c.n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${c.tr==='sh'?'درس عملي':AR((c.pieces||[]).length)+' مقطوعة'}${s.done?` · 📝 ${AR(s.ok)}/${AR(s.n)}`:''}${r?' · ✓ خلّصته':''}</small></button>`}).join('')+'</div>'});
  return h}
 function lesson(n){const c=by(n);const D=window.CUR_DATA;const ord=D.map(x=>x.n).sort((a,b)=>a-b);const k=ord.indexOf(n),pv=ord[k-1],nx=ord[k+1];const r=st.done.includes(n);
  const nav=`<div class="pronav"><button data-ctoc="1">☰ الفهرس</button>${pv!=null?`<button data-copen="${pv}">→ السابق</button>`:''}${nx!=null?`<button data-copen="${nx}">التالي ←</button>`:''}<span style="flex:1"></span><button data-cfs="-1" title="تصغير الخط">ا−</button><button data-cfs="1" title="تكبير الخط">ا+</button></div>`;
@@ -6019,7 +6039,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');if(!$('xpsout').value||!A.outputs.get($('xpsout').value)){$('xpsout').dataset.ids='';fillO()}const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v99 · 2 يناير';
+window.APPV='v100 · 2 يناير';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;/* ما نحدّث لحالنا عشان ما ينقطع العزف في اللايف — نطلع زر بس */const b=document.createElement('button');b.id='updbar';b.textContent='🔄 فيه نسخة جديدة — اضغط هنا وقت ما تبي تحدّث (ما تتحدّث لحالها عشان ما تقطع عليك)';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14955a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 4px 18px #0008;max-width:92vw';b.onclick=()=>location.reload();document.body.append(b)}});
