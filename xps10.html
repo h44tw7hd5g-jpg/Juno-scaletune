@@ -1659,11 +1659,14 @@ function fill(){
 $('out').addEventListener('change',e=>{out=acc?.outputs.get(e.target.value)||null;$('status').textContent=out?'متصل: '+out.name:''});
 $('connect').addEventListener('click',async()=>{
  if(!navigator.requestMIDIAccess){$('status').textContent='هالمتصفح ما يدعم MIDI. افتحه في Chrome أو Edge.';return}
- try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill}catch(e){$('status').textContent=e&&e.message==='nomidi'?'هالمتصفح ما يدعم MIDI مباشرة — استخدم Chrome أو Edge، أو وصّل الكيبورد بالكمبيوتر من ⚙️ الإعدادات':'رفض الإذن: لازم توافق على MIDI والـ SysEx'}
+ try{acc=await navigator.requestMIDIAccess({sysex:true});fill();acc.onstatechange=fill;try{localStorage.setItem('midiauto','1')}catch(_){}}catch(e){$('status').textContent=e&&e.message==='nomidi'?'هالمتصفح ما يدعم MIDI مباشرة — استخدم Chrome أو Edge، أو وصّل الكيبورد بالكمبيوتر من ⚙️ الإعدادات':'رفض الإذن: لازم توافق على MIDI والـ SysEx'}
 });
 window.SCALES={TR,ARQ,SAQ,EGQ,WEQ,WOQ,INQ,get q(){return q}};window.ST={tune:arr=>{t=arr.map(v=>Math.max(-64,Math.min(63,Math.round(v))));draw();send(true)},raw:(m,q)=>raw(m,q),get out(){return out},ch:()=>+$('bch').value,log,get acc(){return acc}};
 try{const m=localStorage.getItem("model");if(m&&location.pathname.indexOf("xps10")<0)$("model").value=m}catch(e){}
 $("model").dispatchEvent(new Event("change"));draw();
+// يتصل بالكيبورد لحاله لو سبق واتصلت (عشان أزرار الأصوات تشتغل على طول)
+try{if(localStorage.getItem('midiauto')==='1'&&navigator.requestMIDIAccess)setTimeout(()=>{if(!acc)$('connect').click()},400)}catch(e){}
+window.ST_CONNECT=()=>{if(!acc)$('connect').click()};
 }
 </script>
 <script>
@@ -2566,7 +2569,7 @@ const HELP={note:['اسمع "دو" المرجع وبعدها نوتة من ال�
 const TITLE={note:'سماع النوتات',chord:'سماع الكوردات',int:'المسافات',scale:'السلالم والمقامات بالأذن',prog:'البروجريشن بالأذن',inv:'الانقلابات بالأذن',dict:'إملاء لحني (اسمع واعزف)',staff:'قراءة النوتة على المدرج',keysig:'قراءة الأرمادورة',cof:'اختبار دائرة الخمسات'};
 const MODES={ear:[['note','النوتات'],['chord','الكوردات'],['int','المسافات'],['scale','السلالم والمقامات'],['prog','البروجريشن'],['inv','الانقلابات'],['dict','إملاء لحني']],
  pno:[['pn','مقطوعات عالمية + تمارين كلاسيكية بالأصابع'],['cls','تمارين كلاسيكية (50)'],['runs','الرانز'],['scales','السلالم بالأصابع'],['voic','الفويسنغ والانقلابات'],['metro','المترونوم والإيقاعات']],
- thy:[['staff','قراءة النوتة (سول وفا)'],['keysig','الأرمادورة'],['cof','دائرة الخمسات'],['maq','🕌 المقامات وعلاقتها ببعض']],game:[['jump','🎮 قفز الكوردات'],['g_notes','🎯 صياد النوتات'],['g_rhythm','🥁 نبض المدينة'],['g_simon','🔁 ردّد اللحن'],['g_cof','🎡 دايرة الخمسات']],rhy:[['rhy','تمارين الإيقاع (200)']],plan:[['plan','خطة اليوم']]};
+ thy:[['staff','قراءة النوتة (سول وفا)'],['keysig','الأرمادورة'],['cof','دائرة الخمسات'],['maq','🕌 المقامات وعلاقتها ببعض']],game:[['jump','🎮 قفز الكوردات'],['g_notes','🎯 صياد النوتات'],['g_rhythm','🥁 نبض المدينة'],['g_simon','🔁 ردّد اللحن'],['g_cof','🎡 دايرة الخمسات']],rhy:[['rhy','تمارين الإيقاع (200)'],['iqa','🥁 الإيقاعات الشرقية والخليجية']],plan:[['plan','خطة اليوم']]};
 const SECS={note:[['one','نغمة واحدة'],['oct','نغمة بأوكتافين'],['pair','نغمتين مختلفتين']],int:[['w','غربي'],['a','عربي (أرباع)']],scale:[['e','شرقي (عربي وتركي)'],['w','غربي وعالمي']],prog:[['w','غربي'],['a','عربي (مينور ومقامات)']],runs:[['w','غربي'],['a','شرقي']],metro:[['w','غربي'],['a','عربي']]};
 const secOf=()=>{const L=SECS[mode];if(!L)return null;return L.some(x=>x[0]===sec)?sec:L[0][0]};
 // ---------- question makers ----------
@@ -2759,7 +2762,7 @@ $('lvl').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lv=+b.dataset.l;
 $('xsec').onclick=e=>{const b=e.target.closest('[data-sc]');if(b){sec=b.dataset.sc;save();draw();if(!['runs','metro'].includes(mode))make()}};
 $('tgrp').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;mode=MODES[grp][0][0];save();draw();if(!isTool())make()}};
 $('tsub').onclick=e=>{const b=e.target.closest('[data-x]');if(b){mode=b.dataset.x;save();draw();if(!isTool())make()}};
-const isTool=()=>['runs','scales','voic','metro','rhy','plan','cls','pn','jump','maq','g_notes','g_rhythm','g_simon','g_cof'].includes(mode);
+const isTool=()=>['runs','scales','voic','metro','rhy','plan','cls','pn','jump','maq','g_notes','g_rhythm','g_simon','g_cof','iqa'].includes(mode);
 // scale picker
 function pctx(){const S2=secOf();if(mode==='chord')return{k:'ch',all:CTL,def:CDEF[lv],t:'الكوردات'};if(mode==='scale')return{k:S2,all:S2==='e'?EAST:WEST,def:sdef(S2),t:'السلالم'};return null}
 function drawPick(){const P=pctx();if(!P){$('xpick').hidden=true;return}$('xpick').hidden=false;const cur=picks[P.k]||P.def;const groups=[...new Set(P.all.map(x=>x.g))];
@@ -2964,7 +2967,8 @@ function draw(){
  $('xnew').parentElement.style.display=tool?'none':'';$('xsrc').parentElement.style.display=tool&&mode!=='runs'&&mode!=='scales'&&mode!=='voic'?'none':'';
  $('xcard').hidden=tool&&!['runs','scales','voic'].includes(mode);
  if(mode!=='cls'&&window.CLS_stop)CLS_stop();if(mode!=='jump'&&window.JUMP_stop)JUMP_stop();if(!/^g_/.test(mode)&&window.G2_stop)G2_stop();if(mode!=='pn'&&window.PN_stop)PN_stop();
- if(tool){if(mode==='cls')window.CLS_draw&&CLS_draw();if(mode==='pn')window.PN_draw&&PN_draw();if(mode==='plan')drawPlan();if(mode==='rhy')window.RH_draw();if(mode==='runs')drawRuns();if(mode==='scales')drawScales();if(mode==='voic')drawVoic();if(mode==='metro')drawMetro();if(mode==='jump')window.JUMP_draw&&JUMP_draw();if(mode==='maq')window.MAQ_draw&&MAQ_draw();if(/^g_/.test(mode))window.G2_draw&&G2_draw(mode);return}
+ if(mode!=='iqa')window.IQA_stop&&IQA_stop();
+ if(tool){if(mode==='iqa')window.IQA_draw&&IQA_draw();if(mode==='cls')window.CLS_draw&&CLS_draw();if(mode==='pn')window.PN_draw&&PN_draw();if(mode==='plan')drawPlan();if(mode==='rhy')window.RH_draw();if(mode==='runs')drawRuns();if(mode==='scales')drawScales();if(mode==='voic')drawVoic();if(mode==='metro')drawMetro();if(mode==='jump')window.JUMP_draw&&JUMP_draw();if(mode==='maq')window.MAQ_draw&&MAQ_draw();if(/^g_/.test(mode))window.G2_draw&&G2_draw(mode);return}
  document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('act',+b.dataset.l===lv));
  $('xtitle').textContent=TITLE[mode]+' · '+LV[lv];$('xhelp').textContent=mode==='note'?NHELP[S2]+' '+['(نوتات السلم الماجور بس)','(كل الـ 12 نوتة)','(كل الـ 12 ومن أوكتافات مختلفة)'][lv]:HELP[mode][lv];
  $('xref').hidden=!(['note','scale'].includes(mode));$('xsrc').disabled=['scale'].includes(mode)||mode==='int'&&S2==='a';
@@ -5410,6 +5414,124 @@ window.G2_test={note:(m,on)=>inNote(m,on!==false,performance.now(),'test'),tap:(
 
 </script>
 <script>
+window.IQA_DATA=[{"id": "maqsum", "ar": "مقسوم", "en": "Maqsum", "reg": "عربي", "ts": "4/4", "grid": 16, "unit": "1/16", "p": "D-T---T-D---T---", "v": "D-T-k-T-D-k-T-k-", "bpm": [80, 140], "beat": "1/4", "count": "دم تك – تك دم – تك –", "d": "أشهر إيقاع في الأغنية العربية، إحساسه مستقر وماشي. ينلعب في الأغاني الشعبية والطربية الخفيفة والرقص الشرقي. على الكيبورد: الدم بالكف اليسار على الباص درم (نوتة MIDI 36) والتك على الريم، وخل الفراغات خفيفة بالـ ka عشان ما يثقل.", "use": ["الأغنية العربية الحديثة", "الطقطوقة", "الرقص الشرقي"], "rel": ["baladi", "saidi", "fallahi"], "lvl": 1}, {"id": "baladi", "ar": "بلدي (مصمودي صغير)", "en": "Baladi (Masmoudi Saghir)", "reg": "عربي", "ts": "4/4", "grid": 16, "unit": "1/16", "p": "D-D---T-D---T---", "v": "D-D-k-T-D-k-T-k-", "bpm": [70, 120], "beat": "1/4", "count": "دم دم – تك دم – تك –", "aka": ["مصمودي صغير", "مقسوم بلدي"], "d": "نفس هيكل المقسوم بس أول ضربتين دم دم، فيطلع أثقل وأكثر أرضية. يستخدم واجد في الشعبي المصري والرقص البلدي. انتبه: الفرق الوحيد عن المقسوم هو الضربة الثانية (دم بدل تك)، فخل الدمين واضحين.", "use": ["الشعبي المصري", "الرقص البلدي", "التقاسيم على إيقاع"], "rel": ["maqsum", "saidi", "masmoudi_kabir"], "lvl": 1}, {"id": "saidi", "ar": "سعيدي", "en": "Saidi", "reg": "عربي", "ts": "4/4", "grid": 16, "unit": "1/16", "p": "D-T---D-D---T---", "v": "D-T-k-D-D-k-T-k-", "bpm": [90, 130], "beat": "1/4", "count": "دم تك – دم دم – تك –", "d": "إيقاع صعيد مصر، فيه دمين ورا بعض في النص يعطونه نطّة قوية. ينلعب مع رقصة العصا والمزمار والأغاني الصعيدية. على الكيبورد ركّز على الدم الثاني والثالث ورا بعض، وبعض العازفين يشيلون الدم الأول.", "use": ["رقصة التحطيب/العصا", "الأغنية الصعيدية", "المزمار البلدي"], "rel": ["maqsum", "baladi"], "lvl": 1}, {"id": "fallahi", "ar": "فلاحي", "en": "Fallahi", "reg": "عربي", "ts": "2/4", "grid": 8, "unit": "1/16", "p": "DT-TD-T-", "v": "DTkTDkTk", "bpm": [110, 170], "beat": "1/4", "count": "دم تك – تك دم – تك –", "d": "كأنه مقسوم مضغوط في 2/4، سريع ومليان حركة. يستخدم في أغاني الريف المصري والفولكلور والرقص السريع. العبه خفيف وسريع ولا تضغط على كل ضربة، خل الدم بس هو الثقيل.", "use": ["الفولكلور الريفي المصري", "الرقص الشعبي السريع"], "rel": ["maqsum", "malfuf"], "lvl": 2}, {"id": "malfuf", "ar": "ملفوف", "en": "Malfuf", "reg": "عربي", "ts": "2/4", "grid": 8, "unit": "1/16", "p": "D--T--T-", "v": "D-kT-kT-", "bpm": [100, 160], "beat": "1/4", "count": "دم – – تك – – تك –", "d": "إيقاع سريع تقسيمه 3+3+2، يعطي إحساس دوران واندفاع. يستخدم في دخلات الراقصة والمقاطع السريعة والختامات. على الكيبورد حافظ على الـ 3+3+2 بالضبط، وهو قريب من إحساس الخليجي بس بدم واحد.", "use": ["دخلة الرقص الشرقي", "المقاطع السريعة والختامات"], "rel": ["khaleeji", "wahda", "fallahi"], "lvl": 1}, {"id": "ayoub", "ar": "أيوب", "en": "Ayoub", "reg": "عربي", "ts": "2/4", "grid": 8, "unit": "1/16", "p": "D--KD-T-", "v": "D-kKD-Tk", "bpm": [100, 180], "beat": "1/4", "count": "دم – – كا دم – تك –", "d": "إيقاع دوّار متكرر، يحس الواحد إنه يلف ويسرّع. مرتبط بالزار وحلقات الذكر وأحياناً بالرقص الحماسي. اعزفه بثبات وزد السرعة تدريجياً، والـ كا خفيفة جداً قبل الدم الثاني.", "aka": ["زار"], "use": ["الزار", "حلقات الذكر", "الرقص الحماسي"], "rel": ["karachi", "malfuf"], "lvl": 2}, {"id": "karachi", "ar": "كراتشي", "en": "Karachi", "reg": "عربي", "ts": "2/4", "grid": 8, "unit": "1/16", "p": "T--KT-D-", "v": "T-kKT-Dk", "bpm": [100, 160], "beat": "1/4", "count": "تك – – كا تك – دم –", "d": "هو أيوب بالمقلوب: يبدأ بتك والدم يجي في الآخر. يستخدم في المقدمات والانتقالات وبعض الأغاني الخفيفة. على الكيبورد انتبه لا تحط الدم على أول العد، الدم على (و) الضربة الثانية.", "use": ["المقدمات والانتقالات", "الأغاني الخفيفة"], "rel": ["ayoub", "khaleeji"], "lvl": 2}, {"id": "wahda", "ar": "وحدة", "en": "Wahda", "reg": "عربي", "ts": "4/4", "grid": 16, "unit": "1/16", "p": "D-----T-----T---", "v": "D---k-T---k-T-k-", "bpm": [60, 100], "beat": "1/4", "count": "دم – – تك – – تك –", "d": "إيقاع فيه دم واحد بس في المازورة، فيخلي مساحة للمطرب والعازف يزخرفون. ينلعب في التقاسيم على إيقاع والمواويل والأغاني الطربية البطيئة. على الكيبورد خل الدم عميق وطويل وقلل الحشو قدر ما تقدر.", "use": ["التقاسيم على إيقاع", "الطرب البطيء", "المقدمات"], "rel": ["malfuf", "maqsum"], "lvl": 1}, {"id": "masmoudi_kabir", "ar": "مصمودي كبير", "en": "Masmoudi Kabir", "reg": "عربي", "ts": "8/4", "grid": 32, "unit": "1/16", "p": "D---D-------T---D-------T---T---", "v": "D---D---k-k-T-k-D---k-k-T-k-T-k-", "bpm": [60, 100], "beat": "1/4", "count": "دم دم – تك دم – تك تك", "d": "إيقاع ثقيل وفخم طوله ثمان ضربات، من أهم إيقاعات الطرب في القرن العشرين. يستخدم في الأغاني الطربية الطويلة والرقص الشرقي البطيء. عدّه ثمانية: دم على 1 و2 و5، وتك على 4 و7 و8، ولا تستعجل.", "use": ["الطرب الكلاسيكي", "الرقص الشرقي البطيء"], "rel": ["baladi", "ciftetelli"], "lvl": 2}, {"id": "zaffa", "ar": "زفة", "en": "Zaffa", "reg": "عربي", "ts": "4/4", "grid": 16, "unit": "1/16", "p": "D-TKT-T-D-T-T---", "v": "D-TKT-T-D-T-T-TK", "bpm": [70, 110], "beat": "1/4", "count": "دم – تك كا تك – تك – دم – تك – تك – – –", "d": "إيقاع زفة العرس المصرية، مهيب وفرايحي. يستخدم في دخلة العرسان والزفات. على الكيبورد ممكن تضيف طبل كبير أو رق مع الدم عشان يطلع صوت الموكب.", "use": ["زفة العرس", "الموكب والدخلات"], "rel": ["ciftetelli", "maqsum"], "lvl": 2}, {"id": "ciftetelli", "ar": "شفتتلي (جفتتلي)", "en": "Ciftetelli", "reg": "تركي/عربي", "ts": "8/4", "grid": 32, "unit": "1/16", "p": "D-----T-----T---D---D---T-------", "v": "D---k-T---k-T-k-D---D---T-k-T-k-", "bpm": [60, 100], "beat": "1/4", "count": "دم – – تك – – تك – دم – دم – تك – – –", "d": "إيقاع بطيء أصله تركي/يوناني، النص الأول 3+3+2 والنص الثاني دم دم تك. يستخدم للتقاسيم والرقص الشرقي البطيء والأغاني التركية واليونانية. كثير يعدّونه بالسريع (16 ضربة) فلا تستغرب إذا شفت السرعة مضاعفة.", "use": ["التقاسيم", "الرقص الشرقي البطيء", "الأغنية التركية/اليونانية"], "rel": ["masmoudi_kabir", "zaffa"], "lvl": 2}, {"id": "samai_darij", "ar": "سماعي دارج", "en": "Samai Darij", "reg": "عربي", "ts": "3/4", "grid": 12, "unit": "1/16", "p": "D-T-T-D-T---", "v": "D-T-T-D-T-k-", "bpm": [90, 150], "beat": "1/4", "count": "دم تك تك دم تك –", "d": "إيقاع ثلاثي خفيف قريب من الفالس. يستخدم في بعض الموشحات والأغاني والمقطوعات الآلية الخفيفة. على الكيبورد حس بالثلاث ضربات، وخل الدم الثاني على (و) الضربة الثانية مو على الضربة.", "use": ["الموشحات", "المقطوعات الآلية", "الأغنية الخفيفة"], "rel": ["yuruk_semai", "samai_thaqil"], "lvl": 2}, {"id": "yuruk_semai", "ar": "يوروك سماعي", "en": "Yuruk Semai", "reg": "تركي/عربي", "ts": "6/8", "grid": 6, "unit": "1/8", "p": "DTTDT-", "v": "DTTDTk", "bpm": [60, 100], "beat": "3/8", "count": "دم تك تك دم تك –", "d": "إيقاع سداسي سريع يتحس ضربتين (كل وحدة ثلاث). هو الإيقاع اللي ينلعب عليه غالباً الخانة الرابعة في قالب السماعي، ويستخدم في الموشحات. العبه بإحساس الضربتين الكبار مو ست ضربات متساوية.", "use": ["الخانة الرابعة في قالب السماعي", "الموشحات", "المقطوعات التركية"], "rel": ["samai_darij", "samai_thaqil"], "lvl": 3}, {"id": "samai_thaqil", "ar": "سماعي ثقيل", "en": "Samai Thaqil", "reg": "عربي", "ts": "10/8", "grid": 10, "unit": "1/8", "p": "D--T-DDT--", "v": "D-kT-DDT-T", "bpm": [100, 180], "beat": "1/8", "count": "دم – – تك – دم دم تك – –", "d": "إيقاع عشري (3+2+2+3) رزين، وهو الإيقاع الأساسي لقالب السماعي الآلي وكثير من الموشحات. الضربات القوية على 1 و4 و6 و7 و8، والضربة العاشرة غالباً تمهيد للدورة الجاية. ابدأ عدّ بطيء بالثُمن قبل ما تسرّع.", "use": ["قالب السماعي الآلي", "الموشحات"], "rel": ["aqsaq", "samai_darij", "yuruk_semai"], "lvl": 4}, {"id": "aqsaq", "ar": "أقصاق", "en": "Aqsaq", "reg": "عربي", "ts": "9/8", "grid": 9, "unit": "1/8", "p": "D-T-D-T-T", "v": "D-T-DDT-T", "bpm": [140, 240], "beat": "1/8", "count": "دم – تك – دم – تك – تك", "d": "إيقاع تساعي (أعرج) تقسيمه 2+2+2+3، منتشر واجد في الموشحات، وأقصر من السماعي الثقيل بضربة وحدة. النسخة الثانية تحط دم بدل السكتة السادسة فيصير فيه دمين ورا بعض مثل السماعي الثقيل. عدّ بالثُمن وركّز إن الدورة تخلص قبل ما تتوقع.", "use": ["الموشحات", "الوصلة الحلبية/الأندلسية"], "rel": ["samai_thaqil", "karsilama"], "lvl": 4}, {"id": "karsilama", "ar": "كرشلمة", "en": "Karsilama", "reg": "تركي/عربي", "ts": "9/8", "grid": 9, "unit": "1/8", "p": "D-T-D-TT-", "v": "D-T-D-TTK", "bpm": [180, 300], "beat": "1/8", "count": "دم – تك – دم – تك تك –", "d": "إيقاع تساعي راقص تقسيمه 2+2+2+3، يتحس أربع ضربات والأخيرة أطول. يستخدم في الرقص التركي والغجري وبعض المقطوعات. على الكيبورد عدّه 1-2-3-4- والرابعة مطوّلة.", "use": ["الرقص التركي والغجري", "المقطوعات الآلية"], "rel": ["aqsaq"], "lvl": 3}, {"id": "dawr_hindi", "ar": "دور هندي", "en": "Dawr Hindi", "reg": "عربي", "ts": "7/8", "grid": 7, "unit": "1/8", "p": "DTTD-T-", "v": "DTTDkTk", "bpm": [150, 240], "beat": "1/8", "count": "دم تك تك دم – تك –", "d": "إيقاع سباعي (3+2+2) خفيف، من إيقاعات الموشحات المعروفة. إحساسه مثل ثلاث ضربات وحدة منهم أطول. عدّ 1-2-3 / 1-2 / 1-2 وخل الدم الثاني على بداية المجموعة الثانية.", "use": ["الموشحات"], "rel": ["aqsaq", "samai_thaqil"], "lvl": 3}, {"id": "khaleeji", "ar": "خليجي", "en": "Khaleeji", "reg": "خليجي", "ts": "2/4", "grid": 8, "unit": "1/16", "p": "D--D--T-", "v": "D-kD-kT-", "bpm": [85, 125], "beat": "1/4", "count": "دم – – دم – – تك –", "aka": ["سعودي"], "d": "الإيقاع الخليجي الأساسي تقسيمه 3+3+2 (دم دم تك)، وعليه يركب التصفيق والطبول في الأغنية الخليجية. يستخدم في أغلب الأغاني الخليجية الحديثة والرقص النسائي الخليجي. على الكيبورد ثبّت الـ 3+3+2 بالضبط وخل التصفيق ياخذ نفس التقسيم.", "use": ["الأغنية الخليجية الحديثة", "الأعراس والحفلات الخليجية", "الرقص النسائي الخليجي"], "rel": ["malfuf", "karachi"], "lvl": 1}];
+// ===== 🥁 الإيقاعات الشرقية والخليجية: تعلّم، اعزف معه، اختبار بالأذن =====
+{
+const $=i=>document.getElementById(i);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D=()=>(window.IQA_DATA||[]);
+const S={id:null,bpm:null,var:false,tab:'learn',play:false,step:0,next:0,tm:null,q:null,streak:0,best:+(localStorage.getItem('iqa_best')||0),tap:null,reg:'all'};
+const byId=id=>D().find(r=>r.id===id);
+const REG={all:'الكل','عربي':'🇪🇬 عربي','خليجي':'🌴 خليجي','تركي/عربي':'🇹🇷 تركي/عربي'};
+// ---------- صوت ----------
+const ac=()=>window.AUD&&AUD.ctx?AUD.ctx():null;
+let prepped=false;const prep=()=>{if(prepped||!window.SAMP)return;prepped=true;SAMP.prep('taiko',[38,41]).catch(()=>{});SAMP.prep('tom',[64]).catch(()=>{});SAMP.prep('wood',[76]).catch(()=>{})};
+function hit(kind,when){const a=ac();if(!a)return;const rel=Math.max(0,when-a.currentTime);
+ if(window.SAMP){
+  if(kind==='D'&&SAMP.ready('taiko',41)!=null){SAMP.note('taiko',41,rel,.5,1,0,{rel:.3});return}
+  if((kind==='T'||kind==='S')&&SAMP.ready('tom',64)!=null){SAMP.note('tom',64,rel,.25,kind==='S'?1:.8,0,{rel:.12});return}
+  if((kind==='K'||kind==='k')&&SAMP.ready('wood',76)!=null){SAMP.note('wood',76,rel,.2,kind==='k'?.45:.6,0,{rel:.08});return}}
+ // بديل بسيط لو العينات ما تحمّلت
+ const o=a.createOscillator(),g=a.createGain();const f=kind==='D'?90:kind==='T'||kind==='S'?420:700;o.frequency.setValueAtTime(f,when);if(kind==='D')o.frequency.exponentialRampToValueAtTime(50,when+.15);
+ const v=kind==='D'?.9:kind==='k'?.18:.35;g.gain.setValueAtTime(v,when);g.gain.exponentialRampToValueAtTime(.001,when+(kind==='D'?.25:.08));o.connect(g);g.connect(window.AUD&&AUD.out?AUD.out('metro'):a.destination);o.start(when);o.stop(when+.3)}
+// مدة الخطوة بالثواني: bpm على وحدة الضربة (beat)، والشبكة بوحدة unit
+const frac=s=>{const m=String(s||'1/4').split('/');return(+m[0]||1)/(+m[1]||4)};
+const stepDur=(r,bpm)=>{const beat=frac(r.beat||'1/4'),unit=frac(r.unit||'1/16');return (60/bpm)*(unit/beat)};
+const pat=r=>(S.var&&r.v?r.v:r.p)||'';
+// ---------- تشغيل اللوب ----------
+function stop(){S.play=false;clearTimeout(S.tm);S.tm=null;hl(-1)}
+function start(r,onStep,cycles){stop();prep();const a=ac();if(!a)return;try{a.resume&&a.resume()}catch(e){}
+ S.play=true;S.step=0;S.next=a.currentTime+.15;let cyc=0;const P=pat(r),n=P.length;
+ const tick=()=>{if(!S.play)return;const bpm=S.bpm||r.bpm[0];const sd=stepDur(r,bpm);
+  while(S.next<a.currentTime+.12){const i=S.step%n,ch=P[i];if(ch&&ch!=='-')hit(ch,S.next);const when=S.next,ii=i;setTimeout(()=>{if(S.play)hl(ii)},Math.max(0,(when-a.currentTime)*1000));onStep&&onStep(ii,when,ch);
+   S.step++;S.next+=sd;if(S.step%n===0){cyc++;if(cycles&&cyc>=cycles){S.play=false;setTimeout(()=>{hl(-1);onStep&&onStep(-1)},Math.max(0,(S.next-a.currentTime)*1000));return}}}
+  S.tm=setTimeout(tick,25)};tick()}
+function hl(i){document.querySelectorAll('#iqagrid .iq').forEach((e,k)=>e.classList.toggle('now',k===i))}
+// ---------- رسم ----------
+const CLR={D:'#c2185b',T:'#1f6fd6',K:'#0d97a6',k:'#5aa9b5',S:'#d9860b'};
+const NAMEK={D:'دم',T:'تك',K:'كا',k:'ك',S:'صك'};
+function grid(r){const P=pat(r);const per=r.grid%3===0&&!(r.grid%4===0)?3:4;
+ return`<div id="iqagrid" dir="ltr" style="display:grid;grid-template-columns:repeat(${Math.min(P.length,16)},1fr);gap:4px;margin:8px 0">${[...P].map((c,i)=>`<div class="iq" style="height:46px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:${c==='-'?'#2a2f3d':CLR[c]||'#555'};${i%per===0?'box-shadow:inset 3px 0 0 #ffd34d;':''}">${c==='-'?'·':NAMEK[c]||c}</div>`).join('')}</div>`}
+function css(){if($('iqacss'))return;const s=document.createElement('style');s.id='iqacss';s.textContent=`#iqagrid .iq.now{outline:3px solid #7CFF6B;transform:scale(1.06)}.iqpad{flex:1;min-height:110px;font-size:26px;font-weight:900;border:0;border-radius:18px;color:#fff;touch-action:manipulation}.iqpad:active,.iqpad.fl{filter:brightness(1.5)}`;document.head.append(s)}
+function list(){const L=D().filter(r=>S.reg==='all'||r.reg===S.reg);
+ return`<div class="row" style="flex-wrap:wrap;gap:6px">${Object.entries(REG).map(([k,v])=>`<button data-iqreg="${esc(k)}" class="${S.reg===k?'act':''}">${v}</button>`).join('')}</div>
+ <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${L.map(r=>`<button data-iqid="${esc(r.id)}" class="${S.id===r.id?'act':''}" title="${esc(r.en)}">${esc(r.ar)} <small dir="ltr">${esc(r.ts)}</small>${r.lvl?' '+'•'.repeat(r.lvl):''}</button>`).join('')}</div>`}
+function draw(){css();const el=$('ptool');if(!el)return;if(!D().length){el.innerHTML='<p>جاري تجهيز الإيقاعات…</p>';return}
+ if(!S.id)S.id=D()[0].id;const r=byId(S.id)||D()[0];if(S.bpm==null||S.bpm<r.bpm[0]-40||S.bpm>r.bpm[1]+40)S.bpm=Math.round((r.bpm[0]+r.bpm[1])/2);
+ const tabs=[['learn','📖 تعلّم واسمع'],['tap','🎹 اعزف معه'],['quiz','🎧 اختبار بالأذن']];
+ let h=`<h2>🥁 الإيقاعات الشرقية والخليجية</h2><div class="row" style="gap:6px">${tabs.map(([k,v])=>`<button data-iqtab="${k}" class="${S.tab===k?'act':''}">${v}</button>`).join('')}</div>`;
+ if(S.tab==='quiz'){h+=quizHTML();el.innerHTML=h;return}
+ h+=list();
+ h+=`<div class="card" style="margin-top:10px"><h3 style="margin:0">${esc(r.ar)} <span class="small" dir="ltr">${esc(r.en)} · ${esc(r.ts)}</span></h3>
+ <p class="small" style="margin:4px 0"><b>العدّ:</b> ${esc(r.count||'')}</p>${grid(r)}
+ <div class="small">🟥 دم (وسط الطبلة، صوت غليظ) · 🟦 تك (الحافة، صوت حاد)${/[Kk]/.test(r.p+(r.v||''))?' · 🟩 كا/ك (تك خفيف)':''}${/S/.test(r.p+(r.v||''))?' · 🟧 صك':''} · الخط الأصفر = بداية الضربة</div>
+ <div class="row" style="align-items:center;gap:8px;margin-top:8px"><button id="iqplay">${S.play?'⏹ وقّف':'▶ اسمع'}</button>${r.v?`<label class="small"><input type="checkbox" id="iqvar" ${S.var?'checked':''}> الشكل المزخرف</label>`:''}
+ <label class="small" style="flex:1">السرعة: <b id="iqbpmv">${S.bpm}</b> <input type="range" id="iqbpm" min="${Math.max(30,r.bpm[0]-30)}" max="${r.bpm[1]+30}" value="${S.bpm}" style="width:60%"></label></div>
+ <p class="small">السرعة المعتادة: ${r.bpm[0]}–${r.bpm[1]} (${esc(r.beat==='3/8'?'نوار بنقطة':r.beat==='1/8'?'كروش':'نوار')} في الدقيقة)</p>
+ <p>${esc(r.d||'')}</p>${(r.use||[]).length?`<p class="small"><b>وين يستخدم:</b> ${r.use.map(esc).join('، ')}</p>`:''}
+ ${(r.rel||[]).length?`<p class="small"><b>قريب منه:</b> ${r.rel.map(x=>byId(x)).filter(Boolean).map(x=>`<button data-iqid="${esc(x.id)}">${esc(x.ar)}</button>`).join(' ')}</p>`:''}</div>`;
+ if(S.tab==='tap')h+=tapHTML(r);
+ el.innerHTML=h}
+// ---------- اعزف معه ----------
+function tapHTML(r){const t=S.tap;return`<div class="card" style="margin-top:10px"><h3 style="margin-top:0">🎹 اعزف مع الإيقاع</h3>
+ <p class="small">اضغط «ابدأ»: يعدّ لك دورة وحدة، وبعدها اعزف <b>4 دورات</b> معه. الدم = أي نوتة تحت دو الوسطى (أو زر 🟥 / حرف F)، والتك = دو الوسطى وفوق (أو زر 🟦 / حرف J). الزخارف الخفيفة (ك) مو محسوبة.</p>
+ <div class="row" style="gap:10px"><button class="iqpad" data-iqpad="D" style="background:${CLR.D}">دم</button><button class="iqpad" data-iqpad="T" style="background:${CLR.T}">تك</button></div>
+ <div class="row" style="margin-top:8px"><button id="iqtapgo">${t&&t.on?'⏹ وقّف':'▶ ابدأ'}</button></div>
+ <div id="iqtapres" style="margin-top:8px">${t&&t.res?t.res:''}</div></div>`}
+function tapStart(){const r=byId(S.id);if(!r)return;const a=ac();if(!a)return;const P=r.p;const n=P.length;
+ S.tap={on:true,exp:[],hits:[],t0:0,res:''};let first=null;
+ start(r,(i,when,ch)=>{if(i===-1){tapEnd();return}if(first==null)first=when;const cyc=Math.floor((when-first)/(stepDur(r,S.bpm)*n)+1e-6);
+  if(cyc>=1&&ch&&(ch==='D'||ch==='T'||ch==='S'))S.tap.exp.push({t:when,k:ch==='S'?'T':ch,ok:false})},5);draw()}
+function tapHit(k){const a=ac();if(!a)return;const now=a.currentTime;hit(k,now);const t=S.tap;if(!t||!t.on)return;t.hits.push({t:now,k});
+ document.querySelectorAll(`[data-iqpad="${k}"]`).forEach(b=>{b.classList.add('fl');setTimeout(()=>b.classList.remove('fl'),90)})}
+function tapEnd(){const t=S.tap;if(!t||!t.on)return;t.on=false;const r=byId(S.id);const tol=Math.min(.11,stepDur(r,S.bpm)*.45);
+ const st=t.exp.length?t.exp[0].t-tol:0;t.hits=t.hits.filter(h=>h.t>=st);const used=new Set();let good=0,wrongK=0,offs=[];
+ t.exp.forEach(e=>{let bi=-1,bd=9;t.hits.forEach((h,i)=>{if(used.has(i))return;const d=Math.abs(h.t-e.t);if(d<bd){bd=d;bi=i}});
+  if(bi>=0&&bd<=tol){used.add(bi);if(t.hits[bi].k===e.k){good++;e.ok=true;offs.push(t.hits[bi].t-e.t)}else wrongK++}});
+ const extra=t.hits.length-used.size,tot=t.exp.length||1,pct=Math.round(100*good/tot);
+ const avg=offs.length?offs.reduce((s,x)=>s+x,0)/offs.length*1000:0;
+ const tip=pct>=90?'ممتاز! 🔥 جرّب تزيد السرعة.':pct>=70?'حلو، باقي شوي. ركّز على الضربات اللي ضاعت.':'خفّف السرعة وعدّ بصوت عالي مع الإيقاع.';
+ const lag=Math.abs(avg)<15?'توقيتك مضبوط.':avg>0?`تتأخر تقريباً ${Math.round(avg)} ملي ثانية.`:`تسبق تقريباً ${Math.round(-avg)} ملي ثانية.`;
+ t.res=`<b style="font-size:22px">${pct}%</b> — صح ${good} من ${tot} · ضربة بنوع غلط ${wrongK} · ضربات زيادة ${Math.max(0,extra)}<br>${lag} ${tip}`;
+ if(window.MIST&&pct<90)MIST.add('iqa',{q:'اعزف '+r.ar+' بسرعة '+S.bpm,you:pct+'%',right:'90% وفوق'});
+ draw()}
+// ---------- اختبار بالأذن ----------
+function quizHTML(){const q=S.q;return`<div class="card" style="margin-top:10px"><p class="small">أشغّل لك إيقاع دورتين، وأنت تعرف وش هو. المستوى: ${[1,2,3,4].map(l=>`<button data-iqlv="${l}" class="${(S.lv||2)===l?'act':''}">${'•'.repeat(l)}</button>`).join('')} <span>🔥 ${S.streak} · أفضل ${S.best}</span></p>
+ <div class="row"><button id="iqqnew">${q?'🔁 سؤال جديد':'▶ ابدأ'}</button>${q?'<button id="iqqrep">🔊 اسمعه مرة ثانية</button>':''}</div>
+ ${q?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${q.opts.map(o=>{const x=byId(o);const cls=q.ans?(o===q.id?' style="background:#14955a"':o===q.ans?' style="background:#e0242c"':''):'';return`<button data-iqans="${esc(o)}"${cls}>${esc(x.ar)} <small dir="ltr">${esc(x.ts)}</small></button>`}).join('')}</div>
+ ${q.ans?`<p>${q.ans===q.id?'✅ صح!':'❌ الصح: <b>'+esc(byId(q.id).ar)+'</b>'} — ${esc(byId(q.id).count||'')}</p>`:''}`:''}
+ <p class="small" style="margin-top:10px">${window.MIST?'<button id="iqmist">📋 أغلاطي</button>':''}</p></div>`}
+function quizNew(){const lv=S.lv||2;const pool=D().filter(r=>(r.lvl||2)<=lv);if(pool.length<2)return;const r=pool[Math.floor(Math.random()*pool.length)];
+ const others=pool.filter(x=>x.id!==r.id).sort((a,b)=>(a.ts===r.ts?-1:0)-(b.ts===r.ts?-1:0)||Math.random()-.5);
+ const opts=[r.id,...others.slice(0,3).map(x=>x.id)].sort(()=>Math.random()-.5);S.q={id:r.id,opts,ans:null};quizPlay();draw()}
+function quizPlay(){const r=byId(S.q.id);S.bpm=Math.round((r.bpm[0]+r.bpm[1])/2);S.var=false;start(r,null,2)}
+function quizAns(o){const q=S.q;if(!q||q.ans)return;q.ans=o;stop();if(o===q.id){S.streak++;if(S.streak>S.best){S.best=S.streak;try{localStorage.setItem('iqa_best',S.best)}catch(e){}}}
+ else{S.streak=0;window.MIST&&MIST.add('iqa',{q:'وش هذا الإيقاع؟',you:byId(o).ar,right:byId(q.id).ar+' ('+byId(q.id).ts+')'})}draw()}
+// ---------- أحداث ----------
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#ptool button');if(!t||!$('iqagrid')&&!t.dataset.iqtab&&!t.dataset.iqlv&&!t.dataset.iqans&&!['iqqnew','iqqrep','iqmist'].includes(t.id))return;
+ if(t.dataset.iqtab){stop();S.tab=t.dataset.iqtab;S.tap=null;draw();return}
+ if(t.dataset.iqreg){S.reg=t.dataset.iqreg;draw();return}
+ if(t.dataset.iqid){const was=S.play;stop();S.id=t.dataset.iqid;S.bpm=null;S.tap=null;draw();if(was){const r=byId(S.id);start(r);draw()}return}
+ if(t.id==='iqplay'){if(S.play){stop();S.tap=null}else start(byId(S.id));draw();return}
+ if(t.dataset.iqpad)return;
+ if(t.id==='iqtapgo'){if(S.tap&&S.tap.on){stop();S.tap.on=false;draw()}else tapStart();return}
+ if(t.dataset.iqlv){S.lv=+t.dataset.iqlv;draw();return}
+ if(t.id==='iqqnew'){quizNew();return}
+ if(t.id==='iqqrep'&&S.q){quizPlay();return}
+ if(t.dataset.iqans){quizAns(t.dataset.iqans);return}
+ if(t.id==='iqmist'){window.MIST&&MIST.show&&MIST.show('iqa','أغلاط الإيقاعات');return}});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('[data-iqpad]');if(t){e.preventDefault();tapHit(t.dataset.iqpad)}},{passive:false});
+document.addEventListener('input',e=>{if(e.target.id==='iqbpm'){S.bpm=+e.target.value;const v=$('iqbpmv');if(v)v.textContent=S.bpm}});
+document.addEventListener('change',e=>{if(e.target.id==='iqvar'){S.var=e.target.checked;const was=S.play;stop();draw();if(was){start(byId(S.id));draw()}}});
+document.addEventListener('keydown',e=>{if(!$('iqagrid')||!S.tap||e.repeat)return;if(/input|textarea|select/i.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='f'){tapHit('D');e.preventDefault()}else if(k==='j'){tapHit('T');e.preventDefault()}});
+// الكيبورد الحقيقي (ميدي): تحت دو الوسطى = دم، فوق = تك
+let bound=new WeakSet();setInterval(()=>{const A=window.ST&&ST.acc;if(!A||!A.inputs)return;A.inputs.forEach(inp=>{if(bound.has(inp))return;bound.add(inp);inp.addEventListener('midimessage',ev=>{const d=ev.data;if(!d||(d[0]&0xF0)!==0x90||!d[2])return;if(!$('iqagrid')||!S.tap||!S.tap.on)return;tapHit(d[1]<60?'D':'T')})})},1500);
+window.IQA_draw=()=>{if(!$('iqagrid'))stop();draw()};
+window.IQA_stop=stop;
+}
+
+</script>
+<script>
 // ===== 🎛️ كيبورد ريموت: كل تحكم الكيبورد في مكان واحد، بشكل لوحة أورج =====
 (()=>{
 const $=id=>document.getElementById(id);
@@ -5475,7 +5597,7 @@ function sendProf(P){P=P||prof();const C=ch();
  [C,(C+1)%16].forEach(k=>{tx([0xB0|k,P.mono?126:127,P.mono?1:0]);tx([0xB0|k,101,0]);tx([0xB0|k,100,0]);tx([0xB0|k,6,P.bend||2]);tx([0xB0|k,38,0]);tx([0xB0|k,101,127]);tx([0xB0|k,100,127])})}
 function sendTone(t,c){tx([0xB0|c,0,t[1]]);tx([0xB0|c,32,t[2]]);tx([0xC0|c,Math.max(0,Math.min(127,t[3]-1))])}
 // يختار صوت، ويرجّع إعداداته الخاصة فيه
-function pickSound(s,silent){if(ST_.snd&&keyOf(s)!==keyOf(ST_.snd))ST_.prev=ST_.snd;ST_.snd=s;save();const done=()=>{setTimeout(()=>{sendProf();if(!silent)msg('🎹 '+s.name+(prof().mono?' · مونو':''));draw()},250)};
+function pickSound(s,silent){if(!(window.ST&&ST.acc)&&window.ST_CONNECT&&!pickSound._w){pickSound._w=1;ST_CONNECT();msg('🔌 أتصل بالكيبورد…');setTimeout(()=>{pickSound._w=0;pickSound(s,silent)},1500);return}if(ST_.snd&&keyOf(s)!==keyOf(ST_.snd))ST_.prev=ST_.snd;ST_.snd=s;save();lastErr='';const xs=document.getElementById('xpsst');if(xs)xs.textContent='';const done=()=>{setTimeout(()=>{sendProf();const w=(xs&&/⚠️/.test(xs.textContent))?xs.textContent:lastErr?'⚠️ '+lastErr:'';if(w)msg(w+' — افتح ⚙️ الإعدادات ← أصوات الـ XPS واختار المنفذ الصحيح في «🔌 أرسل لـ»');else if(!silent)msg('🎹 '+s.name+(prof().mono?' · مونو':''));draw()},250)};
  if(s.l){const b=document.querySelector(s.l);if(b)b.click();done();return}
  if(s.c){const cu=CUST.find(x=>x.id===s.c);if(!cu){msg('الصوت المركّب انمسح');return}const C=ch();sendTone(cu.a,C);if(cu.b)sendTone(cu.b,(C+1)%16);
   if(!PROF['c:'+cu.id])PROF['c:'+cu.id]=Object.assign({},DEF,cu.p||{});done();return}
@@ -5884,10 +6006,10 @@ window.CUR_draw=()=>ensure(render);
   $('xpsinfo').textContent=outs.length>1&&!outs.some(o=>/xps/i.test(o.name))?'⚠️ ما لقيت منفذ اسمه XPS — اختار المنفذ الصحيح':''};
  $('xpsout').onchange=e=>{try{localStorage.setItem('xpsout',e.target.value)}catch(_){}};
  setInterval(fillO,2000);fillO();
- window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
+ window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');if(!$('xpsout').value||!A.outputs.get($('xpsout').value)){$('xpsout').dataset.ids='';fillO()}const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v97 · 31 ديسمبر';
+window.APPV='v98 · 2 يناير';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;/* ما نحدّث لحالنا عشان ما ينقطع العزف في اللايف — نطلع زر بس */const b=document.createElement('button');b.id='updbar';b.textContent='🔄 فيه نسخة جديدة — اضغط هنا وقت ما تبي تحدّث (ما تتحدّث لحالها عشان ما تقطع عليك)';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14955a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 4px 18px #0008;max-width:92vw';b.onclick=()=>location.reload();document.body.append(b)}});
