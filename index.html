@@ -58,6 +58,7 @@
 .lvkb .b{position:absolute;top:0;width:9.5%;height:60%;background:linear-gradient(#333,#000);border:1px solid #000;border-radius:0 0 8px 8px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px;font-size:11px;font-weight:800;z-index:2;cursor:pointer}
 .lvkb .on{background:linear-gradient(#ffd34d,#f39c12)!important;color:#3a2500!important;box-shadow:0 0 14px #ffd34d}.lvkb small{font-size:11px;font-weight:700}
 .lvtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.lvtabs .rmt{flex:1}
+#curx button.pl{display:inline-flex;align-items:center;gap:6px;background:#1f6fd6;color:#fff;border:0;border-radius:10px;padding:6px 12px;margin:3px 2px;font-weight:700;cursor:pointer}#curx button.pl.on{background:#14955a;box-shadow:0 0 10px #14955a}
 .fvg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fvg .rmt{min-height:84px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px}.fvg .rmt small{font-size:13px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fvn{position:absolute;top:5px;inset-inline-start:8px;font-size:15px;opacity:.9}.fvi{font-size:26px;line-height:1}.fvl{position:absolute;bottom:4px;inset-inline-start:6px;font-size:12px}.fvon{font-style:normal;font-size:11px;background:#7CFF6B;color:#063;border-radius:8px;padding:1px 7px;margin-top:2px}.fvg .rmt[data-sel]{outline:3px solid #7CFF6B;box-shadow:0 0 14px #7CFF6B99,0 3px 0 #0007}.rmt i{position:absolute;top:5px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:#7CFF6B;box-shadow:0 0 8px #7CFF6B}.rmhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
 .rmsl{display:flex;align-items:center;gap:8px;margin:6px 0}.rmsl span{flex:0 0 210px}.rmsl input{flex:1;direction:ltr}.rmsl b{width:36px;text-align:center}.rmlearn{min-height:34px;padding:2px 8px;border-radius:8px;border:1px solid #ffffff40;background:#124c9c;color:#fff;font-size:12px;white-space:nowrap}.rmlearn.on{background:#e0242c}
 </style>
@@ -5958,7 +5959,8 @@ function qsc(c){return window.QUIZ&&c.q?QUIZ.score('cur'+c.n,c.q):{ok:0,done:0,n
 function toc(){const D=window.CUR_DATA;const done=st.done.length;
  let h=`<div class="prohead"><h2>📘 منهج البيانو</h2><p class="small">${AR(D.length)} درس من الصفر لين الاحتراف، مرتبة على خمس مستويات. كل درس فيه شرح، ومقطوعات من التطبيق تتمرن عليها مباشرة (بالأصابع والكوردات والتشغيل)، ومهام عملية، واختبار اختيار من متعدد في آخر الدرس.</p>
  <div class="probar"><i style="width:${Math.round(done/D.length*100)}%"></i></div><p class="small">خلّصت ${AR(done)} من ${AR(D.length)} درس${st.c0!=null&&by(st.c0)?` · <button data-copen="${st.c0}">كمّل من حيث وقفت ←</button>`:''}</p></div>`;
- [1,2,3,4,5,'sh'].forEach(l=>{const L=l==='sh'?D.filter(c=>c.tr==='sh'):D.filter(c=>c.lv===l&&c.tr!=='sh');if(!L.length)return;h+=`<h3 class="propart">${l==='sh'?'🎹 الكيبورد الشرقي والخليجي (للعازف المحترف)':LVN[l]}</h3><div class="prolist">`+L.map(c=>{const r=st.done.includes(c.n);const s=qsc(c);return`<button data-copen="${c.n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${c.tr==='sh'?'درس عملي':AR((c.pieces||[]).length)+' مقطوعة'}${s.done?` · 📝 ${AR(s.ok)}/${AR(s.n)}`:''}${r?' · ✓ خلّصته':''}</small></button>`}).join('')+'</div>'});
+ const TRN={sh:'🎹 الكيبورد الشرقي والخليجي (للعازف المحترف)',jz:'🎷 منهج الجاز',gs:'⛪ منهج الجوسبل',lt:'🌴 منهج البوسانوفا واللاتيني'};
+ [1,2,3,4,5,'sh','jz','gs','lt'].forEach(l=>{const L=TRN[l]?D.filter(c=>c.tr===l):D.filter(c=>c.lv===l&&!c.tr);if(!L.length)return;h+=`<h3 class="propart">${TRN[l]||LVN[l]}</h3><div class="prolist">`+L.map(c=>{const r=st.done.includes(c.n);const s=qsc(c);return`<button data-copen="${c.n}" class="${r?'rd':''}"><span>${esc(c.t)}</span><small>${c.tr?'درس عملي':AR((c.pieces||[]).length)+' مقطوعة'}${s.done?` · 📝 ${AR(s.ok)}/${AR(s.n)}`:''}${r?' · ✓ خلّصته':''}</small></button>`}).join('')+'</div>'});
  return h}
 function lesson(n){const c=by(n);const D=window.CUR_DATA;const ord=D.map(x=>x.n).sort((a,b)=>a-b);const k=ord.indexOf(n),pv=ord[k-1],nx=ord[k+1];const r=st.done.includes(n);
  const nav=`<div class="pronav"><button data-ctoc="1">☰ الفهرس</button>${pv!=null?`<button data-copen="${pv}">→ السابق</button>`:''}${nx!=null?`<button data-copen="${nx}">التالي ←</button>`:''}<span style="flex:1"></span><button data-cfs="-1" title="تصغير الخط">ا−</button><button data-cfs="1" title="تكبير الخط">ا+</button></div>`;
@@ -5969,6 +5971,19 @@ function lesson(n){const c=by(n);const D=window.CUR_DATA;const ord=D.map(x=>x.n)
  ${window.QUIZ&&c.q?QUIZ.html(c.q,'cur'+c.n,'اختبار الدرس'):''}
  <div class="row" style="justify-content:center;margin:14px 0"><button data-cdone="${n}" class="${r?'':'pri'}">${r?'✓ خلّصت الدرس (اضغط للإلغاء)':'✔ علّم إني خلّصت الدرس'}</button></div>`+nav}
 function render(){const el=$('curx');if(!el)return;if(st.c==null||!by(st.c)){el.innerHTML=toc();return}el.innerHTML=lesson(st.c)}
+// ▶ أمثلة مسموعة داخل الدروس: <button class="pl" data-seq="C3+E3+G3+B3:2 r:1 F3+A3:1" data-t="90">▶ ...</button>
+const NB={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const nn=x=>{const m=/^([A-G])(#{1,2}|b{1,2})?(-?\d)$/.exec(x.trim());if(!m)return null;let v=NB[m[1]]+(m[2]?(m[2][0]==='#'?1:-1)*m[2].length:0);return 12*(+m[3]+1)+v};
+let plT=[],plB=null;
+function plStop(){plT.forEach(clearTimeout);plT=[];if(plB){plB.classList.remove('on');plB=null}}
+function plPlay(b){plStop();const seq=(b.dataset.seq||'').trim().split(/\s+/);const bpm=+b.dataset.t||80,sb=60/bpm;let t=0;const sw=+b.dataset.sw||0;
+ try{window.AUD&&AUD.ctx()&&AUD.ctx().resume&&AUD.ctx().resume()}catch(e){}
+ plB=b;b.classList.add('on');
+ seq.forEach((tok,i)=>{const[ns,ds]=tok.split(':');const d=ds?+ds:1;if(ns!=='r'&&ns!=='|'){const notes=ns.split('+').map(x=>{const[p,h]=x.split('@');const m=nn(p);return m==null?null:{m,h:h?+h:d}}).filter(Boolean);let st=t;if(sw&&Math.abs((t%1)-.5)<1e-6)st=t+sw;
+   notes.forEach((o,k)=>plT.push(setTimeout(()=>{try{PIANO.note(o.m,0,Math.max(.15,o.h*sb*.95),.72)}catch(e){}},(st*sb+(b.dataset.m==='arp'?k*.09:0))*1000)))}
+  if(ns!=='|')t+=d});
+ plT.push(setTimeout(()=>plStop(),t*sb*1000+400))}
+document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('#curx button.pl');if(p){e.preventDefault();e.stopPropagation();if(plB===p)plStop();else plPlay(p)}},true);
 document.addEventListener('click',e=>{const el=$('curx');if(!el||!el.contains(e.target))return;const b=e.target.closest('button');if(!b)return;
  if(b.dataset.copen!=null){st.c=+b.dataset.copen;st.c0=st.c;save();render();window.scrollTo(0,0);return}
  if(b.dataset.ctoc){st.c=null;save();render();window.scrollTo(0,0);return}
@@ -6039,7 +6054,7 @@ window.CUR_draw=()=>ensure(render);
  window.XPS_send=m=>{const A=window.ST&&ST.acc;if(!A)throw new Error('الكيبورد مو متصل — اضغط «اتصل بالكيبورد» فوق');if(!$('xpsout').value||!A.outputs.get($('xpsout').value)){$('xpsout').dataset.ids='';fillO()}const o=A.outputs.get($('xpsout').value);if(!o)throw new Error('اختار منفذ الـ XPS من «أرسل لـ»');o.send(m)};
  window.XPS_ch=()=>+$('xpsch').value;
  $('xpstest').onclick=()=>{try{const c=XPS_ch();XPS_send([0x90|c,60,100]);setTimeout(()=>XPS_send([0x80|c,60,0]),600);$('xpsst').textContent='🔊 أرسلت نوتة دو للمنفذ «'+$('xpsout').selectedOptions[0].text+'» قناة '+(c+1)+' — إذا ما سمعتها، المنفذ أو القناة غلط'}catch(e){$('xpsst').textContent='⚠️ '+e.message}}})();
-window.APPV='v102 · 2 يناير';
+window.APPV='v103 · 2 يناير';
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
  const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;/* ما نحدّث لحالنا عشان ما ينقطع العزف في اللايف — نطلع زر بس */const b=document.createElement('button');b.id='updbar';b.textContent='🔄 فيه نسخة جديدة — اضغط هنا وقت ما تبي تحدّث (ما تتحدّث لحالها عشان ما تقطع عليك)';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14955a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 4px 18px #0008;max-width:92vw';b.onclick=()=>location.reload();document.body.append(b)}});
